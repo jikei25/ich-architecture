@@ -5,3 +5,7 @@
 # 22/11/2026 (Huy): Hiện thực các khối AI bằng MONAI Label (suy luận, gán nhãn, huấn luyện), cập nhật bảng kết nối, Luồng 3 và hình kiến trúc
 
 # 24/11/2026 (Huy): Một máy chủ MONAI Label hai mô hình (hemorrhage_approved, hemorrhage_dev), kết quả AI làm bản nháp, nhãn có phiên bản, bản sửa của bác sĩ qua PACS
+
+# 29/11/2026 (Vinh): Viết lại báo cáo theo khuôn trình bày của DATN_HK253_v1 (XeLaTeX, chia chương, bìa, cam đoan, cảm ơn, tóm tắt, thuật ngữ); 6 chương bám 7 yêu cầu ĐACN; bổ sung khảo sát phần mềm AI thương mại, các nghiên cứu và bộ dữ liệu, lựa chọn trình xem, hai máy chủ MONAI, kho nhãn, vị trí dữ liệu, vận hành nhiều nút, kết quả kiểm chứng sơ bộ
+
+# 29/11/2026 (Vinh): Chương 3 khảo sát phương pháp phần mềm thay cho khảo sát mô hình; mục Lựa chọn thành phần có bảng so sánh cho PACS, cổng trung gian, kho đối tượng, chuyển đổi dự phòng, sao lưu, viewer và khối AI; quy tắc một nhãn cho mỗi ca (nhiễu nhãn, phân xử nhãn)

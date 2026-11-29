@@ -1,0 +1,78 @@
+\chapter{Kết luận và kế hoạch giai đoạn 2}
+\label{chap:conclusion}
+
+\section{Kết quả đạt được}
+
+Giai đoạn Đồ án chuyên ngành đã hoàn thành bảy yêu cầu được xác định tại Chương~\ref{chap:overview}.
+
+Đối với \textbf{kiến thức nền tảng} (Y1), báo cáo đã trình bày các phân nhóm xuất huyết não và biểu hiện
+của chúng trên ảnh CT, cơ sở của việc sử dụng nhiều cửa sổ hiển thị, cùng hệ quả kỹ thuật trực tiếp là hệ
+thống phải bảo toàn dữ liệu điểm ảnh DICOM gốc. Chuẩn DICOM, DICOMweb và các chuẩn tích hợp với hệ thống
+thông tin bệnh viện được phân tích như những ràng buộc kiến trúc, cùng với phương pháp dựng thể tích cho mô
+hình AI và chuyển đổi kết quả trở lại thành đối tượng DICOM SEG mà không gây sai lệch hình học.
+
+Đối với \textbf{phương pháp chẩn đoán} (Y2, Y3), báo cáo đã khảo sát và so sánh các hướng tiếp cận, từ phương
+pháp cổ điển, mạng tích chập hai chiều, mô hình chuỗi, mạng tích chập ba chiều đến họ kiến trúc U-Net, cùng
+các vấn đề phương pháp luận trong đánh giá. Hướng phân đoạn theo phân nhóm được lựa chọn làm đầu ra chính, vì
+mặt nạ phân đoạn đồng thời là hình thức diễn giải có thể kiểm chứng, là nguồn tính toán thể tích khối máu tụ,
+là dữ liệu chuẩn lưu được vào PACS, và là đối tượng mà người gán nhãn có thể hiệu chỉnh để cải tiến mô hình.
+
+Đối với \textbf{giải pháp phần mềm} (Y4, Y5), báo cáo đã phân tích các hệ thống PACS thương mại và mã nguồn
+mở, các trình xem ảnh, các thành phần AI như MONAI, các dịch vụ đám mây và các phần mềm AI phân loại ưu tiên
+xuất huyết não đã được cấp phép. Khoảng trống mà đề tài hướng tới là một nền tảng mở, có khả năng tích hợp
+vào PACS sẵn có, lưu giữ dữ liệu tại chỗ, và có vòng gán nhãn, huấn luyện lại trên chính dữ liệu của bệnh
+viện.
+
+Đối với \textbf{ngữ cảnh bệnh viện} (Y6), ba mẫu ngữ cảnh đã được đặc tả theo các chiều quyết định khả năng
+triển khai, cùng với khung pháp lý Việt Nam liên quan (Luật Bảo vệ dữ liệu cá nhân năm 2025, Nghị định
+356/2025/NĐ-CP, Luật Khám bệnh, chữa bệnh và Thông tư 13/2025/TT-BYT), từ đó xác lập tám yêu cầu thiết kế.
+
+Đối với \textbf{kiến trúc} (Y7), đề tài đề xuất một lõi năm tầng dùng chung với hai kịch bản triển khai theo
+vị trí đặt GPU, kèm theo các quyết định lựa chọn thành phần D1--D12, các luồng xử lý, cơ chế khử định danh
+bằng hàm băm có khoá, cơ chế lưu trữ bền, tính sẵn sàng cao và phương án tích hợp 3D Slicer cùng MONAI. Các
+thành phần cốt lõi đã được kiểm chứng sơ bộ trên môi trường staging; quá trình kiểm chứng đã phát hiện và
+khắc phục một lỗ hổng của thiết kế ban đầu, theo đó máy chủ gán nhãn không được phép truy xuất từ nơi lưu
+giữ dữ liệu còn định danh.
+
+\section{Giới hạn}
+
+\begin{itemize}
+\item Mô hình sử dụng trong nguyên mẫu là một mạng kích thước nhỏ được huấn luyện trên CPU, có chất lượng
+      thấp; báo cáo chưa có kết quả đánh giá mô hình trên dữ liệu thực tế.
+\item Nội dung về 3D Slicer (mô-đun ICH Triage, đăng nhập OIDC) được xây dựng dựa trên tài liệu và chưa được
+      kiểm chứng thực nghiệm; chức năng gán nhãn mới được kiểm chứng thông qua giao diện lập trình mà extension
+      sử dụng.
+\item Bố trí hai phòng máy, cân bằng tải, vận hành nhiều nút Orthanc với bảng tác vụ dùng chung và chuyển đổi
+      dự phòng hiện ở mức thiết kế; nguyên mẫu được vận hành trên một máy chủ với một nút cho mỗi thành phần.
+\item Kiến trúc chưa được triển khai thử nghiệm tại bệnh viện, do đó các giả định về hạ tầng và quy trình tại
+      Chương~\ref{chap:solutions} chưa được kiểm chứng với người dùng thực tế.
+\end{itemize}
+
+\section{Kế hoạch giai đoạn 2}
+
+Giai đoạn 2 (Đồ án tốt nghiệp) được thực hiện theo các yêu cầu của đề tài như sau.
+
+\begin{enumerate}
+\item \textbf{Hiện thực giải pháp phần mềm.} Chuyển AI worker thành dịch vụ độc lập với bảng tác vụ trong
+      PostgreSQL, cơ chế thời hạn giữ và tiến trình quét định kỳ; dựng đối tượng SEG nhiều phân đoạn và SR ghi
+      thể tích từng phân nhóm; hoàn thiện mô-đun ICH Triage trong 3D Slicer; kích hoạt xác thực MONAI Label qua
+      Keycloak; hiện thực cơ chế tự động xoá ảnh CT đã được sử dụng để huấn luyện và truy xuất lại từ PACS khi
+      cần thiết.
+\item \textbf{Hiện thực phương pháp dự đoán.} Phối hợp với nhóm AI huấn luyện mô hình phân đoạn theo phân nhóm
+      trên GPU, đóng gói dưới dạng MONAI bundle và tuân thủ hợp đồng ``thể tích NIfTI ở đầu vào, mặt nạ cùng lưới
+      ở đầu ra''.
+\item \textbf{Thiết lập môi trường và kịch bản đánh giá.} Mở rộng môi trường staging thành nhiều nút cho các
+      thành phần chính; xây dựng các kịch bản sự cố, bao gồm mất nút cổng trung gian giữa chừng, mất máy chủ suy
+      luận, mất nút chính PostgreSQL và mất kết nối tới cơ sở GPU trong Kịch bản 2.
+\item \textbf{Đánh giá thực nghiệm.} Đo chất lượng phân đoạn (hệ số Dice, độ nhạy theo phân nhóm và theo kích
+      thước tổn thương); đo độ trễ đầu cuối từ thời điểm thiết bị gửi ảnh tới thời điểm cờ ưu tiên và mặt nạ được
+      hiển thị; đo thời gian mở ca chụp trên Slicer so với OHIF; đo RPO và RTO thông qua diễn tập sự cố.
+\item \textbf{Phân tích và thảo luận} kết quả đánh giá, đối chiếu với các yêu cầu phi chức năng và các nguyên
+      tắc thiết kế đã đề ra.
+\item \textbf{Đề xuất cải tiến}, chẳng hạn chiến lược lựa chọn ca kế tiếp dựa trên độ bất định của mô hình, hoặc
+      cơ chế phân công ca theo người gán nhãn nhằm tránh trùng lặp khi nhiều người làm việc đồng thời.
+\end{enumerate}
+
+Rủi ro lớn nhất của giai đoạn 2 là khả năng tiếp cận một cơ sở y tế để triển khai thử nghiệm. Vì vậy, việc
+kết nối với cơ sở y tế cần được tiến hành sớm, và kế hoạch đánh giá được thiết kế để vẫn có thể thực hiện
+trên dữ liệu công khai trong trường hợp không thu xếp được triển khai thực tế.

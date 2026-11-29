@@ -1,0 +1,48 @@
+\chapter{Hợp đồng giao tiếp giữa cổng trung gian và MONAI Label}
+\label{app:contract}
+
+AI worker gọi máy chủ suy luận bằng một yêu cầu HTTP duy nhất cho mỗi chuỗi ảnh:
+
+\begin{center}
+\texttt{POST /infer/hemorrhage\_approved?output=image}
+\end{center}
+
+\begin{itemize}
+\item \textbf{Đầu vào:} trường multipart \texttt{file} chứa thể tích NIfTI được nén gzip, với giá trị Hounsfield
+      kiểu \texttt{int16} và ma trận affine theo quy ước RAS (Mục~\ref{sec:nifti}).
+\item \textbf{Đầu ra:} tệp NIfTI được nén gzip, kiểu \texttt{uint8}, có cùng kích thước và cùng ma trận affine với
+      đầu vào; giá trị 0 biểu thị không xuất huyết, các giá trị từ 1 đến 5 biểu thị các phân nhóm. Trường
+      \texttt{descrip} trong phần đầu tệp ghi phiên bản mô hình, chẳng hạn \texttt{hemorrhage v2}.
+\item \textbf{Kiểm tra tại cổng trung gian:} mặt nạ có lưới khác với đầu vào bị từ chối; đối tượng SEG được dựng
+      với UID tính từ chuỗi ảnh và phiên bản mô hình, do đó việc chạy lại cùng một phiên bản thay thế kết quả cũ
+      thay vì tạo bản trùng.
+\end{itemize}
+
+Phương án gửi mã chuỗi ảnh thay cho việc tải thể tích lên (\texttt{?image=<SeriesInstanceUID>}) không được lựa
+chọn, vì khi đó máy chủ suy luận phải truy xuất và lưu đệm ảnh còn định danh từ giao diện DICOMweb của cổng trung
+gian.
+
+\chapter{Môi trường staging}
+\label{app:staging}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}p{2.6cm} Y p{3.4cm}@{}}
+\toprule
+\textbf{Máy chủ} & \textbf{Dịch vụ} & \textbf{Cổng công bố} \\
+\midrule
+PACS & dcm4chee-arc-light 5.35.2, OpenLDAP, OHIF (trình xem phục vụ kiểm thử) & 80, 11112, 2575, 11113 \\
+Cổng trung gian & Orthanc 26.9.1 (chỉ mục PostgreSQL, tệp trên S3, DICOMweb, plugin AI), MONAI Label suy luận & 4242, 8042 \\
+Cơ sở dữ liệu & PostgreSQL 17, cơ sở dữ liệu \texttt{pacsdb} và \texttt{orthanc} & 5432 \\
+Lưu trữ & SeaweedFS, các bucket \texttt{pacs}, \texttt{orthanc} và \texttt{research} & 8333 \\
+Nghiên cứu & Research Orthanc (kho nhãn), MONAI Label nghiên cứu & 8043, 8000 \\
+\bottomrule
+\end{tabularx}
+\caption{Các máy chủ của môi trường staging.}
+\label{tab:staging}
+\end{table}
+
+Các mật khẩu và khoá được sinh một lần vào một tệp bí mật dùng chung cho mọi máy chủ, không được hiển thị ra màn
+hình, và việc bổ sung khoá mới về sau không làm thay đổi các khoá đã có. Dữ liệu thử nghiệm là bộ dữ liệu công khai
+CT-ICH \cite{ctich}; môi trường staging không chứa dữ liệu bệnh nhân thực. Các thành phần của môi trường staging sẽ được tiếp tục phát triển thành hệ thống hoàn chỉnh trong giai đoạn 2.

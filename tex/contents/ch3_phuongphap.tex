@@ -1,0 +1,207 @@
+\chapter{Phương pháp phần mềm hỗ trợ chẩn đoán xuất huyết não dựa trên ảnh y khoa}
+\label{chap:methods}
+
+Chương này khảo sát các phương pháp phần mềm đưa kết quả AI vào quy trình chẩn đoán xuất huyết não từ
+ảnh CT (yêu cầu Y2), sau đó phân tích và lựa chọn các phương pháp phù hợp với nền tảng (yêu cầu Y3).
+Khảo sát được thực hiện dưới góc nhìn của hệ thống phần mềm, bao gồm cách tích hợp với PACS và trình xem,
+cách trình bày kết quả, vị trí thực thi suy luận, cơ chế cải tiến mô hình và cơ chế giám sát sau triển
+khai. Việc thiết kế và huấn luyện mô hình AI không thuộc phạm vi của chương này; nền tảng chỉ quy định
+hợp đồng đầu vào và đầu ra mà mô hình phải tuân theo (Mục~\ref{sec:aicontract}).
+
+\section{Khảo sát các phương pháp phần mềm hỗ trợ chẩn đoán}
+\label{sec:methods}
+
+\subsection{Dạng đầu ra của khối AI}
+
+Đối với phần mềm, dạng đầu ra của mô hình quyết định cách lưu trữ, truyền tải và hiển thị kết quả. Các
+công trình về xuất huyết não sử dụng ba dạng đầu ra chính. \emph{Phân loại ca chụp} trả về một kết luận
+có hoặc không có xuất huyết, kèm xác suất và phân nhóm; đầu ra này đủ cho mục đích sắp xếp lại worklist
+nhưng không chỉ ra vị trí tổn thương. \emph{Phân loại lát cắt} bổ sung danh sách lát cắt nghi ngờ, cho
+phép trình xem chuyển nhanh đến vùng cần đọc. \emph{Phân đoạn} trả về một mặt nạ nhãn trên cùng lưới với
+thể tích CT, từ đó suy ra được vị trí, thể tích và phân nhóm của khối xuất huyết; đây là dạng đầu ra có
+thông tin đầy đủ nhất nhưng đòi hỏi định dạng lưu trữ và trình xem hỗ trợ đối tượng phân đoạn
+(Mục~\ref{sec:nifti}). Một phần mềm được thiết kế cho mặt nạ phân đoạn vẫn hỗ trợ được hai dạng đầu ra
+còn lại, trong khi điều ngược lại không đúng.
+
+\subsection{Phương thức tích hợp vào quy trình đọc ảnh}
+
+Các phương thức tích hợp AI vào quy trình chẩn đoán hình ảnh có thể được phân thành bốn nhóm.
+
+\begin{description}[leftmargin=0.8cm,style=nextline]
+\item[Ứng dụng độc lập] Bác sĩ tải ca chụp lên một phần mềm riêng hoặc một trang web để nhận kết quả.
+      Phương thức này đơn giản về kỹ thuật nhưng tách rời khỏi worklist và trình xem của bệnh viện, do đó
+      kết quả không tác động được đến thứ tự đọc và có xu hướng ít được sử dụng trong thực tế.
+\item[Tích hợp trong sản phẩm của nhà cung cấp] Chức năng AI được nhúng vào PACS hoặc trình xem của một
+      nhà cung cấp cụ thể. Trải nghiệm người dùng liền mạch, nhưng bệnh viện phụ thuộc chặt chẽ vào nhà
+      cung cấp đó, và việc bổ sung mô hình của bên thứ ba phụ thuộc vào chính sách của nhà cung cấp.
+\item[Định tuyến DICOM tới máy chủ AI] Ca chụp được chuyển tiếp từ máy chụp hoặc PACS sang một máy chủ AI
+      qua giao thức DICOM chuẩn, và kết quả được gửi ngược lại PACS dưới dạng đối tượng DICOM. Sohn và
+      cộng sự đã chứng minh rằng một máy chủ DICOM kèm GPU đặt trong mạng nội bộ bệnh viện có thể tích hợp
+      mô hình học máy vào PACS mà không làm thay đổi quy trình đọc hiện có \cite{sohn2020pipeline}.
+\item[Nền tảng điều phối AI] Một lớp trung gian độc lập với nhà cung cấp tiếp nhận ca chụp, lựa chọn mô
+      hình phù hợp, quản lý phiên bản mô hình và phân phối kết quả. Leiner và cộng sự mô tả một hạ tầng
+      như vậy tại Trung tâm Y khoa Đại học Utrecht và chỉ ra rằng việc thiếu hạ tầng độc lập với nhà cung
+      cấp là một rào cản chính đối với việc đưa AI vào sử dụng lâm sàng \cite{leiner2021vnai}.
+\end{description}
+
+Hai hồ sơ tích hợp của IHE chuẩn hoá phương thức thứ ba và thứ tư. Hồ sơ AI Workflow for Imaging
+(AIW-I) mô tả việc yêu cầu, quản lý và thực hiện tác vụ suy luận trên ảnh, trong đó mỗi tác vụ và trạng
+thái của nó được biểu diễn bằng một workitem DICOM UPS \cite{iheaiwi}. Hồ sơ AI Results (AIR) quy định
+cách mã hoá kết quả AI dưới dạng các đối tượng DICOM (SEG, SR, bản đồ tham số) và các yêu cầu hiển thị tối
+thiểu đối với một trình xem được xem là sẵn sàng cho AI \cite{iheair}. Cả hai hồ sơ hiện ở trạng thái
+triển khai thử nghiệm (trial implementation), do đó hỗ trợ của các sản phẩm thương mại còn chưa đồng đều.
+
+\subsection{Phương thức trình bày kết quả}
+
+Kết quả AI có thể đến được với bác sĩ qua bốn hình thức, khác nhau về mức độ can thiệp vào quy trình đọc:
+
+\begin{itemize}
+\item \textbf{Sắp xếp lại worklist}: ca nghi dương tính được nâng mức ưu tiên trên danh sách chờ đọc.
+      Đây là hình thức có bằng chứng rõ ràng nhất về lợi ích quy trình, với điều kiện worklist thực sự được
+      sắp xếp lại theo cờ AI thay vì chỉ hiển thị cờ (Mục~\ref{sec:ai-products-world}).
+\item \textbf{Thông báo chủ động}: hệ thống gửi cảnh báo đến bác sĩ trực hoặc nhóm điều trị qua ứng dụng di
+      động hoặc hệ thống nhắn tin của bệnh viện. Hình thức này rút ngắn thời gian phản hồi nhưng có nguy cơ
+      gây mệt mỏi vì cảnh báo khi tỷ lệ dương tính giả cao.
+\item \textbf{Lớp phủ trên ảnh}: vùng nghi ngờ được hiển thị chồng lên ảnh CT trong trình xem. Lớp phủ có
+      thể được lưu dưới dạng ảnh chụp thứ cấp (secondary capture), vốn hiển thị được trên mọi trình xem
+      nhưng không chỉnh sửa được, hoặc dưới dạng đối tượng DICOM SEG, vốn cho phép bật, tắt và hiệu chỉnh
+      nhưng đòi hỏi trình xem hỗ trợ.
+\item \textbf{Báo cáo có cấu trúc}: các phép đo như thể tích theo phân nhóm được ghi vào đối tượng DICOM SR
+      theo mẫu TID 1500 \cite{dicom2024}, cho phép hệ thống báo cáo và các công cụ thống kê đọc trực tiếp
+      thay vì trích xuất từ văn bản tự do.
+\end{itemize}
+
+Các hình thức trên có thể kết hợp với nhau. Yếu tố quyết định là kết quả được lưu theo định dạng chuẩn
+trong PACS hay trong một kho riêng của phần mềm AI: khi kết quả nằm trong PACS, mọi trình xem và mọi
+thành phần phía sau đều truy cập được mà không cần tích hợp riêng.
+
+\subsection{Vị trí thực thi suy luận}
+
+Suy luận có thể được thực thi tại ba vị trí. \emph{Tại chỗ} (on-premise), máy chủ GPU đặt trong mạng nội bộ
+bệnh viện; độ trễ thấp và dữ liệu không rời khỏi bệnh viện, nhưng bệnh viện phải đầu tư và vận hành phần
+cứng. \emph{Trên đám mây}, ca chụp được gửi đến dịch vụ của nhà cung cấp; bệnh viện không cần phần cứng
+riêng, nhưng phải đáp ứng các quy định về chuyển dữ liệu cá nhân ra ngoài và phụ thuộc vào băng thông
+Internet (Mục~\ref{sec:legal}). \emph{Lai} (hybrid), ca chụp được khử định danh tại một cổng trung gian
+trong bệnh viện trước khi gửi đến GPU ở một cơ sở bên ngoài, và kết quả được ánh xạ ngược về bệnh nhân
+tại cổng đó. Phương thức lai giữ thông tin định danh trong bệnh viện, đổi lại phải xây dựng và bảo vệ
+thành phần ánh xạ định danh.
+
+\subsection{Cơ chế cải tiến mô hình}
+
+Phần lớn sản phẩm thương mại được cấp phép dưới dạng mô hình cố định (locked), tức là mô hình không thay
+đổi sau khi được phê duyệt, và bệnh viện không có cơ chế đưa dữ liệu của mình trở lại để cải thiện mô
+hình. Hướng ngược lại là vòng phản hồi có con người tham gia (human-in-the-loop): bác sĩ hoặc người gán
+nhãn hiệu chỉnh kết quả của mô hình, bản hiệu chỉnh được lưu làm dữ liệu huấn luyện, và mô hình mới chỉ
+được đưa vào sử dụng sau khi được phê duyệt. MONAI Label là một khung phần mềm cho cơ chế này: máy chủ
+cung cấp mô hình suy luận và chiến lược chọn ca cần gán nhãn, còn client trên 3D Slicer hoặc OHIF cho
+phép hiệu chỉnh mặt nạ có AI trợ giúp, qua đó giảm chi phí tạo mặt nạ mức voxel \cite{pap_diazpinto2024}.
+Vòng phản hồi chỉ an toàn khi đi kèm quản lý phiên bản mô hình, vì mỗi kết quả lưu trong PACS cần truy
+vết được về phiên bản mô hình đã tạo ra nó \cite{leiner2021vnai}.
+
+\subsection{Kiểm định cục bộ và giám sát sau triển khai}
+
+Hiệu năng của một mô hình có xu hướng giảm khi được áp dụng cho máy chụp và phác đồ khác với dữ liệu
+huấn luyện. Một mô hình huấn luyện trên dữ liệu RSNA 2019 có độ nhạy giảm từ 98,8\% xuống 91,3\% khi
+được đánh giá trên toàn bộ ca CT sọ não tại khoa cấp cứu của một trung tâm khác \cite{pap_salehinejad2021},
+và độ đặc hiệu của một giải pháp học sâu thay đổi từ 47,5\% lên 74,0\% chỉ do khác biệt về kích thước ma
+trận ảnh \cite{pap_takala2026}. Ngoài ra, ở tỷ lệ hiện mắc thấp, ngay cả một mô hình có độ đặc hiệu cao
+vẫn có giá trị tiên đoán dương hạn chế \cite{aip_voter2021}. Do đó, phần mềm cần cung cấp ba chức năng:
+chạy mô hình ở chế độ ẩn (shadow mode) trên dữ liệu của bệnh viện trước khi hiển thị kết quả cho bác sĩ,
+cho phép điều chỉnh ngưỡng theo từng cơ sở, và ghi nhận phản hồi của bác sĩ về từng kết quả để theo dõi
+hiệu năng theo thời gian.
+
+\subsection{Tổng hợp so sánh}
+
+Bảng~\ref{tab:methods} tổng hợp các phương thức tích hợp đã khảo sát theo các yếu tố ảnh hưởng đến việc
+triển khai tại bệnh viện.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}p{3.2cm} Y Y Y@{}}
+\toprule
+\textbf{Phương thức} & \textbf{Tác động đến quy trình đọc} & \textbf{Phụ thuộc nhà cung cấp} & \textbf{Hạn chế chính} \\
+\midrule
+Ứng dụng độc lập & Thấp; không tác động đến worklist & Thấp & Bác sĩ phải rời quy trình đọc để sử dụng \\
+Tích hợp trong sản phẩm của nhà cung cấp & Cao & Cao & Khó bổ sung hoặc thay thế mô hình \\
+Định tuyến DICOM tới máy chủ AI & Cao, nếu kết quả quay về PACS & Thấp & Phải tự quản lý mô hình, phiên bản và giám sát \\
+Nền tảng điều phối AI & Cao & Thấp đến trung bình & Chi phí xây dựng hoặc cấp phép nền tảng \\
+\bottomrule
+\end{tabularx}
+\caption{So sánh các phương thức tích hợp AI vào quy trình chẩn đoán hình ảnh.}
+\label{tab:methods}
+\end{table}
+
+\section{Phân tích và lựa chọn phương pháp tiềm năng}
+\label{sec:selection}
+
+\subsection{Tiêu chí lựa chọn}
+
+Các phương pháp được đánh giá theo năm tiêu chí xuất phát từ điều kiện triển khai tại bệnh viện Việt Nam
+(Mục~\ref{sec:contexts}) và khung pháp lý (Mục~\ref{sec:legal}):
+
+\begin{enumerate}[label=C\arabic*.,leftmargin=1.2cm]
+\item \textbf{Nằm trong quy trình đọc}: kết quả phải xuất hiện trên worklist và trình xem mà bác sĩ đang
+      sử dụng, vì một kết quả nằm ngoài quy trình đọc có xu hướng không được sử dụng.
+\item \textbf{Độ trễ}: kết quả phải có trước khi bác sĩ mở ca chụp, hướng tới dưới hai phút tính từ lúc
+      tiếp nhận, vì tín hiệu ưu tiên đến sau khi ca đã được đọc không mang lại lợi ích.
+\item \textbf{Chuẩn mở}: kết quả phải được lưu theo định dạng DICOM chuẩn, để bệnh viện không phụ thuộc vào
+      một nhà cung cấp và có thể thay mô hình mà không thay hệ thống.
+\item \textbf{Kiểm soát dữ liệu}: thông tin định danh của bệnh nhân không được rời khỏi bệnh viện khi chưa
+      có cơ sở pháp lý.
+\item \textbf{Khả năng cải tiến}: bệnh viện phải có cơ chế kiểm định mô hình trên dữ liệu của mình và đưa
+      bản hiệu chỉnh của bác sĩ trở lại quá trình huấn luyện.
+\end{enumerate}
+
+\subsection{Phương pháp được lựa chọn}
+
+Dựa trên các tiêu chí trên, nền tảng lựa chọn kết hợp các phương pháp sau.
+
+Về phương thức tích hợp, nền tảng sử dụng \textbf{định tuyến DICOM qua một cổng trung gian}. PACS tự động
+gửi bản sao ca chụp sang cổng trung gian; cổng trung gian chuyển ca chụp thành thể tích NIfTI, gọi máy chủ
+suy luận và gửi kết quả trở lại PACS. Phương thức này đáp ứng C1 và C3 với chi phí thấp nhất, vì không đòi
+hỏi thay đổi PACS hoặc máy chụp. Cổng trung gian đảm nhận một phần vai trò của nền tảng điều phối, gồm hàng
+đợi tác vụ, quản lý phiên bản mô hình đã phê duyệt và ghi nhật ký, nhưng không xây dựng đầy đủ một nền tảng
+điều phối đa mô hình, vì đề tài chỉ hướng tới một bài toán.
+
+Về dạng đầu ra, nền tảng lựa chọn \textbf{mặt nạ phân đoạn theo phân nhóm}. Mọi thông tin còn lại được suy
+ra từ mặt nạ, bao gồm thể tích của từng phân nhóm, cờ ưu tiên và lớp phủ hiển thị. Mặt nạ được lưu vào PACS
+dưới dạng DICOM SEG và các phép đo dưới dạng DICOM SR, phù hợp với hồ sơ IHE AIR \cite{iheair}. Lựa chọn
+này đáp ứng C3 và C5: bác sĩ quan sát được chính vùng mà hệ thống xác định là xuất huyết, và người gán nhãn
+có thể hiệu chỉnh trực tiếp mặt nạ đó.
+
+Về hình thức trình bày, nền tảng \textbf{sắp xếp lại worklist} theo cờ ưu tiên và \textbf{hiển thị lớp
+phủ có thể bật, tắt} trên trình xem; thông báo chủ động được để ngỏ cho giai đoạn sau, khi đã có số liệu
+về tỷ lệ dương tính giả tại bệnh viện.
+
+Về vị trí thực thi, nền tảng hỗ trợ \textbf{cả tại chỗ và lai}, tương ứng với Kịch bản 1 và Kịch bản 2
+(Mục~\ref{sec:scenarios}). Trong phương thức lai, việc khử định danh được thực hiện tại cổng trung gian
+trong bệnh viện (Mục~\ref{sec:archdeid}), qua đó đáp ứng C4.
+
+Về cơ chế cải tiến, nền tảng áp dụng \textbf{vòng phản hồi có con người tham gia} dựa trên MONAI Label và
+3D Slicer, với kho nhãn có quản lý phiên bản và bước phê duyệt trước khi một mô hình mới được dùng cho
+suy luận lâm sàng (Mục~\ref{sec:slicer-monai}). Lựa chọn này đáp ứng C5.
+
+Nền tảng không ràng buộc vào một kiến trúc mạng cụ thể. Mô hình chỉ cần nhận một thể tích NIfTI và trả về
+một mặt nạ cùng lưới kèm phiên bản (Mục~\ref{sec:aicontract}); việc lựa chọn, huấn luyện và đánh giá mô
+hình thuộc phạm vi của giai đoạn 2.
+
+\subsection{Rủi ro và biện pháp giảm thiểu}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}X X@{}}
+\toprule
+\textbf{Rủi ro} & \textbf{Biện pháp giảm thiểu} \\
+\midrule
+Trình xem của bệnh viện không hiển thị được DICOM SEG & Dùng 3D Slicer làm trạm đọc (Mục~\ref{sec:viewer-choice}); bổ sung ảnh chụp thứ cấp khi cần tương thích với trình xem cũ \\
+Hiệu năng giảm trên máy chụp và phác đồ của bệnh viện & Chạy ở chế độ ẩn trước khi hiển thị; điều chỉnh ngưỡng theo từng cơ sở \\
+Mệt mỏi vì cảnh báo do dương tính giả & Chỉ sắp xếp lại worklist, chưa gửi thông báo chủ động; ngưỡng được tinh chỉnh theo giá trị tiên đoán dương tại chỗ \\
+Thiên lệch tự động hoá khi bác sĩ dựa vào kết quả AI & Lớp phủ mặc định tắt và được ghi rõ là chưa xác nhận, kèm tên và phiên bản mô hình \\
+Mô hình mới làm giảm chất lượng kết quả & Mô hình chỉ được dùng cho suy luận lâm sàng sau khi được phê duyệt; mỗi kết quả truy vết được về phiên bản mô hình \\
+\bottomrule
+\end{tabularx}
+\caption{Các rủi ro chính của phương pháp được lựa chọn và biện pháp giảm thiểu.}
+\label{tab:risks}
+\end{table}

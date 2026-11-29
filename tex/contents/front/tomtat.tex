@@ -1,0 +1,42 @@
+\chapter*{Tóm tắt đề tài}
+\addcontentsline{toc}{chapter}{Tóm tắt đề tài}
+
+Xuất huyết não là bệnh lý cấp cứu mà kết cục điều trị phụ thuộc chặt chẽ vào thời gian từ khi
+khởi phát đến khi được chẩn đoán, và chẩn đoán chủ yếu dựa trên ảnh chụp cắt lớp vi tính (CT)
+sọ não. Các mô hình học sâu đã chứng minh khả năng phát hiện và phân đoạn vùng xuất huyết; tuy
+nhiên, một mô hình riêng lẻ chưa cấu thành một hệ thống có thể vận hành trong bệnh viện. Để kết
+quả của mô hình có giá trị lâm sàng, ca chụp phải được luân chuyển từ thiết bị chụp tới kho lưu
+trữ và tới mô hình, kết quả phải được trả về đúng phần mềm mà bác sĩ đang sử dụng, dữ liệu bệnh
+nhân phải được bảo vệ theo quy định của pháp luật Việt Nam, và giải pháp phải thích ứng được với
+sự khác biệt về hạ tầng giữa các bệnh viện.
+
+Giai đoạn Đồ án chuyên ngành của đề tài trình bày cơ sở bệnh học của xuất huyết não và các chuẩn
+dữ liệu ảnh y khoa (DICOM, DICOMweb, HL7, FHIR); khảo sát các phương pháp chẩn đoán dựa trên ảnh
+và lựa chọn hướng phân đoạn theo phân nhóm; khảo sát các giải pháp phần mềm hiện có và phân tích
+ưu, nhược điểm của chúng; đặc tả các ngữ cảnh bệnh viện cùng khung pháp lý liên quan; và đề xuất
+kiến trúc phần mềm phù hợp với từng ngữ cảnh. Kiến trúc đề xuất gồm năm tầng được phân tách thành
+các vùng mạng độc lập (lâm sàng, suy luận AI, nghiên cứu AI, dữ liệu và đám mây) và hai kịch bản
+triển khai, phân biệt theo vị trí đặt GPU: trong mạng nội bộ bệnh viện, hoặc tại một cơ sở thứ hai
+chỉ tiếp nhận dữ liệu đã khử định danh. Trong kiến trúc này, PACS dcm4chee lưu giữ hồ sơ lâm sàng;
+cổng trung gian Orthanc tiếp nhận bản sao ca chụp do PACS chủ động gửi, kích hoạt quá trình suy luận
+và là điểm khử định danh duy nhất; MONAI Label được triển khai thành hai máy chủ từ cùng một ứng
+dụng, gồm một máy chủ suy luận phục vụ mọi ca chụp và một máy chủ nghiên cứu phục vụ gán nhãn và
+huấn luyện; 3D Slicer đóng vai trò trạm đọc của bác sĩ và công cụ của người gán nhãn.
+
+Các thành phần cốt lõi của kiến trúc đã được kiểm chứng sơ bộ trên môi trường staging triển khai
+bằng Docker với bộ dữ liệu công khai CT-ICH. Kết quả cho thấy ca chụp được luân chuyển từ PACS qua
+cổng trung gian tới máy chủ suy luận và trở về PACS dưới dạng DICOM SEG; mặt nạ trả về được bảo
+toàn trên lưới ảnh gốc; bản khử định danh của ảnh và mặt nạ tương ứng vẫn khớp nhau nhờ quy tắc
+thay thế UID bằng hàm băm có khoá; mỗi lần lưu nhãn tạo một phiên bản mới mà không ghi đè phiên bản
+trước; và chỉ phiên bản mô hình đã được phê duyệt mới được dùng cho suy luận, với khả năng thay thế
+mà không cần khởi động lại dịch vụ. Quá trình kiểm chứng đồng thời phát hiện một lỗ hổng trong thiết
+kế ban đầu: khi máy chủ gán nhãn truy xuất trực tiếp từ cổng trung gian, người gán nhãn có thể tải
+được ảnh còn định danh. Thiết kế vì vậy được điều chỉnh bằng cách tách một kho nhãn riêng chỉ chứa
+dữ liệu đã khử định danh. Do mô hình sử dụng trong thử nghiệm là một mạng nhỏ được huấn luyện trên
+CPU, kết quả chỉ chứng minh tính đúng đắn của luồng dữ liệu, chưa phản ánh chất lượng chẩn đoán; bố
+trí hai phòng máy, cân bằng tải và chuyển đổi dự phòng hiện vẫn ở mức thiết kế.
+
+\medskip
+\noindent\textbf{Từ khóa:} xuất huyết não, CT sọ não, PACS, DICOM, kiến trúc phần mềm, MONAI Label,
+3D Slicer, khử định danh, sẵn sàng cao.
+\clearpage
