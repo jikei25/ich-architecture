@@ -24,7 +24,7 @@ Tài liệu hiện đã dài và có giọng "AI viết". Vì vậy cứ thêm n
 
 | Phần | Nội dung | Ngôn ngữ |
 |---|---|---|
-| `index.html` | Kịch bản 1: sơ đồ kiến trúc SVG vẽ tay (`#arch`), physical layout SVG vẽ tay (`#phys`), staging ở lab Bách khoa, sơ đồ tuần tự, các tầng, bảng thành phần, Flow 1–5, mục khối AI (`#abstract`), nguyên tắc | English |
+| `index.html` | Kịch bản 1: sơ đồ kiến trúc SVG vẽ tay (`#arch`), staging ở lab Bách khoa, sơ đồ tuần tự, các tầng, bảng thành phần, Flow 1–5, mục khối AI (`#abstract`), nguyên tắc | English |
 | `simplified.html`, `scenario2.html` | Kịch bản 1 rút gọn; kịch bản 2 (GPU ở cơ sở 2) | English |
 | `decisions.html` | Bảng quyết định D1–D11, mỗi quyết định một mục `#dN`, câu hỏi reviewer, follow-ups, nguồn | English |
 | `slicer.html` | "Slicer + MONAI": phần A trình xem (D10), phần B khối AI (D11) | English |
@@ -72,7 +72,7 @@ Người đọc lướt để tìm một câu trả lời. Văn dài và rập k
 
 Một thành phần thường xuất hiện ở 6–8 chỗ. Khi đổi tên sản phẩm, luồng hay vai trò của một khối, kiểm tra lần lượt:
 
-1. SVG vẽ tay trong `index.html` (`#arch`, `#phys`) và `scenario2.html`: khối, nhãn mũi tên, `<desc>`, chú thích hình, `data-desc` của các nút highlight và vòng số bước. Sơ đồ Archify trong `assets/diagrams/` (simplified): sửa file `.architecture.json` rồi xuất lại, xem "Ghi chú kỹ thuật".
+1. SVG vẽ tay trong `index.html` (`#arch`) và `scenario2.html`: khối, nhãn mũi tên, `<desc>`, chú thích hình, `data-desc` của các nút highlight và vòng số bước. Sơ đồ Archify trong `assets/diagrams/` (simplified): sửa file `.architecture.json` rồi xuất lại, xem "Ghi chú kỹ thuật".
 2. Bảng thành phần (glossary), thẻ các tầng, các bước Flow, mục `#abstract` trong `index.html`.
 3. `decisions.html`: dòng trong bảng index và mục `#dN`.
 4. `assets/sequences-s*.js`: tên và `sub` của participant, các bước liên quan.
@@ -85,7 +85,6 @@ Dùng grep tìm tên cũ trên toàn repo trước khi báo xong. Ví dụ: `gre
 
 - **Trang mới:** chép phần `<head>` và thanh `nav.scen` từ một trang có sẵn, rồi thêm link trang mới vào `nav.scen` của **mọi** trang. Thanh trên phải nằm một hàng; kiểm tra ở độ rộng 1280, 900 và 375 px.
 - **Sơ đồ tuần tự:** chia giai đoạn bằng `{t: "sep"}` ở cấp ngoài cùng, không đặt bên trong `alt/par/loop`. Mỗi giai đoạn nên khoảng 15 bước trở xuống. Mọi `from/to` phải là id có trong `participants`; kiểm tra bằng `node --check` và mở trang xem.
-- **Physical layout** (`#phys` trong `index.html`) là hình isometric (máy chủ, rack, laptop, cloud) sinh từ `assets/diagrams/physical_layout.py`: sửa phần scene trong script rồi chạy `python assets/diagrams/physical_layout.py index.html slicer.html` (sơ đồ có ở cả hai trang); CSS của hình (`ISO_CSS`) nhúng ngay trong SVG để không bị cache của `site.css` làm mất màu. Không sửa tay SVG đó.
 - **Sơ đồ kiến trúc chính giữ bản SVG vẽ tay** trong `index.html`. Team đã thử vẽ bằng Archify nhưng quay lại: bản Archify làm mất nội dung (các tầng lưu trữ cloud, luồng restore, rclone, nút highlight và số bước khớp với Flow 1–5). Ngoài ra Archify vẽ luồng logic, không vẽ được kết nối vật lý (dây, switch, rack, UPS).
 - **Sơ đồ Archify** (skill `archify`, cài global) dùng cho simplified. Không sửa SVG xuất ra bằng tay; sửa file nguồn rồi chạy lại:
   ```
