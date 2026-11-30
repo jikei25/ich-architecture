@@ -10,6 +10,4 @@
 
 # 29/11/2026 (Vinh): Chương 3 khảo sát phương pháp phần mềm thay cho khảo sát mô hình; mục Lựa chọn thành phần có bảng so sánh cho PACS, cổng trung gian, kho đối tượng, chuyển đổi dự phòng, sao lưu, viewer và khối AI; quy tắc một nhãn cho mỗi ca (nhiễu nhãn, phân xử nhãn)
 
-# 30/11/2026 (Vinh): Sửa theo review: yêu cầu chức năng, phi chức năng và truy vết; cấu hình tối giản cho bối cảnh C; so sánh với BrainHem Assist; thống nhất ngân sách độ trễ; xoá vùng khuôn mặt khi dữ liệu rời bệnh viện; môi trường đo của nguyên mẫu; lịch trình giai đoạn 2; tổng quan đầu mỗi chương; tài liệu tham khảo đủ tác giả, số trang và ngày truy cập; thống nhất thuật ngữ (file, viewer, kho nhãn, nguyên mẫu)
-
-# 30/11/2026 (Vinh): Bìa ghi ngành Khoa học Máy tính; bảng phân công công việc; dùng "hình ảnh" thay cho "ảnh" đứng riêng (giữ thuật ngữ "điểm ảnh" và tên đề tài BrainHem Assist)
+# 30/11/2026 (Vinh): Yêu cầu chức năng, phi chức năng và truy vết tới thiết kế; cấu hình tối giản cho bối cảnh C; so sánh với BrainHem Assist; thống nhất ngân sách độ trễ; xoá vùng khuôn mặt khi dữ liệu rời bệnh viện; môi trường đo của nguyên mẫu; lịch trình và phân công công việc giai đoạn 2
