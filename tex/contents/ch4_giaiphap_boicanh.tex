@@ -3,7 +3,7 @@
 
 Chương này khảo sát các giải pháp phần mềm hiện có và các ngữ cảnh triển khai mà kiến trúc của đề tài phải đáp
 ứng. Mục~\ref{sec:solutions} đáp ứng yêu cầu Y4, khảo sát các hệ thống PACS thương mại và mã nguồn mở, các viewer,
-các thành phần mã nguồn mở chuyên biệt, các nền tảng ảnh y khoa trên đám mây, các phần mềm AI thương mại phát hiện
+các thành phần mã nguồn mở chuyên biệt, các nền tảng hình ảnh y khoa trên đám mây, các phần mềm AI thương mại phát hiện
 xuất huyết não cùng bằng chứng đánh giá độc lập và hạn chế khi áp dụng tại Việt Nam, bối cảnh trong nước và đề tài
 liên quan BrainHem Assist. Mục~\ref{sec:solutions-analysis} đáp ứng yêu cầu Y5, phân tích điểm mạnh, điểm yếu
 của các nhóm giải pháp và khoảng trống mà đề tài hướng tới. Mục~\ref{sec:contexts} đáp ứng yêu cầu Y6, đặc tả
@@ -16,7 +16,7 @@ nhân tại Việt Nam và rút ra tám yêu cầu thiết kế L1--L8.
 
 \subsection{Các hệ thống PACS/VNA thương mại}
 
-Thị trường phần mềm quản lý và lưu trữ ảnh y khoa từ lâu do một số nhà cung cấp
+Thị trường phần mềm quản lý và lưu trữ hình ảnh y khoa từ lâu do một số nhà cung cấp
 lớn chi phối. GE Healthcare, Siemens Healthineers và Philips đều phát triển các
 hệ thống PACS gắn liền với dòng thiết bị chẩn đoán hình ảnh của chính mình.
 Fujifilm với dòng sản phẩm Synapse, cùng Sectra và Agfa HealthCare, cung cấp các
@@ -35,7 +35,7 @@ sau.
 \textbf{Orthanc} là một PACS mã nguồn mở nhẹ với giấy phép thoáng. Hệ thống chạy
 từ một file nhị phân duy nhất, không bắt buộc phải có cơ sở dữ liệu bên ngoài, hỗ
 trợ đồng thời giao thức DICOM cổ điển và DICOMweb, đồng thời tích hợp bộ thông
-dịch Lua cho phép định nghĩa các hành vi tự động khi có ảnh mới đến. Nhờ yêu cầu
+dịch Lua cho phép định nghĩa các hành vi tự động khi có hình ảnh mới đến. Nhờ yêu cầu
 tài nguyên thấp, Orthanc phù hợp cả khi đóng vai trò PACS đầy đủ tại một cơ sở
 nhỏ lẫn khi làm cổng tích hợp đặt cạnh một PACS sẵn có tại cơ sở lớn
 \cite{jodogne2018orthanc}.
@@ -55,7 +55,7 @@ kiểm thử.
 
 \textbf{dcm4che} là bộ công cụ DICOM viết bằng Java, đã trưởng thành qua nhiều
 năm phát triển và được xem là một trong những hiện thực DICOM mã nguồn mở đầy đủ
-nhất. Trên nền bộ công cụ này, \textbf{dcm4chee-arc} cung cấp một kho lưu trữ ảnh
+nhất. Trên nền bộ công cụ này, \textbf{dcm4chee-arc} cung cấp một kho lưu trữ hình ảnh
 ở quy mô doanh nghiệp, hỗ trợ phong phú các dịch vụ DICOM và DICOMweb cùng các
 cơ chế quản trị dữ liệu. Bù lại, hệ thống đòi hỏi hạ tầng nặng hơn đáng kể, gồm
 máy chủ ứng dụng Java và cơ sở dữ liệu riêng, cũng như nhân sự quen thuộc với hệ
@@ -68,14 +68,14 @@ nguồn mở chạy hoàn toàn trên trình duyệt. Đặc tính không cần 
 trạm (zero-footprint) giúp loại bỏ khâu triển khai và cập nhật phần mềm trên
 từng máy tính, một lợi thế rõ rệt tại các cơ sở có năng lực quản trị công nghệ
 thông tin hạn chế. Kiến trúc mở rộng theo mô-đun cho phép bổ sung công cụ đo
-đạc, bố cục hiển thị hay lớp phủ thông tin ngay trong giao diện đọc ảnh tiêu
+đạc, bố cục hiển thị hay lớp phủ thông tin ngay trong giao diện đọc hình ảnh tiêu
 chuẩn. Từ phiên bản 3, OHIF dựa trên Cornerstone3D, hỗ trợ dựng hình bằng GPU và tải
-ảnh luỹ tiến (Mục~\ref{sec:transfersyntax}).
+hình ảnh luỹ tiến (Mục~\ref{sec:transfersyntax}).
 
-\textbf{Cornerstone.js} là thư viện hiển thị ảnh y khoa trên nền web, đảm nhận
+\textbf{Cornerstone.js} là thư viện hiển thị hình ảnh y khoa trên nền web, đảm nhận
 việc giải mã, dựng hình và tương tác với dữ liệu DICOM. Đây chính là lớp nền mà
 OHIF Viewer xây dựng bên trên, và cũng có thể được dùng trực tiếp khi cần một
-giao diện xem ảnh gọn nhẹ, gắn chặt với ứng dụng sẵn có.
+giao diện xem hình ảnh gọn nhẹ, gắn chặt với ứng dụng sẵn có.
 
 \textbf{Weasis} là viewer chạy trên máy trạm, viết bằng Java, hỗ trợ nhiều
 phương thức chụp và có thể khởi chạy trực tiếp từ liên kết do PACS sinh ra. Ưu
@@ -83,13 +83,13 @@ phương thức chụp và có thể khởi chạy trực tiếp từ liên kế
 với đó là yêu cầu cài đặt và duy trì phần mềm trên từng máy.
 
 \textbf{3D Slicer} \cite{fedorov2012slicer} là nền tảng mã nguồn mở để hiển thị và
-phân tích ảnh y khoa, chạy trên máy trạm Windows, macOS và Linux, viết bằng C++ với
-Python nhúng và phát hành theo giấy phép kiểu BSD. Slicer đọc ảnh từ PACS qua DICOM cổ
+phân tích hình ảnh y khoa, chạy trên máy trạm Windows, macOS và Linux, viết bằng C++ với
+Python nhúng và phát hành theo giấy phép kiểu BSD. Slicer đọc hình ảnh từ PACS qua DICOM cổ
 điển hoặc DICOMweb, đọc và ghi mặt nạ DICOM SEG và báo cáo SR, và có bộ công cụ phân
 đoạn đầy đủ (Segment Editor) để vẽ hoặc chỉnh vùng tổn thương rồi tính thể tích. Chức
 năng được mở rộng bằng mô-đun Python mà không phải biên dịch lại ứng dụng, và Slicer
 cũng là giao diện chính của MONAI Label. Đổi lại, Slicer phải được cài trên từng máy,
-chỉ hiển thị sau khi đã tải xong một chuỗi ảnh, không có sẵn đăng nhập OpenID Connect,
+chỉ hiển thị sau khi đã tải xong một chuỗi hình ảnh, không có sẵn đăng nhập OpenID Connect,
 và theo chính tài liệu của dự án thì chưa được phê duyệt cho sử dụng lâm sàng.
 
 \subsection{Các thành phần mã nguồn mở chuyên biệt}
@@ -97,14 +97,14 @@ và theo chính tài liệu của dự án thì chưa được phê duyệt cho 
 Ngoài PACS và viewer, một số dự án mã nguồn mở giải quyết đúng từng khâu mà
 đề tài cần, và là tham chiếu trực tiếp cho thiết kế ở Chương~\ref{sec:architecture}.
 
-\textbf{KHEOPS} là nền tảng chia sẻ ảnh DICOM, tổ chức ca chụp theo ``album'' và
+\textbf{KHEOPS} là nền tảng chia sẻ hình ảnh DICOM, tổ chức ca chụp theo ``album'' và
 cấp quyền truy cập bằng token gắn với một album hoặc một ca chụp, có thể giới hạn
 quyền và thời hạn; dữ liệu được truy cập qua DICOMweb và mở bằng OHIF hoặc Weasis
 \cite{kheops}. Mô hình token phạm vi hẹp này khớp với kịch bản gửi một ca chụp cho
-bác sĩ tuyến trên mà không cấp cho họ quyền vào toàn bộ kho ảnh.
+bác sĩ tuyến trên mà không cấp cho họ quyền vào toàn bộ kho hình ảnh.
 
 \textbf{Karnak}, của cùng nhóm phát triển, là cổng DICOM chuyên khử định danh và
-định tuyến ảnh theo các hồ sơ của DICOM PS3.15, với giao diện cấu hình quy tắc khử
+định tuyến hình ảnh theo các hồ sơ của DICOM PS3.15, với giao diện cấu hình quy tắc khử
 định danh cho từng dự án \cite{karnak}. Đây là tham chiếu cho khâu khử định danh
 tại cổng trung gian của kiến trúc đề xuất.
 
@@ -125,27 +125,27 @@ volume do chương trình khác tải lên, nên cùng một ứng dụng có th
 suy luận cho cổng trung gian. Đổi lại, MONAI Label được thiết kế cho gán nhãn, không có
 hàng đợi, xử lý theo lô hay cơ chế sẵn sàng cao của một máy chủ suy luận chuyên dụng.
 
-\subsection{Các nền tảng ảnh y khoa trên đám mây}
+\subsection{Các nền tảng hình ảnh y khoa trên đám mây}
 \label{sec:cloud}
 
-Các nhà cung cấp đám mây lớn đều có dịch vụ quản lý ảnh y khoa: AWS HealthImaging
+Các nhà cung cấp đám mây lớn đều có dịch vụ quản lý hình ảnh y khoa: AWS HealthImaging
 \cite{awshealthimaging}, kho DICOM của Google Cloud Healthcare API
 \cite{gcphealthcare}, và dịch vụ DICOM của Azure Health Data Services, vốn phát
 triển từ dự án mã nguồn mở Medical Imaging Server for DICOM của Microsoft
 \cite{msdicom}. Cả ba đều cung cấp DICOMweb, tự mở rộng quy mô và tính phí theo
 dung lượng và lưu lượng. Chúng thay thế tầng lưu trữ, không thay thế viewer
-hay quy trình đọc ảnh.
+hay quy trình đọc hình ảnh.
 
 Bài viết của AWS về xây dựng PACS gốc đám mây \cite{awspacs2026} đáng được phân
 tích kỹ vì nó đi tới cùng kết luận với đề tài từ hướng ngược lại. Kiến trúc được đề
 xuất là mô hình lai trục--nan: mỗi bệnh viện giữ một máy chủ VNA cục bộ tiếp nhận
-ảnh qua C-STORE và phục vụ bác sĩ tại chỗ ở tốc độ mạng nội bộ, còn ảnh được sao
+hình ảnh qua C-STORE và phục vụ bác sĩ tại chỗ ở tốc độ mạng nội bộ, còn hình ảnh được sao
 chép bất đồng bộ lên kho đối tượng trung tâm qua kênh riêng mà không chặn luồng lâm
 sàng. Một cơ sở dữ liệu trung tâm chỉ chứa siêu dữ liệu, gồm chỉ mục bệnh nhân
 chung, vị trí của từng ca chụp và trạng thái đồng bộ, cho phép bác sĩ ở bệnh viện
 này tìm và mở ca chụp thực hiện ở bệnh viện khác; viewer tự định tuyến yêu cầu
 tới bản cục bộ nếu còn trong bộ đệm, hoặc tới kho trung tâm nếu không. Bài viết
-dựa trên quan sát rằng tần suất truy cập ảnh cao trong vài tháng đầu, giảm mạnh sau
+dựa trên quan sát rằng tần suất truy cập hình ảnh cao trong vài tháng đầu, giảm mạnh sau
 6--12 tháng và hiếm khi được truy cập sau 2--3 năm để đề xuất phân tầng lưu trữ theo
 vòng đời, từ lớp truy cập thường xuyên tới lớp lưu trữ sâu cho dữ liệu trên năm năm,
 và khuyến nghị mô hình lai thay vì thuần đám mây khi kết nối mạng hạn chế hoặc chỉ
@@ -184,16 +184,16 @@ QAS \cite{aip_cfr8922080}. Aidoc BriefCase (K180647, cấp phép ngày 01/8/2018
 bị đầu tiên được cấp phép cho chỉ định ICH theo quy định này và trở thành thiết bị đối chứng (predicate)
 cho nhiều sản phẩm sau \cite{aip_k180647,aip_k193087,aip_k200921}. Hồ sơ 510(k) của nhóm QAS
 có chung một số ràng buộc về phạm vi sử dụng: phần mềm hoạt động song song với quy trình đọc
-chuẩn, không đánh dấu hay định vị tổn thương trên ảnh gốc, không loại bỏ ca nào khỏi danh sách
-đọc, và chỉ cung cấp ảnh xem trước nén không dùng cho mục đích chẩn đoán
+chuẩn, không đánh dấu hay định vị tổn thương trên hình ảnh gốc, không loại bỏ ca nào khỏi danh sách
+đọc, và chỉ cung cấp hình ảnh xem trước nén không dùng cho mục đích chẩn đoán
 \cite{aip_k180647,aip_k200921,aip_k200855}. Như vậy, đầu ra được cấp phép của nhóm sản phẩm này
 là một cờ ưu tiên ở mức ca chụp (study-level), không phải mặt nạ phân vùng.
 
 Chức năng định lượng thể tích khối máu tụ, khi có, thường được cấp phép riêng. Ví dụ, Viz ICH+
 (K232363, ngày 05/02/2024) được phân loại theo 21 CFR 892.2050 với mã sản phẩm QIH (phần mềm
-xử lý ảnh tự động), khác với sản phẩm phân loại ưu tiên Viz ICH ban đầu
+xử lý hình ảnh tự động), khác với sản phẩm phân loại ưu tiên Viz ICH ban đầu
 \cite{aip_k232363,aip_k193658}. Ngoài Hoa Kỳ, phạm vi đầu ra có thể khác: theo nhà sản xuất,
-CINA-ICH khoanh vùng tổn thương trên ảnh tại các thị trường áp dụng dấu CE, trong khi tại Hoa Kỳ
+CINA-ICH khoanh vùng tổn thương trên hình ảnh tại các thị trường áp dụng dấu CE, trong khi tại Hoa Kỳ
 chỉ cung cấp phân loại ưu tiên và thông báo \cite{aip_avicennaweb}.
 
 \subsubsection{So sánh các sản phẩm tiêu biểu}
@@ -222,12 +222,12 @@ Máy chủ RAPID tại viện, nối WAN với máy chủ trung tâm của hãng
 FDA K193087 (2020), K221456 (2022); CE loại IIa \\
 Viz ICH, Viz ICH+ (Viz.ai, Hoa Kỳ) \cite{aip_k193658,aip_k232363} &
 ICH; bản ICH+ định lượng thể tích &
-Thông báo và ảnh xem trước trên ứng dụng di động &
-Bộ định tuyến DICOM tại chỗ gửi ảnh tới máy chủ từ xa &
+Thông báo và hình ảnh xem trước trên ứng dụng di động &
+Bộ định tuyến DICOM tại chỗ gửi hình ảnh tới máy chủ từ xa &
 FDA K193658 (2020); K232363 (2024, QIH); CE loại I \\
 qER (Qure.ai, Ấn Độ) \cite{aip_k200921} &
 ICH, hiệu ứng khối, lệch đường giữa, vỡ xương sọ &
-Cờ ưu tiên và ảnh xem trước trả về PACS &
+Cờ ưu tiên và hình ảnh xem trước trả về PACS &
 Tại chỗ hoặc đám mây (cổng tại chỗ khử định danh) &
 FDA K200921 (2020); CE loại IIb \\
 CINA-ICH (Avicenna.AI, Pháp) \cite{aip_k200855,aip_k221716,aip_avicennaweb} &
@@ -310,7 +310,7 @@ với hiệu năng giảm, đồng thời không xác định được nguyên n
 trước, từ đó đặt ra lo ngại về khả năng tổng quát hoá \cite{aip_voter2021}. Trên 4.946 ca tại
 18 bệnh viện (một trung tâm chính và 17 bệnh viện kết nối chẩn đoán từ xa), Kundisch và cộng sự ghi nhận các ca dương tính giả chủ yếu liên quan đến vôi
 hoá, nhiễu xảo cứng hoá chùm tia (beam hardening) và u nội sọ, trong khi gần một nửa số ca âm
-tính giả có nhiễu ảnh; mặt khác, phần mềm phát hiện thêm 29 ca ICH bị bỏ sót trong báo cáo, phần
+tính giả có nhiễu hình ảnh; mặt khác, phần mềm phát hiện thêm 29 ca ICH bị bỏ sót trong báo cáo, phần
 lớn ngoài giờ hành chính \cite{aip_kundisch2021}. Nghiên cứu quy mô lớn nhất hiện có cho thấy độ
 nhạy giảm rõ với xuất huyết bán cấp (45,5\%), mạn tính (54,8\%) và tổn thương nhỏ không quá
 10\,mm (74,8\%) \cite{aip_chavoshi2025}. Ở cấp độ tổng hợp, phân tích gộp của Agarwal và cộng sự
@@ -342,7 +342,7 @@ giới, và yêu cầu bên chuyển lập hồ sơ đánh giá tác động g�
 kể từ lần chuyển đầu tiên \cite{aip_pdpl2025}. Nghị định 356/2025/NĐ-CP xếp tình trạng sức khoẻ
 vào danh mục dữ liệu cá nhân nhạy cảm \cite{aip_decree356}. Trong khi đó, kiến trúc được mô tả
 trong hồ sơ cấp phép của BriefCase và qER (chế độ đám mây) bao gồm bước khử định danh tại bệnh
-viện rồi tải ảnh lên máy chủ đám mây, và Aidoc hiện được chào bán dưới dạng SaaS triển khai trên
+viện rồi tải hình ảnh lên máy chủ đám mây, và Aidoc hiện được chào bán dưới dạng SaaS triển khai trên
 AWS \cite{aip_k180647,aip_k200921,aip_awsaidoc}. Do đó, bệnh viện sử dụng mô hình xử lý trên đám
 mây ở nước ngoài có xu hướng phát sinh nghĩa vụ đánh giá tác động và rủi ro chế tài; các sản phẩm
 có phương án triển khai tại chỗ (qER, CINA, Brainomix) giảm được rủi ro này, nhưng một số kiến
@@ -357,7 +357,7 @@ gồm năm cơ sở Hoa Kỳ với 76,6--82,1\% bệnh nhân da trắng và máy
 nhạy phát hiện máu tụ dưới màng cứng/ngoài màng cứng của Annalise CTB giảm từ 91,4\% (lát cắt không
 quá 1,5\,mm) xuống 82,4\% (lát cắt 1,5--5\,mm) \cite{aip_k223240}, và độ đặc hiệu của Brainomix
 Triage ICH giảm từ 94,2\% xuống 76,5\% khi lát cắt từ 3\,mm trở lên \cite{aip_k231195}. Với giả định,
-cần được khảo sát thêm, rằng nhiều bệnh viện tuyến tỉnh và tuyến huyện chủ yếu lưu trữ ảnh tái tạo
+cần được khảo sát thêm, rằng nhiều bệnh viện tuyến tỉnh và tuyến huyện chủ yếu lưu trữ hình ảnh tái tạo
 lát dày khoảng 5\,mm từ máy CT ít dãy, hiệu năng thực tế tại các cơ sở này có thể thấp hơn số liệu
 công bố.
 Đến nay, chưa tìm thấy nghiên cứu kiểm định nào của các sản phẩm thương mại trên dữ liệu bệnh nhân
@@ -365,7 +365,7 @@ Việt Nam; các nghiên cứu của Voter và Antulov cho thấy PPV và độ 
 thấp hơn đáng kể so với hồ sơ cấp phép \cite{aip_voter2021,aip_antulov2026}.
 
 \paragraph{Mô hình đóng và đầu ra hạn chế.} Theo phạm vi cấp phép QAS, đầu ra chỉ là thông báo
-mức ca chụp, không định vị tổn thương trên ảnh \cite{aip_k180647,aip_k223240}. Bệnh viện không thể
+mức ca chụp, không định vị tổn thương trên hình ảnh \cite{aip_k180647,aip_k223240}. Bệnh viện không thể
 huấn luyện lại mô hình trên dữ liệu của chính mình, không kiểm tra được mặt nạ (nếu có) theo một
 định dạng chuẩn mở, và phụ thuộc vào chu kỳ cập nhật của hãng. Weissflog và cộng sự ghi nhận rằng
 không sản phẩm nào công bố dữ liệu kiểm định nội bộ \cite{aip_weissflog2026}, trong khi Chavoshi
@@ -391,7 +391,7 @@ khoảng 28--30\% giá dịch vụ chụp CT đến 32 dãy không tiêm thuốc
 22/2023/TT-BYT (532.000 đồng) \cite{aip_tt22}. Đối với bệnh viện tuyến huyện có ngân sách hạn
 chế, chi phí phát sinh trên từng ca chụp như vậy là một rào cản đáng kể.
 
-\paragraph{Tích hợp với PACS và HIS.} Mọi sản phẩm đều giả định ảnh được định tuyến tự động bằng
+\paragraph{Tích hợp với PACS và HIS.} Mọi sản phẩm đều giả định hình ảnh được định tuyến tự động bằng
 DICOM từ máy CT hoặc PACS tới phần mềm, và kết quả được đưa ngược về worklist của PACS/RIS
 \cite{aip_k193658,aip_k223240}. Kết quả của O'Neill và cộng sự cho thấy lợi ích về thời gian phụ
 thuộc vào khả năng sắp xếp lại worklist, không chỉ vào việc phát hiện \cite{aip_oneill2021}. Tại
@@ -419,7 +419,7 @@ truyền tải hình ảnh. Thông tư 13/2025/TT-BYT đặt thời hạn triể
 điện tử cho các bệnh viện chậm nhất ngày 30/9/2025 và cho các cơ sở khám bệnh, chữa
 bệnh khác chậm nhất ngày 31/12/2026 \cite{tt13_2025}; vì kết quả cận lâm sàng, trong
 đó có chẩn đoán hình ảnh, là một phần của hồ sơ bệnh án, lộ trình này tạo áp lực
-trực tiếp lên việc số hoá và lưu trữ ảnh ở chính nhóm cơ sở chưa có PACS. Nhiều cơ sở lớn lựa chọn giải pháp thương mại nhập khẩu
+trực tiếp lên việc số hoá và lưu trữ hình ảnh ở chính nhóm cơ sở chưa có PACS. Nhiều cơ sở lớn lựa chọn giải pháp thương mại nhập khẩu
 hoặc dịch vụ do doanh nghiệp trong nước cung cấp, trong khi tuyến huyện và các
 phòng khám phần lớn vẫn gặp trở ngại về chi phí đầu tư và nhân lực vận hành. Đây
 là khoảng trống mà một giải pháp xây dựng trên nền tảng mã nguồn mở có thể lấp
@@ -461,7 +461,7 @@ Nhóm mã nguồn mở lại mạnh ở những khía cạnh khác. Chi phí c�
 không cho phép dồn nguồn lực vào hạ tầng và con người thay vì bản quyền phần mềm.
 Mã nguồn công khai giúp kiểm tra được cách dữ liệu được lưu trữ và xử lý, đồng
 thời cho phép tuỳ biến sâu theo quy trình thực tế của từng khoa chẩn đoán hình
-ảnh. Việc tuân thủ chặt các chuẩn DICOM và DICOMweb giữ cho dữ liệu luôn ở định
+hình ảnh. Việc tuân thủ chặt các chuẩn DICOM và DICOMweb giữ cho dữ liệu luôn ở định
 dạng mở, nhờ đó có thể chuyển đổi giữa các hệ thống mà không bị ràng buộc. Riêng
 Orthanc và OHIF còn nổi bật ở yêu cầu tài nguyên thấp, đủ để vận hành trên một
 máy chủ phổ thông tại cơ sở tuyến dưới.
@@ -472,12 +472,12 @@ máy chủ phổ thông tại cơ sở tuyến dưới.
 bệnh viện dồi dào ngân sách, theo hình thức mua bản quyền kèm phí bảo trì hằng
 năm hoặc tính theo dung lượng lưu trữ. Với bệnh viện tuyến huyện và phòng khám
 tư nhân quy mô nhỏ, mức chi phí này vượt quá khả năng chi trả, trong khi đây lại
-chính là nhóm cơ sở cần một hệ thống quản lý ảnh có tổ chức nhất.
+chính là nhóm cơ sở cần một hệ thống quản lý hình ảnh có tổ chức nhất.
 
 \textbf{Phụ thuộc nhà cung cấp.} Khi hệ thống đóng kín và cấu trúc lưu trữ không
 được công bố, mọi thay đổi về sau đều phải đi qua nhà cung cấp ban đầu. Việc mở
 rộng thêm chức năng, kết nối với hệ thống của bên thứ ba hay di chuyển toàn bộ
-kho ảnh sang nền tảng khác đều trở nên tốn kém, và cơ sở y tế mất phần lớn quyền
+kho hình ảnh sang nền tảng khác đều trở nên tốn kém, và cơ sở y tế mất phần lớn quyền
 chủ động đối với hạ tầng của chính mình.
 
 \textbf{Khả năng tuỳ biến.} Quy trình làm việc tại mỗi khoa chẩn đoán hình ảnh
@@ -498,7 +498,7 @@ nghệ thông tin thường trực. Những nơi không đáp ứng được cá
 như không có phương án phù hợp, và khả năng vận hành ở chế độ hạn chế khi mạng
 gián đoạn hiếm khi được tính đến.
 
-\textbf{Chủ quyền dữ liệu.} Các dịch vụ lưu trữ ảnh trên đám mây đòi hỏi dữ liệu
+\textbf{Chủ quyền dữ liệu.} Các dịch vụ lưu trữ hình ảnh trên đám mây đòi hỏi dữ liệu
 hình ảnh rời khỏi phạm vi cơ sở y tế, làm phát sinh những ràng buộc mà
 Mục~\ref{sec:legal} cho thấy không đơn thuần mang tính hợp đồng theo pháp luật
 Việt Nam. Khả năng lưu trữ và xử lý hoàn toàn tại chỗ vì vậy là một yêu cầu
@@ -524,19 +524,19 @@ việc kỹ thuật đáng kể. Chính phần lắp ghép này tạo nên đón
 \midrule
 \endhead
 \bottomrule
-\caption{Phân tích so sánh các giải pháp quản lý và hiển thị ảnh y khoa hiện có.}\label{tab:solutions}\\
+\caption{Phân tích so sánh các giải pháp quản lý và hiển thị hình ảnh y khoa hiện có.}\label{tab:solutions}\\
 \endlastfoot
 PACS thương mại (GE, Siemens, Philips, Fujifilm, Sectra, Agfa) & Hoàn chỉnh; hỗ trợ chính hãng; tích hợp sâu với thiết bị và với HIS/RIS & Chi phí đầu tư và duy trì cao; mã nguồn đóng; phụ thuộc nhà cung cấp; khó tuỳ biến \\
 Orthanc & Nhẹ, một file nhị phân; hỗ trợ cả DICOM cổ điển lẫn DICOMweb; scripting Lua; giấy phép thoáng & Thiếu sẵn các chức năng quản trị cấp bệnh viện; phải tự bổ sung xác thực, phân quyền và giám sát \\
 dcm4che/dcm4chee-arc & Trưởng thành; đầy đủ dịch vụ DICOM; phù hợp quy mô doanh nghiệp & Hạ tầng nặng; cấu hình phức tạp; đòi hỏi nhân lực quản trị Java và cơ sở dữ liệu \\
-OHIF Viewer & Chạy trên trình duyệt, không cần cài đặt tại máy trạm; kiến trúc mở rộng theo mô-đun & Phụ thuộc năng lực máy khách và đường truyền; cần tuỳ biến để khớp quy trình đọc ảnh cụ thể \\
+OHIF Viewer & Chạy trên trình duyệt, không cần cài đặt tại máy trạm; kiến trúc mở rộng theo mô-đun & Phụ thuộc năng lực máy khách và đường truyền; cần tuỳ biến để khớp quy trình đọc hình ảnh cụ thể \\
 Weasis & Viewer desktop giàu chức năng; khai thác tốt tài nguyên máy cục bộ & Phải cài đặt và cập nhật trên từng máy trạm \\
 3D Slicer & Nền tảng máy trạm mạnh về phân đoạn và định lượng; đọc, ghi DICOM SEG và SR; mở rộng bằng mô-đun Python & Phải cài đặt trên từng máy trạm; không tải luỹ tiến; không có sẵn đăng nhập OIDC; chưa được phê duyệt lâm sàng \\
 Cornerstone.js & Thư viện hiển thị linh hoạt, nhúng được vào ứng dụng web sẵn có & Chỉ là thư viện, không phải viewer hoàn chỉnh; phải tự xây dựng giao diện \\
 Plugin Orthanc (PostgreSQL, lưu trữ đối tượng, phân quyền) & Bổ sung chỉ mục chịu tải, lưu trữ S3, phân quyền qua Keycloak mà không sửa lõi & Mỗi plugin là một điểm cấu hình và nâng cấp riêng; cần kiểm thử tổ hợp \\
 KHEOPS & Chia sẻ ca chụp bằng token phạm vi hẹp; DICOMweb; tích hợp OHIF và Weasis & Thêm một hệ thống cần vận hành; không tiếp nhận trực tiếp từ máy chụp \\
 Karnak & Khử định danh theo hồ sơ PS3.15, cấu hình qua giao diện & Chỉ giải quyết khâu khử định danh và định tuyến \\
-MONAI Label & Máy chủ gán nhãn có AI hỗ trợ; học chủ động và huấn luyện; tiếp nhận lời gọi suy luận từ chương trình khác; nguồn dữ liệu là DICOMweb & Không có hàng đợi, xử lý theo lô hay cơ chế sẵn sàng cao của máy chủ suy luận chuyên dụng; truy xuất được mọi chuỗi ảnh trên máy chủ DICOMweb được cấu hình \\
+MONAI Label & Máy chủ gán nhãn có AI hỗ trợ; học chủ động và huấn luyện; tiếp nhận lời gọi suy luận từ chương trình khác; nguồn dữ liệu là DICOMweb & Không có hàng đợi, xử lý theo lô hay cơ chế sẵn sàng cao của máy chủ suy luận chuyên dụng; truy xuất được mọi chuỗi hình ảnh trên máy chủ DICOMweb được cấu hình \\
 Phần mềm AI phân loại ưu tiên xuất huyết não (Aidoc, RapidAI, Viz.ai, Qure.ai) & Đã được cấp phép và có bằng chứng đánh giá lâm sàng; tích hợp sẵn với PACS và danh sách đọc & Mô hình đóng, không cho phép huấn luyện lại tại chỗ; phần lớn chỉ đưa ra thông báo; thường xử lý trên hạ tầng đám mây của nhà cung cấp; chưa có bằng chứng đánh giá trên dữ liệu Việt Nam (Mục~\ref{sec:ai-products-vn}) \\
 BrainHem Assist (ĐATN, HCMUT) & Mô hình phân đoạn và ứng dụng xem, chỉnh nhãn tích hợp; quản lý phiên bản nhãn, bộ dữ liệu, mô hình & Nguyên mẫu nghiên cứu; AI chạy theo yêu cầu người dùng; chưa tích hợp với PACS bệnh viện \\
 MONAI Deploy Informatics Gateway & Tiếp nhận DIMSE, DICOMweb, FHIR; phát sự kiện; trả kết quả về PACS & Hướng tới quy trình AI; phụ thuộc hàng đợi thông điệp và kho đối tượng \\
@@ -596,7 +596,7 @@ có thể được xếp vào một mẫu chỉ bằng quan sát.
  & \textbf{A: Trung ương} & \textbf{B: Tuyến tỉnh} & \textbf{C: Tuyến huyện} \\
 \midrule
 PACS & Hoàn thiện, DICOMweb & Có, mức độ khác nhau & Thường không có \\
-Lưu trữ ảnh hiện tại & PACS/VNA, có sao lưu & PACS dung lượng hạn chế, sao lưu không đều & Ổ cứng máy trạm thiết bị, bị ghi đè khi đầy, không sao lưu \\
+Lưu trữ hình ảnh hiện tại & PACS/VNA, có sao lưu & PACS dung lượng hạn chế, sao lưu không đều & Ổ cứng máy trạm thiết bị, bị ghi đè khi đầy, không sao lưu \\
 GPU & Có sẵn & Có thể có & Không \\
 Kết nối mạng & Ổn định, tốc độ cao & Trung bình & Không liên tục \\
 Nhân sự CNTT & Phòng ban chuyên trách & 1--2 người đa năng & Không có tại chỗ \\
@@ -612,7 +612,7 @@ Nhu cầu chính & Thông lượng, tích hợp PACS sẵn có & Lưu trữ và 
 \textbf{Bối cảnh A (bệnh viện tuyến trung ương).} Ràng buộc không nằm ở hạ
 tầng, mà ở việc tích hợp với một hệ thống PACS sẵn có và được sử dụng với cường
 độ cao. Hệ thống không được làm xáo trộn quy trình làm việc đã định hình, phải
-duy trì thông lượng lớn và phải tích hợp với phần mềm xem ảnh hiện hữu thay vì
+duy trì thông lượng lớn và phải tích hợp với phần mềm xem hình ảnh hiện hữu thay vì
 thay thế nó. Lợi ích nằm ở việc bổ sung những năng lực mà hệ thống sẵn có còn
 thiếu, chẳng hạn truy cập hình ảnh qua trình duyệt hay chia sẻ ca chụp giữa các
 khoa, mà không làm thay đổi quy trình đang vận hành.
@@ -637,11 +637,11 @@ chứ không phải tuỳ chọn.
 
 Bốn yêu cầu sau áp dụng cho mọi bối cảnh. \emph{Sự cố phải an toàn}:
 nếu các thành phần xử lý phụ trợ không khả dụng, hình ảnh vẫn phải tiếp tục
-được chuyển tới PACS và phần mềm xem ảnh mà không bị cản trở, do đó các thành
+được chuyển tới PACS và phần mềm xem hình ảnh mà không bị cản trở, do đó các thành
 phần này không bao giờ được nằm trên đường tới hạn của việc truyền tải hình
-ảnh. \emph{Dữ liệu phải truy được nguồn gốc}, kèm theo dấu thời gian và thông
+hình ảnh. \emph{Dữ liệu phải truy được nguồn gốc}, kèm theo dấu thời gian và thông
 tin về nơi phát sinh, để một ca chụp trong quá khứ luôn có thể được đối chiếu
-lại. \emph{Dữ liệu đã tiếp nhận không được mất}: khi hệ thống đã xác nhận nhận ảnh từ
+lại. \emph{Dữ liệu đã tiếp nhận không được mất}: khi hệ thống đã xác nhận nhận hình ảnh từ
 thiết bị chụp, bản duy nhất của ca chụp có thể chỉ còn nằm trong hệ thống, nên yêu
 cầu độ bền áp dụng ở mọi bối cảnh, chỉ khác nhau ở cách hiện thực
 (Mục~\ref{sec:durability}). \emph{Hệ thống phải cấu hình được khi triển khai}, từ quy tắc định tuyến
@@ -687,7 +687,7 @@ số hoặc phương thức xác thực hợp pháp khác, và kết nối với
 về dân cư. Hai yêu cầu có hệ quả kiến trúc trực tiếp. Yêu cầu truy xuất và kiểm tra
 hồ sơ về sau khiến một nhật ký truy vết chỉ ghi thêm (append-only), ghi nhận mọi
 truy cập, trở thành yêu cầu chức năng chứ không còn là lựa chọn thiết kế. Yêu cầu
-khả năng phục hồi dữ liệu biến độ bền của kho ảnh thành nghĩa vụ pháp lý, không
+khả năng phục hồi dữ liệu biến độ bền của kho hình ảnh thành nghĩa vụ pháp lý, không
 chỉ là chất lượng kỹ thuật.
 
 \subsection{Bảo vệ dữ liệu cá nhân}
@@ -727,7 +727,7 @@ cơ sở trong lãnh thổ Việt Nam được đề xuất trong Chương~\ref{
 Song song, \textbf{Luật Dữ liệu số 60/2024/QH15}, có hiệu lực từ ngày 01/7/2025,
 phân loại dữ liệu thành dữ liệu cốt lõi, dữ liệu quan trọng và dữ liệu khác, và đặt
 ra thủ tục riêng đối với việc chuyển và xử lý dữ liệu cốt lõi, dữ liệu quan trọng ra
-nước ngoài \cite{datalaw2024}. Một kho ảnh tập trung quy mô vùng có thể rơi vào các
+nước ngoài \cite{datalaw2024}. Một kho hình ảnh tập trung quy mô vùng có thể rơi vào các
 nhóm này khi danh mục được ban hành. Nguyên tắc thiết kế rút ra là xem các yêu cầu
 hiện hành như mức sàn chứ không phải mức trần.
 

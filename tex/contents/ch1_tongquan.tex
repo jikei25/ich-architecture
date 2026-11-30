@@ -6,8 +6,8 @@ não là bệnh lý cấp cứu phụ thuộc chặt chẽ vào thời gian ch�
 được tích hợp vào hạ tầng hình ảnh của bệnh viện. Mục~\ref{sec:objectives} xác định mục tiêu tổng quát của đề tài
 và bảy yêu cầu (Y1--Y7) của giai đoạn Đồ án chuyên ngành. Mục~\ref{sec:contents} ánh xạ từng yêu cầu vào chương
 giải quyết yêu cầu đó. Mục~\ref{sec:scope} giới hạn phạm vi của đề tài về dữ liệu, chức năng AI và mức độ kiểm
-chứng. Mục~\ref{sec:deliverables} liệt kê các sản phẩm của giai đoạn 1, và Mục~\ref{sec:structure} trình bày
-cấu trúc của báo cáo.
+chứng. Mục~\ref{sec:deliverables} liệt kê các sản phẩm của giai đoạn 1, Mục~\ref{sec:roles} trình bày phân công công việc
+của nhóm, và Mục~\ref{sec:structure} trình bày cấu trúc của báo cáo.
 
 \section{Đặt vấn đề}
 \label{sec:problem}
@@ -19,24 +19,24 @@ nhân có khối máu tụ lan rộng trong những giờ đầu sau khởi phá
 đó mỗi giờ trì hoãn can thiệp đều làm suy giảm kết cục chức năng. Trong thực hành lâm sàng, chẩn
 đoán xuất huyết não chủ yếu dựa trên chẩn đoán hình ảnh, trước hết là chụp cắt lớp vi tính (CT) sọ
 não không tiêm thuốc cản quang, và trong một số trường hợp chọn lọc là cộng hưởng từ (MRI). Việc
-phân tích ảnh đòi hỏi trình độ chuyên môn cao và kinh nghiệm lâu năm của bác sĩ chẩn đoán hình ảnh,
+phân tích hình ảnh đòi hỏi trình độ chuyên môn cao và kinh nghiệm lâu năm của bác sĩ chẩn đoán hình ảnh,
 đồng thời vẫn tiềm ẩn nguy cơ sai sót đối với các tổn thương nhỏ, các hình ảnh không điển hình, hoặc
 khi áp lực công việc gia tăng, đặc biệt ngoài giờ hành chính.
 
 Trong bối cảnh chuyển đổi số y tế, các phương pháp học sâu đã cho thấy khả năng phát hiện và phân
-đoạn vùng xuất huyết trên ảnh CT với độ chính xác đáng kể. Tuy nhiên, một mô hình có chất lượng tốt
+đoạn vùng xuất huyết trên hình ảnh CT với độ chính xác đáng kể. Tuy nhiên, một mô hình có chất lượng tốt
 chưa đủ để cấu thành một hệ thống vận hành được trong bệnh viện. Ca chụp cần được luân chuyển từ
 thiết bị chụp tới kho lưu trữ, một bản sao cần được chuyển tới mô hình, và kết quả cần được trả về
-phần mềm mà bác sĩ đang sử dụng để đọc ảnh, dưới định dạng mà phần mềm đó hỗ trợ. Dữ liệu ảnh y khoa
+phần mềm mà bác sĩ đang sử dụng để đọc hình ảnh, dưới định dạng mà phần mềm đó hỗ trợ. Dữ liệu hình ảnh y khoa
 là dữ liệu cá nhân nhạy cảm theo pháp luật Việt Nam, vì vậy mọi bản sao, đặc biệt là bản phục vụ mục
 đích nghiên cứu, đều phải được kiểm soát. Bên cạnh đó, hạ tầng của các bệnh viện rất không đồng đều:
-bệnh viện tuyến trung ương thường đã có hệ thống lưu trữ và truyền tải ảnh (PACS) hoàn chỉnh, trong
-khi nhiều bệnh viện tuyến huyện có máy CT nhưng ảnh vẫn được lưu trên máy trạm của thiết bị chụp.
+bệnh viện tuyến trung ương thường đã có hệ thống lưu trữ và truyền tải hình ảnh (PACS) hoàn chỉnh, trong
+khi nhiều bệnh viện tuyến huyện có máy CT nhưng hình ảnh vẫn được lưu trên máy trạm của thiết bị chụp.
 
 Xuất phát từ các vấn đề nêu trên, đề tài đặt trọng tâm vào \emph{nền tảng phần mềm}: một kiến trúc có
 khả năng triển khai trong nhiều ngữ cảnh bệnh viện khác nhau, trong đó mô hình AI là một khối chức
 năng có giao diện xác định, có thể thay thế, và không bao giờ nằm trên đường truyền mà bác sĩ phải chờ
-để đọc ảnh.
+để đọc hình ảnh.
 
 \section{Mục tiêu đề tài}
 \label{sec:objectives}
@@ -44,8 +44,8 @@ năng có giao diện xác định, có thể thay thế, và không bao giờ n
 \subsection{Mục tiêu tổng quát}
 
 Đề tài hướng tới phát triển một nền tảng phần mềm hỗ trợ chẩn đoán xuất huyết não dựa trên dữ liệu
-ảnh y khoa, có khả năng triển khai trong các ngữ cảnh bệnh viện khác nhau. Nền tảng cần đưa kết quả
-phân tích của AI tới bác sĩ kịp thời và đúng vị trí làm việc, bảo toàn quy trình đọc ảnh hiện hữu, bảo
+hình ảnh y khoa, có khả năng triển khai trong các ngữ cảnh bệnh viện khác nhau. Nền tảng cần đưa kết quả
+phân tích của AI tới bác sĩ kịp thời và đúng vị trí làm việc, bảo toàn quy trình đọc hình ảnh hiện hữu, bảo
 vệ dữ liệu bệnh nhân, và cho phép mô hình được cải tiến liên tục dựa trên chính dữ liệu đã được bác sĩ
 và người gán nhãn hiệu chỉnh.
 
@@ -56,7 +56,7 @@ này, bao gồm các yêu cầu sau:
 
 \begin{enumerate}[label=(Y\arabic*)]
 \item Tìm hiểu kiến thức căn bản về bệnh xuất huyết não.
-\item Khảo sát các phương pháp chẩn đoán xuất huyết não dựa trên dữ liệu ảnh y khoa.
+\item Khảo sát các phương pháp chẩn đoán xuất huyết não dựa trên dữ liệu hình ảnh y khoa.
 \item Phân tích và chọn lọc các phương pháp chẩn đoán xuất huyết não tiềm năng.
 \item Khảo sát các giải pháp phần mềm hiện có trên thế giới.
 \item Phân tích ưu điểm và nhược điểm của các giải pháp phần mềm này.
@@ -99,10 +99,10 @@ Y7 & Yêu cầu chức năng và phi chức năng, kiến trúc năm tầng, hai
 \section{Phạm vi đề tài}
 \label{sec:scope}
 
-Dữ liệu ảnh được xem xét là ảnh CT sọ não không tiêm thuốc cản quang; kiến trúc được thiết kế độc lập
+Dữ liệu hình ảnh được xem xét là hình ảnh CT sọ não không tiêm thuốc cản quang; kiến trúc được thiết kế độc lập
 với phương thức chụp nên có thể mở rộng cho MRI. Chức năng AI tập trung vào phát hiện và phân đoạn vùng
 xuất huyết nhằm \emph{hỗ trợ} bác sĩ, cụ thể là nâng mức ưu tiên của ca nghi dương tính và hiển thị vùng
-nghi ngờ trên ảnh. Hệ thống không đưa ra kết luận chẩn đoán, vì chẩn đoán là hoạt động chỉ dành cho
+nghi ngờ trên hình ảnh. Hệ thống không đưa ra kết luận chẩn đoán, vì chẩn đoán là hoạt động chỉ dành cho
 người có giấy phép hành nghề \cite{lawmet2023}.
 
 Trong giai đoạn này, báo cáo đề xuất và lập luận cho kiến trúc. Các nguyên mẫu kiểm chứng được thực hiện
@@ -127,12 +127,35 @@ giai đoạn 2.
       máy chủ, kho nhãn có quản lý phiên bản và kho mô hình có bước phê duyệt.
 \end{itemize}
 
+\section{Phân công công việc}
+\label{sec:roles}
+
+Khối lượng công việc của giai đoạn 1 được phân chia đều cho ba thành viên theo ba mảng chính; mỗi thành viên
+phụ trách một mảng và phối hợp với các thành viên còn lại ở phần tích hợp (Bảng~\ref{tab:roles}). Việc biên
+soạn và rà soát báo cáo được cả nhóm cùng thực hiện.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.6cm} Y >{\raggedright\arraybackslash}p{4.0cm}@{}}
+\toprule
+\textbf{Thành viên} & \textbf{Mảng phụ trách chính} & \textbf{Nội dung phối hợp} \\
+\midrule
+Lê Phan Khải Vinh -- 2313914 & Kiến trúc tổng thể, phân vùng mạng, lưu trữ bền, tính sẵn sàng cao và các kịch bản triển khai (Chương~\ref{chap:architecture}); môi trường staging và nguyên mẫu tiếp nhận, định tuyến & Tích hợp cổng trung gian với khối AI; tổng hợp báo cáo \\
+Nguyễn Khắc Khánh Huy -- 2311186 & Khảo sát và lựa chọn phương pháp phần mềm (Chương~\ref{chap:methods}); khối AI gồm hai máy chủ MONAI Label, kho nhãn, registry và vị trí của 3D Slicer; nguyên mẫu MONAI Label & Hợp đồng dữ liệu của tầng AI; phối hợp với nhóm AI \\
+Phạm Nguyễn Gia Khang -- 2311464 & Cơ sở lý thuyết (Chương~\ref{chap:theory}); khảo sát giải pháp phần mềm và phần mềm AI thương mại, ngữ cảnh bệnh viện và khung pháp lý (Chương~\ref{chap:solutions}); quy trình khử định danh & Yêu cầu pháp lý L1--L8 và đối chiếu với kiến trúc an toàn thông tin \\
+\bottomrule
+\end{tabularx}
+\caption{Phân công công việc của nhóm.}
+\label{tab:roles}
+\end{table}
+
 \section{Cấu trúc báo cáo}
 \label{sec:structure}
 
 Chương~\ref{chap:theory} trình bày cơ sở lý thuyết về xuất huyết não, chẩn đoán hình ảnh, chuẩn DICOM và
 các chuẩn tích hợp với hệ thống thông tin bệnh viện. Chương~\ref{chap:methods} khảo sát các phương pháp
-phần mềm hỗ trợ chẩn đoán dựa trên ảnh và lựa chọn phương pháp cho nền tảng. Chương~\ref{chap:solutions} khảo sát các giải pháp phần
+phần mềm hỗ trợ chẩn đoán dựa trên hình ảnh và lựa chọn phương pháp cho nền tảng. Chương~\ref{chap:solutions} khảo sát các giải pháp phần
 mềm hiện có, các ngữ cảnh bệnh viện và khung pháp lý. Chương~\ref{chap:architecture} đề xuất kiến trúc cho
 từng ngữ cảnh và trình bày kết quả kiểm chứng sơ bộ. Chương~\ref{chap:conclusion} tổng kết kết quả đạt được
 và trình bày kế hoạch thực hiện giai đoạn 2.

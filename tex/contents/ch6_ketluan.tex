@@ -12,7 +12,7 @@ mô hình thử nghiệm và các nội dung mới dừng ở mức thiết kế
 Giai đoạn Đồ án chuyên ngành đã hoàn thành bảy yêu cầu được xác định tại Chương~\ref{chap:overview}.
 
 Đối với \textbf{kiến thức nền tảng} (Y1), báo cáo đã trình bày các phân nhóm xuất huyết não và biểu hiện
-của chúng trên ảnh CT, cơ sở của việc sử dụng nhiều cửa sổ hiển thị, cùng hệ quả kỹ thuật trực tiếp là hệ
+của chúng trên hình ảnh CT, cơ sở của việc sử dụng nhiều cửa sổ hiển thị, cùng hệ quả kỹ thuật trực tiếp là hệ
 thống phải bảo toàn dữ liệu điểm ảnh DICOM gốc. Chuẩn DICOM, DICOMweb và các chuẩn tích hợp với hệ thống
 thông tin bệnh viện được phân tích như những ràng buộc kiến trúc, cùng với phương pháp dựng thể tích cho mô
 hình AI và chuyển đổi kết quả trở lại thành đối tượng DICOM SEG mà không gây sai lệch hình học.
@@ -65,7 +65,7 @@ Giai đoạn 2 (Đồ án tốt nghiệp) được thực hiện theo các yêu 
 \item \textbf{Hiện thực giải pháp phần mềm.} Chuyển AI worker thành dịch vụ độc lập với bảng tác vụ trong
       PostgreSQL, cơ chế thời hạn giữ và tiến trình quét định kỳ; dựng đối tượng SEG nhiều phân đoạn và SR ghi
       thể tích từng phân nhóm; hoàn thiện mô-đun ICH Triage trong 3D Slicer; kích hoạt xác thực MONAI Label qua
-      Keycloak; hiện thực cơ chế tự động xoá ảnh CT đã được sử dụng để huấn luyện và truy xuất lại từ PACS khi
+      Keycloak; hiện thực cơ chế tự động xoá hình ảnh CT đã được sử dụng để huấn luyện và truy xuất lại từ PACS khi
       cần thiết.
 \item \textbf{Hiện thực phương pháp dự đoán.} Phối hợp với nhóm AI huấn luyện mô hình phân đoạn theo phân nhóm
       trên GPU, đóng gói dưới dạng MONAI bundle và tuân thủ hợp đồng ``thể tích NIfTI ở đầu vào, mặt nạ cùng lưới
@@ -74,7 +74,7 @@ Giai đoạn 2 (Đồ án tốt nghiệp) được thực hiện theo các yêu 
       thành phần chính; xây dựng các kịch bản sự cố, bao gồm mất nút cổng trung gian giữa chừng, mất máy chủ suy
       luận, mất nút chính PostgreSQL và mất kết nối tới cơ sở GPU trong Kịch bản 2.
 \item \textbf{Đánh giá thực nghiệm.} Đo chất lượng phân đoạn (hệ số Dice, độ nhạy theo phân nhóm và theo kích
-      thước tổn thương); đo độ trễ đầu cuối từ thời điểm thiết bị gửi ảnh tới thời điểm cờ ưu tiên và mặt nạ được
+      thước tổn thương); đo độ trễ đầu cuối từ thời điểm thiết bị gửi hình ảnh tới thời điểm cờ ưu tiên và mặt nạ được
       hiển thị; đo thời gian mở ca chụp trên Slicer so với OHIF; đo RPO và RTO thông qua diễn tập sự cố.
 \item \textbf{Phân tích và thảo luận} kết quả đánh giá, đối chiếu với các yêu cầu phi chức năng và các nguyên
       tắc thiết kế đã đề ra.

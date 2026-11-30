@@ -1,11 +1,11 @@
-\chapter{Phương pháp phần mềm hỗ trợ chẩn đoán xuất huyết não dựa trên ảnh y khoa}
+\chapter{Phương pháp phần mềm hỗ trợ chẩn đoán xuất huyết não dựa trên hình ảnh y khoa}
 \label{chap:methods}
 
-Chương này khảo sát các phương pháp phần mềm đưa kết quả AI vào quy trình chẩn đoán xuất huyết não từ ảnh CT
+Chương này khảo sát các phương pháp phần mềm đưa kết quả AI vào quy trình chẩn đoán xuất huyết não từ hình ảnh CT
 (yêu cầu Y2), sau đó phân tích và lựa chọn các phương pháp phù hợp với nền tảng (yêu cầu Y3). Việc thiết kế và
 huấn luyện mô hình AI không thuộc phạm vi của chương; nền tảng chỉ quy định hợp đồng đầu vào và đầu ra mà mô hình
 phải tuân theo (Mục~\ref{sec:aicontract}). Mục~\ref{sec:methods} khảo sát lần lượt dạng đầu ra của khối AI, các
-phương thức tích hợp AI vào quy trình đọc ảnh cùng các hồ sơ IHE liên quan, các phương thức trình bày kết quả,
+phương thức tích hợp AI vào quy trình đọc hình ảnh cùng các hồ sơ IHE liên quan, các phương thức trình bày kết quả,
 các vị trí thực thi suy luận, cơ chế cải tiến mô hình, cơ chế kiểm định cục bộ và giám sát sau triển khai, và kết
 thúc bằng một bảng so sánh tổng hợp. Mục~\ref{sec:selection} xác lập năm tiêu chí lựa chọn C1--C5, trình bày tổ
 hợp phương pháp được lựa chọn cho nền tảng và các rủi ro kèm biện pháp giảm thiểu.
@@ -25,7 +25,7 @@ thông tin đầy đủ nhất nhưng đòi hỏi định dạng lưu trữ và 
 (Mục~\ref{sec:nifti}). Một phần mềm được thiết kế cho mặt nạ phân đoạn vẫn hỗ trợ được hai dạng đầu ra
 còn lại, trong khi điều ngược lại không đúng.
 
-\subsection{Phương thức tích hợp vào quy trình đọc ảnh}
+\subsection{Phương thức tích hợp vào quy trình đọc hình ảnh}
 
 Các phương thức tích hợp AI vào quy trình chẩn đoán hình ảnh có thể được phân thành bốn nhóm.
 
@@ -47,7 +47,7 @@ Các phương thức tích hợp AI vào quy trình chẩn đoán hình ảnh c�
 \end{description}
 
 Hai hồ sơ tích hợp của IHE chuẩn hoá phương thức thứ ba và thứ tư. Hồ sơ AI Workflow for Imaging
-(AIW-I) mô tả việc yêu cầu, quản lý và thực hiện tác vụ suy luận trên ảnh, trong đó mỗi tác vụ và trạng
+(AIW-I) mô tả việc yêu cầu, quản lý và thực hiện tác vụ suy luận trên hình ảnh, trong đó mỗi tác vụ và trạng
 thái của nó được biểu diễn bằng một workitem DICOM UPS \cite{iheaiwi}. Hồ sơ AI Results (AIR) quy định
 cách mã hoá kết quả AI dưới dạng các đối tượng DICOM (SEG, SR, bản đồ tham số) và các yêu cầu hiển thị tối
 thiểu đối với một viewer được xem là sẵn sàng cho AI \cite{iheair}. Cả hai hồ sơ hiện ở trạng thái
@@ -64,8 +64,8 @@ Kết quả AI có thể đến được với bác sĩ qua bốn hình thức, 
 \item \textbf{Thông báo chủ động}: hệ thống gửi cảnh báo đến bác sĩ trực hoặc nhóm điều trị qua ứng dụng di
       động hoặc hệ thống nhắn tin của bệnh viện. Hình thức này rút ngắn thời gian phản hồi nhưng có nguy cơ
       gây mệt mỏi vì cảnh báo khi tỷ lệ dương tính giả cao.
-\item \textbf{Lớp phủ trên ảnh}: vùng nghi ngờ được hiển thị chồng lên ảnh CT trong viewer. Lớp phủ có
-      thể được lưu dưới dạng ảnh chụp thứ cấp (secondary capture), vốn hiển thị được trên mọi viewer
+\item \textbf{Lớp phủ trên hình ảnh}: vùng nghi ngờ được hiển thị chồng lên hình ảnh CT trong viewer. Lớp phủ có
+      thể được lưu dưới dạng hình ảnh chụp thứ cấp (secondary capture), vốn hiển thị được trên mọi viewer
       nhưng không chỉnh sửa được, hoặc dưới dạng đối tượng DICOM SEG, vốn cho phép bật, tắt và hiệu chỉnh
       nhưng đòi hỏi viewer hỗ trợ.
 \item \textbf{Báo cáo có cấu trúc}: các phép đo như thể tích theo phân nhóm được ghi vào đối tượng DICOM SR
@@ -106,7 +106,7 @@ Hiệu năng của một mô hình có xu hướng giảm khi được áp dụn
 huấn luyện. Một mô hình huấn luyện trên dữ liệu RSNA 2019 có độ nhạy giảm từ 98,8\% xuống 91,3\% khi
 được đánh giá trên toàn bộ ca CT sọ não tại khoa cấp cứu của một trung tâm khác \cite{pap_salehinejad2021},
 và độ đặc hiệu của một giải pháp học sâu thay đổi từ 47,5\% lên 74,0\% chỉ do khác biệt về kích thước ma
-trận ảnh \cite{pap_takala2026}. Ngoài ra, ở tỷ lệ hiện mắc thấp, ngay cả một mô hình có độ đặc hiệu cao
+trận hình ảnh \cite{pap_takala2026}. Ngoài ra, ở tỷ lệ hiện mắc thấp, ngay cả một mô hình có độ đặc hiệu cao
 vẫn có giá trị tiên đoán dương hạn chế \cite{aip_voter2021}. Do đó, phần mềm cần cung cấp ba chức năng:
 chạy mô hình ở chế độ ẩn (shadow mode) trên dữ liệu của bệnh viện trước khi hiển thị kết quả cho bác sĩ,
 cho phép điều chỉnh ngưỡng theo từng cơ sở, và ghi nhận phản hồi của bác sĩ về từng kết quả để theo dõi
@@ -146,7 +146,7 @@ Các phương pháp được đánh giá theo năm tiêu chí xuất phát từ 
 \item \textbf{Nằm trong quy trình đọc}: kết quả phải xuất hiện trên worklist và viewer mà bác sĩ đang
       sử dụng, vì một kết quả nằm ngoài quy trình đọc có xu hướng không được sử dụng.
 \item \textbf{Độ trễ}: kết quả phải có trước khi bác sĩ mở ca chụp, hướng tới dưới 90 giây đối với ca cấp
-      cứu và dưới 3 phút đối với ca thường tính từ ảnh cuối cùng của chuỗi, vì tín hiệu ưu tiên đến sau khi ca
+      cứu và dưới 3 phút đối với ca thường tính từ hình ảnh cuối cùng của chuỗi, vì tín hiệu ưu tiên đến sau khi ca
       đã được đọc không mang lại lợi ích.
 \item \textbf{Chuẩn mở}: kết quả phải được lưu theo định dạng DICOM chuẩn, để bệnh viện không phụ thuộc vào
       một nhà cung cấp và có thể thay mô hình mà không thay hệ thống.
@@ -198,7 +198,7 @@ hình thuộc phạm vi của giai đoạn 2.
 \toprule
 \textbf{Rủi ro} & \textbf{Biện pháp giảm thiểu} \\
 \midrule
-Viewer của bệnh viện không hiển thị được DICOM SEG & Dùng 3D Slicer làm trạm đọc (Mục~\ref{sec:viewer-choice}); bổ sung ảnh chụp thứ cấp khi cần tương thích với viewer cũ \\
+Viewer của bệnh viện không hiển thị được DICOM SEG & Dùng 3D Slicer làm trạm đọc (Mục~\ref{sec:viewer-choice}); bổ sung hình ảnh chụp thứ cấp khi cần tương thích với viewer cũ \\
 Hiệu năng giảm trên máy chụp và phác đồ của bệnh viện & Chạy ở chế độ ẩn trước khi hiển thị; điều chỉnh ngưỡng theo từng cơ sở \\
 Mệt mỏi vì cảnh báo do dương tính giả & Chỉ sắp xếp lại worklist, chưa gửi thông báo chủ động; ngưỡng được tinh chỉnh theo giá trị tiên đoán dương tại chỗ \\
 Thiên lệch tự động hoá khi bác sĩ dựa vào kết quả AI & Lớp phủ mặc định tắt và được ghi rõ là chưa xác nhận, kèm tên và phiên bản mô hình \\

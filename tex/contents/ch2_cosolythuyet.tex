@@ -3,11 +3,11 @@
 
 Chương này trình bày các kiến thức làm cơ sở cho những quyết định thiết kế ở các chương sau. Mục~\ref{sec:clinical}
 đáp ứng yêu cầu Y1, trình bày định nghĩa và các phân nhóm của xuất huyết não, các phương thức chẩn đoán hình ảnh,
-kỹ thuật cửa sổ hiển thị cùng hệ quả của kỹ thuật này đối với việc lưu trữ ảnh, và quy trình lâm sàng mà nền tảng
+kỹ thuật cửa sổ hiển thị cùng hệ quả của kỹ thuật này đối với việc lưu trữ hình ảnh, và quy trình lâm sàng mà nền tảng
 hướng tới hỗ trợ. Mục~\ref{sec:dicom} trình bày chuẩn DICOM như một ràng buộc kiến trúc, gồm mô hình thông tin,
-các dịch vụ mạng, DICOMweb, cú pháp truyền và nén ảnh, các cơ chế tích hợp với hệ thống thông tin bệnh viện (HL7,
+các dịch vụ mạng, DICOMweb, cú pháp truyền và nén hình ảnh, các cơ chế tích hợp với hệ thống thông tin bệnh viện (HL7,
 FHIR, các hồ sơ IHE) và các vấn đề của khử định danh. Mục~\ref{sec:nifti} trình bày phép chuyển đổi giữa chuỗi
-ảnh DICOM và thể tích NIfTI mà mô hình AI sử dụng, cùng cách đưa mặt nạ kết quả trở lại thành đối tượng DICOM SEG
+hình ảnh DICOM và thể tích NIfTI mà mô hình AI sử dụng, cùng cách đưa mặt nạ kết quả trở lại thành đối tượng DICOM SEG
 mà không gây sai lệch hình học.
 
 \section{Cơ sở lâm sàng}
@@ -25,7 +25,7 @@ khó phát hiện.
 \small
 \begin{tabularx}{\textwidth}{@{}l l X@{}}
 \toprule
-\textbf{Phân nhóm} & \textbf{Vị trí} & \textbf{Đặc điểm hình ảnh} \\
+\textbf{Phân nhóm} & \textbf{Vị trí} & \textbf{Đặc điểm ảnh} \\
 \midrule
 Xuất huyết trong nhu mô (IPH) & Trong mô não & Khối tăng đậm độ dạng tròn, thường kèm phù nề xung quanh; hay gặp nhất ở hạch nền trong xuất huyết do tăng huyết áp \\
 Xuất huyết não thất (IVH) & Hệ thống não thất & Máu lắng đọng theo tư thế; thường là sự lan rộng của IPH \\
@@ -41,7 +41,7 @@ Tụ máu ngoài màng cứng (EDH) & Giữa xương sọ và màng cứng & Kh�
 Hệ quả thực tiễn đối với thiết kế hệ thống là hình ảnh phải được trình bày với
 chất lượng đủ để phân biệt được các phân nhóm này. Riêng SAH biểu hiện dưới
 dạng vùng tăng đậm độ mỏng, độ tương phản thấp, dễ nhầm với cấu trúc mạch máu
-bình thường hoặc với nhiễu ảnh do xơ cứng chùm tia gần nền sọ, nên đây là phân
+bình thường hoặc với nhiễu hình ảnh do xơ cứng chùm tia gần nền sọ, nên đây là phân
 nhóm bị bỏ sót nhiều nhất khi đọc. Việc phân biệt giữa các phân nhóm mang ý
 nghĩa lâm sàng quyết định, bởi hướng xử trí khác biệt sâu sắc giữa, chẳng hạn,
 một khối tụ máu ngoài màng cứng cần phẫu thuật lấy máu tụ khẩn cấp và một khối
@@ -62,15 +62,15 @@ khó phát hiện hơn.
 \textbf{MRI} cho độ nhạy vượt trội với các ổ xuất huyết nhỏ, bán cấp và mạn
 tính, đặc biệt trên các chuỗi xung gradient-echo và susceptibility-weighted,
 vốn phát hiện được các sản phẩm thoái giáng thuận từ của haemoglobin. Tuy vậy,
-đây vẫn là phương thức tuyến hai trong bối cảnh cấp cứu: thời gian thu nhận ảnh
+đây vẫn là phương thức tuyến hai trong bối cảnh cấp cứu: thời gian thu nhận hình ảnh
 lâu hơn đáng kể, chỉ sẵn có ở các trung tâm lớn, và không phù hợp với bệnh nhân
 huyết động không ổn định. Do đó, đề tài này ưu tiên CT nhưng vẫn giữ kiến trúc
 độc lập với phương thức chụp.
 
-\subsection{Kỹ thuật cửa sổ và hệ quả đối với lưu trữ ảnh}
+\subsection{Kỹ thuật cửa sổ và hệ quả đối với lưu trữ hình ảnh}
 \label{sec:windowing}
 
-Ảnh CT lưu trữ các giá trị suy giảm tia trong một dải rộng hơn nhiều so với khả
+Hình ảnh CT lưu trữ các giá trị suy giảm tia trong một dải rộng hơn nhiều so với khả
 năng hiển thị của bất kỳ màn hình nào và rộng hơn nhiều so với khả năng phân
 biệt của mắt người. Vì vậy, khi đọc trên lâm sàng người ta áp dụng một
 \emph{cửa sổ} (window), tức một ánh xạ tuyến tính từ một khoảng HU được chọn
@@ -110,11 +110,11 @@ vùng mô mềm, với $\Delta$ là chênh lệch cường độ hiển thị gi
 cửa sổ được chọn tuỳ theo điều bác sĩ đang tìm, hệ thống phải giữ nguyên dữ
 liệu điểm ảnh DICOM gốc cùng các thuộc tính \texttt{RescaleSlope} và
 \texttt{RescaleIntercept}, để viewer có thể áp dụng bất kỳ cửa sổ nào tại
-thời điểm đọc. Ngược lại, nếu lưu ảnh tám bit đã kết xuất sẵn thì quyết định
+thời điểm đọc. Ngược lại, nếu lưu hình ảnh tám bit đã kết xuất sẵn thì quyết định
 chọn cửa sổ đã được cố định một cách không thể đảo ngược, và bác sĩ mất khả
 năng chuyển cửa sổ ngay trong lúc đọc.
 
-\subsection{Quy trình lâm sàng và vai trò của nền tảng quản lý ảnh}
+\subsection{Quy trình lâm sàng và vai trò của nền tảng quản lý hình ảnh}
 
 Một ca cấp tính điển hình diễn ra như sau. Bệnh nhân đến khoa cấp cứu; bác sĩ
 chỉ định chụp CT sọ não; ca chụp được thực hiện trên thiết bị và truyền về
@@ -123,10 +123,10 @@ quả; bác sĩ điều trị xử trí dựa trên kết quả đó. Khoảng t
 và lúc có kết quả chính là nơi độ trễ tích tụ, và một phần đáng kể độ trễ ấy
 bắt nguồn từ khâu luân chuyển hình ảnh chứ không phải từ bản thân việc đọc.
 
-Một nền tảng quản lý ảnh có thể rút ngắn chuỗi quy trình này ở những điểm sau:
+Một nền tảng quản lý hình ảnh có thể rút ngắn chuỗi quy trình này ở những điểm sau:
 
 \begin{itemize}
-    \item \textbf{Truyền ảnh từ thiết bị về kho lưu trữ.} Ca chụp vừa hoàn tất
+    \item \textbf{Truyền hình ảnh từ thiết bị về kho lưu trữ.} Ca chụp vừa hoàn tất
           được tự động chuyển về kho lưu trữ tập trung và sẵn sàng để đọc ngay,
           thay vì chờ thao tác thủ công tại máy trạm của thiết bị.
     \item \textbf{Truy cập hình ảnh từ nhiều vị trí.} Bác sĩ mở được ca chụp từ
@@ -136,7 +136,7 @@ Một nền tảng quản lý ảnh có thể rút ngắn chuỗi quy trình nà
           chỗ, hình ảnh chuyển được tới bác sĩ ở nơi khác, điều này đặc biệt
           quan trọng ngoài giờ hành chính và ở tuyến dưới.
     \item \textbf{Loại bỏ khâu chuyển dữ liệu thủ công.} Việc ghi đĩa quang hay
-          chép ổ đĩa di động để chuyển ảnh vừa chậm, vừa dễ thất lạc, vừa khó
+          chép ổ đĩa di động để chuyển hình ảnh vừa chậm, vừa dễ thất lạc, vừa khó
           kiểm soát về mặt bảo mật.
 \end{itemize}
 
@@ -147,7 +147,7 @@ khám chữa bệnh của Việt Nam, theo đó chẩn đoán chỉ dành cho ng
 hành nghề. Do vậy, nền tảng phải được thiết kế sao cho mọi dữ liệu mà nó trình
 bày đều truy được nguồn gốc và có thể đối chiếu lại với bản gốc.
 
-\section{DICOM và khả năng liên thông trong ảnh y khoa}
+\section{DICOM và khả năng liên thông trong hình ảnh y khoa}
 \label{sec:dicom}
 
 Một nền tảng vận hành trong bệnh viện phải trao đổi dữ liệu theo các chuẩn mà hệ thống của bệnh viện
@@ -157,7 +157,7 @@ trúc hệ thống ở nhiều điểm, do đó được trình bày như một 
 \subsection{Chuẩn DICOM}
 
 DICOM (Digital Imaging and Communications in Medicine, ISO 12052) là chuẩn quốc
-tế quy định định dạng, lưu trữ và trao đổi ảnh y khoa \cite{dicom2024,pianykh2012dicom}. Chuẩn này bắt nguồn từ nỗ
+tế quy định định dạng, lưu trữ và trao đổi hình ảnh y khoa \cite{dicom2024,pianykh2012dicom}. Chuẩn này bắt nguồn từ nỗ
 lực của ACR--NEMA năm 1985 nhằm chấm dứt tình trạng phụ thuộc nhà cung cấp
 (vendor lock-in) giữa các hãng sản xuất thiết bị chẩn đoán hình ảnh, và đã trở
 nên phổ quát trên thực tế kể từ phiên bản 3.0 (1993). Điểm quan trọng là DICOM
@@ -166,7 +166,7 @@ không chỉ đơn thuần là một định dạng file. Nó đồng thời đ�
 \begin{itemize}
     \item một \textbf{mô hình thông tin} (information model), tổ chức dữ liệu
           theo phân cấp bốn mức Bệnh nhân $\rightarrow$ Ca chụp (Study)
-          $\rightarrow$ Chuỗi ảnh (Series) $\rightarrow$ Đối tượng ảnh
+          $\rightarrow$ Chuỗi hình ảnh (Series) $\rightarrow$ Đối tượng hình ảnh
           (Instance);
     \item một \textbf{định dạng file} trong đó dữ liệu điểm ảnh và siêu dữ liệu
           không thể tách rời, được mang trong cùng một đối tượng; và
@@ -191,8 +191,8 @@ phần tử mà đề tài này phụ thuộc vào.
 \texttt{(0010,0020)} & PatientID & Mã hồ sơ bệnh án của bệnh viện; định danh trực tiếp \\
 \texttt{(0010,0030)} & PatientBirthDate & Bán định danh; có nguy cơ tái định danh khi kết hợp \\
 \texttt{(0020,000D)} & StudyInstanceUID & Định danh duy nhất toàn cục của ca chụp; khoá chính của một ca chụp \\
-\texttt{(0020,000E)} & SeriesInstanceUID & Định danh một chuỗi ảnh trong một ca chụp \\
-\texttt{(0008,0018)} & SOPInstanceUID & Định danh một đối tượng ảnh đơn lẻ \\
+\texttt{(0020,000E)} & SeriesInstanceUID & Định danh một chuỗi hình ảnh trong một ca chụp \\
+\texttt{(0008,0018)} & SOPInstanceUID & Định danh một đối tượng hình ảnh đơn lẻ \\
 \texttt{(0008,0050)} & AccessionNumber & Mã chỉ định do HIS/RIS cấp; khoá liên kết ca chụp với chỉ định và kết quả đọc (Mục~\ref{sec:his}) \\
 \texttt{(0008,0060)} & Modality & \texttt{CT}, \texttt{MR}, \ldots; dùng để định tuyến \\
 \texttt{(0028,1052)} & RescaleIntercept & Chuyển giá trị lưu trữ sang đơn vị Hounsfield \\
@@ -228,11 +228,11 @@ bên kia đóng vai trò Service Class Provider (SCP, bên đáp ứng). Các th
 liên quan ở đây gồm:
 
 \begin{description}[leftmargin=2.2cm,style=nextline]
-    \item[C-STORE] truyền một đối tượng ảnh từ nút này sang nút khác. Đây là cách
+    \item[C-STORE] truyền một đối tượng hình ảnh từ nút này sang nút khác. Đây là cách
           máy chụp CT gửi một ca chụp đã hoàn tất tới PACS, và là điểm tự nhiên
           để nền tảng chặn bắt các ca chụp mới.
     \item[C-FIND] truy vấn các ca chụp thoả mãn tiêu chí cho trước.
-    \item[C-MOVE] yêu cầu một nút gửi các đối tượng ảnh phù hợp tới một bên thứ ba.
+    \item[C-MOVE] yêu cầu một nút gửi các đối tượng hình ảnh phù hợp tới một bên thứ ba.
     \item[C-ECHO] kiểm tra kết nối, tương đương lệnh ping trong DICOM.
 \end{description}
 
@@ -258,7 +258,7 @@ thức cổ điển không làm được.
 
 Kiến trúc đề xuất phản ánh trực tiếp yêu cầu này. PACS dcm4chee đồng thời cung cấp cổng DICOM cổ điển để tiếp nhận ca chụp từ thiết bị và giao diện DICOMweb cho viewer; cổng trung gian Orthanc \cite{jodogne2018orthanc} cũng cung cấp cả hai giao thức, DICOM để tiếp nhận bản sao do PACS gửi sang và DICOMweb để phục vụ các thành phần AI. Cách bố trí song giao thức này cho phép một viewer hiện đại vận hành song song với các thiết bị chỉ hỗ trợ giao thức DICOM cổ điển.
 
-\subsection{Cú pháp truyền và nén ảnh}
+\subsection{Cú pháp truyền và nén hình ảnh}
 \label{sec:transfersyntax}
 
 Mỗi đối tượng DICOM được mã hoá theo một \emph{cú pháp truyền} (Transfer Syntax),
@@ -293,8 +293,8 @@ Từ Mục~\ref{sec:windowing}, yêu cầu đối với nền tảng là rõ rà
 vụ chẩn đoán chỉ được dùng cú pháp không mất mát. Nén có mất mát làm thay đổi giá
 trị điểm ảnh, và vì phép cửa sổ khuếch đại các chênh lệch nhỏ về HU thành chênh
 lệch lớn về cường độ hiển thị (Hình~\ref{fig:windowing}), sai số nén vốn khó thấy
-trên ảnh thông thường có thể trở nên đáng kể khi đọc trong cửa sổ hẹp. Nén có mất
-mát vì vậy chỉ được dùng cho ảnh thu nhỏ và ảnh xem trước. Với ảnh CT, nén không
+trên hình ảnh thông thường có thể trở nên đáng kể khi đọc trong cửa sổ hẹp. Nén có mất
+mát vì vậy chỉ được dùng cho hình ảnh thu nhỏ và hình ảnh xem trước. Với hình ảnh CT, nén không
 mất mát thường chỉ giảm dung lượng vài lần, nhưng như vậy đã đủ thay đổi đáng kể
 thời gian truyền qua đường truyền chậm (Hình~\ref{fig:transfer}) và dung lượng
 lưu trữ dài hạn (Hình~\ref{fig:storage}).
@@ -314,10 +314,10 @@ mức lợi ích thực tế cần được đo trong Giai đoạn~2.
 \subsection{Tích hợp với hệ thống thông tin bệnh viện}
 \label{sec:his}
 
-Ảnh chụp chỉ có ý nghĩa lâm sàng khi gắn với đúng bệnh nhân, đúng chỉ định và đúng
+Hình ảnh chụp chỉ có ý nghĩa lâm sàng khi gắn với đúng bệnh nhân, đúng chỉ định và đúng
 kết quả đọc. Những thông tin này nằm trong hệ thống thông tin bệnh viện (HIS), hệ
 thống thông tin chẩn đoán hình ảnh (RIS) và hồ sơ bệnh án điện tử (EMR), không nằm
-trong PACS. Một nền tảng quản lý ảnh vì vậy phải trao đổi với các hệ thống đó qua
+trong PACS. Một nền tảng quản lý hình ảnh vì vậy phải trao đổi với các hệ thống đó qua
 các cơ chế chuẩn sau.
 
 \begin{description}[leftmargin=2.6cm,style=nextline]
@@ -339,7 +339,7 @@ các cơ chế chuẩn sau.
       chuẩn trên trong từng kịch bản. Liên quan trực tiếp là Scheduled
       Workflow (SWF.b) cho luồng chỉ định--chụp--đọc, Patient Information
       Reconciliation (PIR) cho việc sửa định danh sau khi đã chụp, XDS-I.b cho
-      chia sẻ ảnh giữa các cơ sở \cite{iherad}, và Audit Trail and Node
+      chia sẻ hình ảnh giữa các cơ sở \cite{iherad}, và Audit Trail and Node
       Authentication (ATNA) cho xác thực nút mạng bằng TLS và định dạng bản ghi
       nhật ký truy vết \cite{iheiti}.
 \end{description}
@@ -356,7 +356,7 @@ là một định danh trực tiếp phải bị loại bỏ khi khử định d
 \subsection{Khử định danh}
 \label{sec:deid}
 
-Vì các định danh được nhúng ngay trong bản thân đối tượng ảnh, việc chia sẻ một
+Vì các định danh được nhúng ngay trong bản thân đối tượng hình ảnh, việc chia sẻ một
 đối tượng DICOM đồng nghĩa với chia sẻ danh tính bệnh nhân, trừ khi có hành động
 chủ động ngăn chặn. DICOM PS3.15 Phụ lục E \cite{dicomps315} định nghĩa các Hồ sơ bảo mật
 (Confidentiality Profile) quy định thuộc tính nào phải bị loại bỏ, thay thế hoặc
@@ -365,23 +365,23 @@ giữ lại tuỳ theo mục đích sử dụng.
 Ba khó khăn thường tái diễn trong thực tế và phải được xử lý tường minh:
 
 \begin{enumerate}
-    \item \textbf{Chú thích in chìm vào ảnh.} Một số thiết bị vẽ thông tin bệnh
+    \item \textbf{Chú thích in chìm vào hình ảnh.} Một số thiết bị vẽ thông tin bệnh
           nhân trực tiếp vào mảng điểm ảnh. Thuộc tính
           \texttt{(0028,0301) BurnedInAnnotation} báo hiệu điều này nhưng không
           được điền nhất quán, nên có thể cần kiểm tra ở mức điểm ảnh.
     \item \textbf{Thẻ riêng của nhà sản xuất.} Các hãng lưu dữ liệu độc quyền
           trong những nhóm thẻ riêng với ngữ nghĩa không được công bố. Chính sách
           an toàn là loại bỏ toàn bộ thẻ riêng, chấp nhận mất các tham số thu
-          nhận ảnh mà chúng mang theo.
+          nhận hình ảnh mà chúng mang theo.
     \item \textbf{Tính nhất quán của UID.} Thay thế UID một cách ngẫu nhiên sẽ
-          phá vỡ quan hệ ca chụp--chuỗi ảnh--đối tượng ảnh. Khử định danh phải áp
+          phá vỡ quan hệ ca chụp--chuỗi hình ảnh--đối tượng hình ảnh. Khử định danh phải áp
           dụng một phép ánh xạ đơn ánh nhất quán để giữ nguyên cấu trúc phân cấp
           trong khi các định danh gốc không thể khôi phục được.
 \end{enumerate}
 
 Hơn nữa, khử định danh cần được hiểu là giảm thiểu rủi ro chứ không phải loại bỏ
-rủi ro. Ảnh CT sọ não chứa cấu trúc khuôn mặt của bệnh nhân, và việc dựng bề mặt
-từ một khối ảnh đã khử định danh có thể tạo ra một khuôn mặt nhận diện được; khả
+rủi ro. Hình ảnh CT sọ não chứa cấu trúc khuôn mặt của bệnh nhân, và việc dựng bề mặt
+từ một khối hình ảnh đã khử định danh có thể tạo ra một khuôn mặt nhận diện được; khả
 năng này đã được ghi nhận trong y văn \cite{schwarz2019identification} và có nghĩa là dữ liệu hình ảnh phải được
 đối xử như dữ liệu cá nhân ngay cả sau khi đã loại bỏ các thẻ. Giá trị pháp lý
 của kết luận này theo pháp luật Việt Nam được bàn luận ở Mục~\ref{sec:legal}.
@@ -390,7 +390,7 @@ của kết luận này theo pháp luật Việt Nam được bàn luận ở M�
 \label{sec:nifti}
 
 DICOM lưu mỗi lát cắt dưới dạng một đối tượng riêng biệt, kèm theo vị trí và hướng của lát đó trong
-hệ toạ độ bệnh nhân. Trong khi đó, phần lớn các công cụ học sâu cho ảnh y khoa, trong đó có MONAI, xử
+hệ toạ độ bệnh nhân. Trong khi đó, phần lớn các công cụ học sâu cho hình ảnh y khoa, trong đó có MONAI, xử
 lý dữ liệu dưới dạng một \emph{khối thể tích} duy nhất, thường được lưu theo định dạng NIfTI. Vì nền
 tảng phải thực hiện phép chuyển đổi giữa hai dạng biểu diễn này theo cả hai chiều, các vấn đề trình bày
 dưới đây quyết định trực tiếp tính đúng đắn của kết quả AI.
@@ -405,17 +405,17 @@ khác dấu ở hai trục đầu tiên:
 \begin{equation}
   A_{\mathrm{RAS}} = \operatorname{diag}(-1,-1,1,1)\, A_{\mathrm{LPS}}.
 \end{equation}
-Việc bỏ qua phép đổi dấu này dẫn tới ảnh và mặt nạ bị lật theo trục trái phải, khiến một khối máu tụ ở
+Việc bỏ qua phép đổi dấu này dẫn tới hình ảnh và mặt nạ bị lật theo trục trái phải, khiến một khối máu tụ ở
 bán cầu trái được báo cáo ở bán cầu phải. Đây là một lỗi nghiêm trọng và khó phát hiện khi chỉ quan sát
 từng lát cắt riêng lẻ.
 
-\subsection{Dựng thể tích từ một chuỗi ảnh DICOM}
+\subsection{Dựng thể tích từ một chuỗi hình ảnh DICOM}
 
 Quá trình dựng thể tích gồm bốn bước. Thứ nhất, các lát cắt được sắp xếp theo hình chiếu của vị trí lát
 lên pháp tuyến của mặt phẳng cắt, $\mathbf{n}=\mathbf{r}\times\mathbf{c}$, với $\mathbf{r}$ và
 $\mathbf{c}$ là hai vector hướng trong thuộc tính \texttt{ImageOrientationPatient}; thuộc tính
 \texttt{InstanceNumber} không được sử dụng vì không bảo đảm phản ánh thứ tự không gian. Thứ hai, hệ
-thống kiểm tra rằng mọi lát có cùng hướng và khoảng cách giữa các lát là đều nhau; chuỗi ảnh không thoả
+thống kiểm tra rằng mọi lát có cùng hướng và khoảng cách giữa các lát là đều nhau; chuỗi hình ảnh không thoả
 mãn điều kiện này bị từ chối thay vì được nội suy ngầm định. Thứ ba, giá trị lưu trữ được chuyển sang
 đơn vị Hounsfield theo Công thức~\ref{eq:hu}. Thứ tư, ma trận affine được xác định từ hướng lát, khoảng
 cách điểm ảnh, bước dịch chuyển giữa các lát và vị trí của lát đầu tiên. Nguyên mẫu của đề tài hiện
@@ -427,10 +427,10 @@ lẫn toạ độ thế giới.
 
 Mô hình trả về một mặt nạ ở định dạng NIfTI. Mặt nạ này chỉ có giá trị khi nằm trên \emph{cùng lưới}
 với thể tích đầu vào, tức là có cùng kích thước và cùng ma trận affine. Do mô hình thường đổi hướng và
-lấy mẫu lại ảnh trước khi suy luận, các phép biến đổi này phải được đảo ngược trên kết quả; cổng trung
+lấy mẫu lại hình ảnh trước khi suy luận, các phép biến đổi này phải được đảo ngược trên kết quả; cổng trung
 gian từ chối mọi mặt nạ có lưới khác với thể tích đầu vào thay vì cố gắng hiệu chỉnh.
 
-Để phần mềm đọc ảnh có thể hiển thị, mặt nạ được chuyển thành đối tượng \emph{DICOM Segmentation}
+Để phần mềm đọc hình ảnh có thể hiển thị, mặt nạ được chuyển thành đối tượng \emph{DICOM Segmentation}
 (SEG). Mỗi khung (frame) của SEG tham chiếu tới lát nguồn tương ứng thông qua SOP Instance UID; mỗi
 phân đoạn mang mã thuật ngữ chuẩn (chẳng hạn mã SNOMED CT cho ``Hemorrhage'') cùng thông tin về thuật
 toán đã tạo ra nó, bao gồm tên, phiên bản và loại thuật toán (tự động hoặc thủ công). Thể tích của từng

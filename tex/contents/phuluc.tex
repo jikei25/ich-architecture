@@ -1,7 +1,7 @@
 \chapter{Hợp đồng giao tiếp giữa cổng trung gian và MONAI Label}
 \label{app:contract}
 
-AI worker gọi máy chủ suy luận bằng một yêu cầu HTTP duy nhất cho mỗi chuỗi ảnh:
+AI worker gọi máy chủ suy luận bằng một yêu cầu HTTP duy nhất cho mỗi chuỗi hình ảnh:
 
 \begin{center}
 \texttt{POST /infer/hemorrhage\_approved?output=image}
@@ -14,12 +14,12 @@ AI worker gọi máy chủ suy luận bằng một yêu cầu HTTP duy nhất ch
       đầu vào; giá trị 0 biểu thị không xuất huyết, các giá trị từ 1 đến 5 biểu thị các phân nhóm. Trường
       \texttt{descrip} trong phần đầu file ghi phiên bản mô hình, chẳng hạn \texttt{hemorrhage v2}.
 \item \textbf{Kiểm tra tại cổng trung gian:} mặt nạ có lưới khác với đầu vào bị từ chối; đối tượng SEG được dựng
-      với UID tính từ chuỗi ảnh và phiên bản mô hình, do đó việc chạy lại cùng một phiên bản thay thế kết quả cũ
+      với UID tính từ chuỗi hình ảnh và phiên bản mô hình, do đó việc chạy lại cùng một phiên bản thay thế kết quả cũ
       thay vì tạo bản trùng.
 \end{itemize}
 
-Phương án gửi mã chuỗi ảnh thay cho việc tải thể tích lên (\texttt{?image=<Series\allowbreak InstanceUID>}) không được lựa
-chọn, vì khi đó máy chủ suy luận phải truy xuất và lưu đệm ảnh còn định danh từ giao diện DICOMweb của cổng trung
+Phương án gửi mã chuỗi hình ảnh thay cho việc tải thể tích lên (\texttt{?image=<Series\allowbreak InstanceUID>}) không được lựa
+chọn, vì khi đó máy chủ suy luận phải truy xuất và lưu đệm hình ảnh còn định danh từ giao diện DICOMweb của cổng trung
 gian.
 
 \chapter{Môi trường staging}

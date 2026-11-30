@@ -16,7 +16,7 @@ trình bày hướng mở rộng, và Mục~\ref{sec:poc} trình bày kết qu�
 
 Hai ràng buộc chi phối mọi lựa chọn kỹ thuật bên dưới, và một phương án vi phạm một
 trong hai bị loại dù rẻ hơn hay đơn giản hơn: (i) bác sĩ mở một ca chụp gần đây phải
-thấy chuỗi ảnh đầu tiên trong vòng 2 giây, nên mọi đường đọc ảnh lâm sàng phải nằm trong
+thấy chuỗi hình ảnh đầu tiên trong vòng 2 giây, nên mọi đường đọc hình ảnh lâm sàng phải nằm trong
 mạng nội bộ; (ii) mất toàn bộ kết nối Internet không được làm khoa Cấp cứu ngừng đọc
 hình ảnh, nên không thành phần nào của tầng lâm sàng được gọi ra ngoài mạng nội bộ, kể cả
 khi khởi động.
@@ -88,7 +88,7 @@ Mục~\ref{sec:contexts} và các yêu cầu pháp lý L1--L8.
 \toprule
 \textbf{Mã} & \textbf{Thuộc tính} & \textbf{Yêu cầu} & \textbf{Thiết kế} \\
 \midrule
-NFR1 & Độ trễ & Hiển thị chuỗi ảnh đầu tiên của một ca gần đây dưới 2 giây; kết quả AI dưới 90 giây với ca cấp cứu và dưới 3 phút với ca thường & Bảng~\ref{tab:latency} \\
+NFR1 & Độ trễ & Hiển thị chuỗi hình ảnh đầu tiên của một ca gần đây dưới 2 giây; kết quả AI dưới 90 giây với ca cấp cứu và dưới 3 phút với ca thường & Bảng~\ref{tab:latency} \\
 NFR2 & Tính sẵn sàng & Việc đọc hình ảnh không phụ thuộc tầng AI và Internet; không có điểm lỗi đơn trên đường chẩn đoán & P1, Mục~\ref{sec:ha} \\
 NFR3 & Độ bền & Ca chụp đã được xác nhận không bị mất khi xảy ra sự cố đơn lẻ & P5, Mục~\ref{sec:durability} \\
 NFR4 & Bảo vệ dữ liệu & Đáp ứng các yêu cầu pháp lý L1--L8 & Bảng~\ref{tab:security} \\
@@ -107,9 +107,9 @@ NFR7 & Khả năng thích ứng & Triển khai được ở các bối cảnh A,
 
 Sáu nguyên tắc sau, rút ra từ các yêu cầu tại Mục~\ref{sec:requirements}, chi phối mọi kịch bản.
 
-\textbf{P1. Luồng lâm sàng không phụ thuộc AI.} Đường đi của ảnh từ máy chụp tới
+\textbf{P1. Luồng lâm sàng không phụ thuộc AI.} Đường đi của hình ảnh từ máy chụp tới
 kho lưu trữ và tới viewer không đi qua bất kỳ thành phần AI nào. AI chỉ nhận một
-bản sao \emph{sau} khi ảnh đã được lưu an toàn; khi toàn bộ tầng AI ngừng hoạt động,
+bản sao \emph{sau} khi hình ảnh đã được lưu an toàn; khi toàn bộ tầng AI ngừng hoạt động,
 hệ thống chỉ suy giảm về mức một PACS thông thường và bác sĩ vẫn đọc hình ảnh theo thứ
 tự bình thường.
 
@@ -120,7 +120,7 @@ khi GPU đổi vị trí, chỉ có cổng trung gian bật thêm chức năng. 
 có thể chuyển từ kịch bản này sang kịch bản khác khi hạ tầng thay đổi mà không phải
 cấu hình lại PACS.
 
-\textbf{P3. Đẩy dữ liệu, không cho kéo.} PACS chủ động đẩy đúng những chuỗi ảnh
+\textbf{P3. Đẩy dữ liệu, không cho kéo.} PACS chủ động đẩy đúng những chuỗi hình ảnh
 cần thiết sang tầng AI. Tầng AI không giữ bất kỳ thông tin xác thực nào để truy cập
 PACS, kể cả quyền ghi kết quả, nên việc tối thiểu hoá dữ liệu (yêu cầu L2) được bảo
 đảm bằng cấu trúc chứ không chỉ bằng cấu hình: dù tầng AI bị chiếm quyền, kẻ tấn công
@@ -170,7 +170,7 @@ khối AI được đề xuất hiện thực bằng MONAI.}
 \subsection{Tầng lâm sàng (Clinical)}
 
 \textbf{Vai trò.} Đây là luồng làm việc hiện có của bệnh viện và là phần duy nhất mà
-bác sĩ phải chờ. Máy chụp CT gửi ảnh trực tiếp tới PACS; PACS lưu trữ ảnh và cung cấp
+bác sĩ phải chờ. Máy chụp CT gửi hình ảnh trực tiếp tới PACS; PACS lưu trữ hình ảnh và cung cấp
 các dịch vụ để viewer truy xuất, nhờ đó bác sĩ đọc hình ảnh và chẩn đoán cho bệnh nhân.
 Mục tiêu của tầng này là độ trễ thấp và tính sẵn sàng cao; nó không phụ thuộc vào
 Internet hay vào bất kỳ tầng AI nào.
@@ -180,20 +180,20 @@ Internet hay vào bất kỳ tầng AI nào.
 \item[Máy chụp CT] Thiết bị chụp (modality). Ca chụp được gửi bằng DICOM C-STORE
       thẳng tới PACS, không qua bộ định tuyến trung gian, nên không có thêm chặng truyền
       hay thành phần nào có thể hỏng trên đường tới hạn. Máy chụp lấy danh sách bệnh
-      nhân cần chụp từ Modality Worklist của PACS, nhờ đó thông tin hành chính trên ảnh
+      nhân cần chụp từ Modality Worklist của PACS, nhờ đó thông tin hành chính trên hình ảnh
       khớp với chỉ định.
 \item[PACS] dcm4chee-arc-light \cite{dcm4chee}, chạy trên máy chủ ứng dụng WildFly.
-      PACS nhận ảnh qua DICOM (cổng 11112), phục vụ ảnh qua DICOMweb (QIDO-RS để truy
+      PACS nhận hình ảnh qua DICOM (cổng 11112), phục vụ hình ảnh qua DICOMweb (QIDO-RS để truy
       vấn, WADO-RS để tải), nhận chỉ định qua HL7 v2 (cổng 2575) và dựng Modality
       Worklist, áp dụng chính sách lưu trữ và quy tắc xuất dữ liệu sang tầng AI. dcm4chee
-      không giữ trạng thái trong tiến trình: ảnh nằm trên SeaweedFS, chỉ mục và các tác
+      không giữ trạng thái trong tiến trình: hình ảnh nằm trên SeaweedFS, chỉ mục và các tác
       vụ đang chờ nằm trong PostgreSQL, cấu hình nằm trong OpenLDAP. Vì vậy có thể chạy
       nhiều nút song song sau một bộ cân bằng tải (Mục~\ref{sec:ha}).
 \item[Viewer] 3D Slicer \cite{fedorov2012slicer}, ứng dụng máy trạm mã nguồn mở
       cài trên máy của bác sĩ, kèm một mô-đun Python của đề tài (ICH Triage) hiển thị
       danh sách ca theo mức ưu tiên, trạng thái AI và nút xác nhận hoặc bác bỏ. Slicer tải
-      ảnh từ PACS qua DICOMweb; mọi yêu cầu mang token đăng nhập và được kiểm tra tại một
-      reverse proxy. Bác sĩ mở được các chuỗi ảnh đã tới trong khi các chuỗi sau vẫn đang
+      hình ảnh từ PACS qua DICOMweb; mọi yêu cầu mang token đăng nhập và được kiểm tra tại một
+      reverse proxy. Bác sĩ mở được các chuỗi hình ảnh đã tới trong khi các chuỗi sau vẫn đang
       được gửi. Slicer hiển thị mặt nạ (DICOM SEG) và báo cáo (SR) của AI, và cho bác sĩ
       sửa mặt nạ bằng Segment Editor rồi lưu lại PACS thành một chuỗi mới. Lớp phủ mặc
       định tắt với bác sĩ chẩn đoán hình ảnh, để kết quả AI không định hướng trước cách
@@ -217,7 +217,7 @@ xuất dữ liệu.
 
 \textbf{Khi có sự cố.} Tầng này không được phép ngừng; mọi thành phần đều có dự phòng
 N+1. Phương án cuối cùng khi máy chủ đăng nhập không dùng được là một máy trạm khẩn cấp
-đọc ảnh trực tiếp từ PACS, không qua OpenID Connect, và mỗi lần sử dụng đều sinh cảnh
+đọc hình ảnh trực tiếp từ PACS, không qua OpenID Connect, và mỗi lần sử dụng đều sinh cảnh
 báo để kiểm tra lại sau.
 
 \subsection{Tầng suy luận AI (AI Inference)}
@@ -231,17 +231,17 @@ P1).
 \textbf{Thành phần.}
 \begin{description}[leftmargin=3.4cm,style=nextline]
 \item[Cổng trung gian] Orthanc \cite{jodogne2018orthanc}, là thành phần duy nhất của
-      phía AI giao tiếp với PACS. Cổng nhận các chuỗi ảnh PACS đẩy sang (DICOM, cổng
+      phía AI giao tiếp với PACS. Cổng nhận các chuỗi hình ảnh PACS đẩy sang (DICOM, cổng
       4242), giữ một bản làm việc để dịch vụ suy luận đọc nhiều lần (tiền xử lý, chạy lại
       khi lỗi, chạy lại khi đổi mô hình) mà không tạo tải lên PACS, nhận kết quả AI và gửi
       lại PACS bằng C-STORE, đồng thời tạo bản đã khử định danh cho tầng nghiên cứu. Logic
       riêng của đề tài (khử định danh, kiểm tra rò rỉ, chuẩn bị dữ liệu) chạy trong plugin
       Python của Orthanc. Cổng chạy nhiều nút song song (active-active), dùng chung chỉ
       mục PostgreSQL và lưu file trên SeaweedFS.
-\item[AI worker] Nhận sự kiện ``ca chụp đã đủ ảnh'' từ cổng, tạo một tác vụ
+\item[AI worker] Nhận sự kiện ``ca chụp đã đủ hình ảnh'' từ cổng, tạo một tác vụ
       suy luận cho mỗi ca, gán hạn chót và độ ưu tiên (ca cấp cứu trước), và loại bỏ tác
       vụ trùng khi nhiều nút cổng cùng phát sự kiện cho một ca (khoá theo Study Instance
-      UID). AI worker đọc chuỗi ảnh từ cổng, chuyển thành một volume NIfTI, gửi tới
+      UID). AI worker đọc chuỗi hình ảnh từ cổng, chuyển thành một volume NIfTI, gửi tới
       mô hình \texttt{hemorrhage\_\allowbreak approved} trên máy chủ MONAI Label, rồi dựng DICOM SEG, SR và cờ ưu tiên từ mặt nạ trả
       về. Thành phần này là mã nguồn riêng của đề tài; trong môi trường staging, thành phần này chạy dưới
       dạng plugin Python bên trong Orthanc.
@@ -249,7 +249,7 @@ P1).
       \texttt{hemorrhage\_\allowbreak approved}, là phiên bản đã được phê duyệt trong registry và được đóng gói dưới
       dạng MONAI bundle. Máy chủ không mở cổng ra ngoài vùng mạng 30, chỉ chấp nhận lời gọi từ AI worker và
       không có tài khoản trên PACS. Thể tích được tải lên trong mỗi lời gọi suy luận bị xoá ngay sau khi mặt
-      nạ được trả về, do đó máy chủ không lưu giữ ảnh. Cùng ứng dụng này được vận hành thành một máy chủ thứ
+      nạ được trả về, do đó máy chủ không lưu giữ hình ảnh. Cùng ứng dụng này được vận hành thành một máy chủ thứ
       hai ở tầng nghiên cứu với mô hình \texttt{hemorrhage\_dev} (Mục~\ref{sec:slicer-monai}). MONAI Deploy
       kết hợp một máy chủ suy luận như NVIDIA Triton là hướng phát triển cho môi trường vận hành chính thức;
       hợp đồng đầu vào và đầu ra được cố định tại Mục~\ref{sec:aicontract}, do đó việc thay đổi công cụ không
@@ -278,8 +278,8 @@ duyệt mới được đưa sang tầng suy luận.
 
 \textbf{Thành phần.}
 \begin{description}[leftmargin=3.4cm,style=nextline]
-\item[Kho nhãn] Một máy chủ Orthanc riêng chỉ chứa ảnh CT đã khử định danh và mọi
-      phiên bản nhãn. Cổng trung gian ghi vào đây bản khử định danh của ảnh CT và của mặt nạ AI (được đánh
+\item[Kho nhãn] Một máy chủ Orthanc riêng chỉ chứa hình ảnh CT đã khử định danh và mọi
+      phiên bản nhãn. Cổng trung gian ghi vào đây bản khử định danh của hình ảnh CT và của mặt nạ AI (được đánh
       dấu là bản nháp); mỗi lần lưu nhãn tạo một đối tượng SEG mới, kèm trạng thái, người hiệu chỉnh, vai trò
       và mô hình đã tạo bản nháp.
 \item[Gán nhãn] Máy chủ MONAI Label nghiên cứu vận hành mô hình \texttt{hemorrhage\_dev}, với nguồn dữ
@@ -309,7 +309,7 @@ nhãn với trạng thái chưa duyệt; một lần xác nhận không sửa th
 
 \textbf{Vai trò.} Tính sẵn sàng và độ trễ của toàn hệ thống phụ thuộc vào tầng này, vì
 cả PACS lẫn cổng trung gian đều không giữ trạng thái riêng. Tầng dữ liệu được chia
-theo vai trò thành \emph{data plane} (file ảnh, dung lượng lớn, đọc ghi theo luồng) và
+theo vai trò thành \emph{data plane} (file hình ảnh, dung lượng lớn, đọc ghi theo luồng) và
 \emph{control plane} (chỉ mục, tác vụ, kết quả; dung lượng nhỏ, cần nhất quán giao
 dịch).
 
@@ -317,7 +317,7 @@ dịch).
 \begin{description}[leftmargin=3.4cm,style=nextline]
 \item[SeaweedFS] \emph{Data plane}: kho đối tượng phân tán, giấy phép Apache 2.0, có
       giao diện tương thích S3 \cite{seaweedfs}. Một cụm duy nhất phục vụ ba bucket:
-      \texttt{pacs} (ảnh định danh của PACS, ghi qua lớp lưu trữ S3 của dcm4chee), bucket
+      \texttt{pacs} (hình ảnh định danh của PACS, ghi qua lớp lưu trữ S3 của dcm4chee), bucket
       của cổng trung gian (bản làm việc cho AI, ghi qua plugin lưu trữ đối tượng của
       Orthanc) và \texttt{research} (nhãn và dataset đã khử định danh). Mỗi bucket có
       quyền truy cập riêng; bucket \texttt{research} chỉ kho nhãn được ghi. File
@@ -338,8 +338,8 @@ dịch).
 \textbf{Quyết định thiết kế.} SeaweedFS được chọn thay cho MinIO vì mã nguồn bản
 cộng đồng của MinIO đã ngừng bảo trì và bản miễn phí không còn hỗ trợ chế độ phân tán.
 Một cụm SeaweedFS chung cho cả PACS lẫn AI được chấp nhận để giữ hệ thống đơn giản;
-nếu lưu lượng đọc của AI làm chậm việc đọc ảnh lâm sàng, bucket của cổng trung gian
-được chuyển sang đĩa riêng mà không đổi giao diện. Nguyên mẫu cho thấy tải một chuỗi ảnh
+nếu lưu lượng đọc của AI làm chậm việc đọc hình ảnh lâm sàng, bucket của cổng trung gian
+được chuyển sang đĩa riêng mà không đổi giao diện. Nguyên mẫu cho thấy tải một chuỗi hình ảnh
 từ SeaweedFS chậm hơn đĩa cục bộ từ 2 tới 4 lần nhưng vẫn dưới nửa giây
 (Mục~\ref{sec:poc}).
 
@@ -371,7 +371,7 @@ nạp trước (Mục~\ref{sec:tiering}).
 Lâm sàng & Đọc phim và chẩn đoán & Không được phép xảy ra: dự phòng N+1 cho mọi thành phần; máy trạm khẩn cấp là phương án cuối \\
 Suy luận AI & Báo động ca nghi xuất huyết, lớp phủ hỗ trợ đọc & Ca chụp được đọc theo thứ tự thông thường; viewer và worklist hiển thị ``AI tạm ngừng'' \\
 Nghiên cứu AI & Gán nhãn, huấn luyện, duyệt mô hình & Không ảnh hưởng tới khám chữa bệnh \\
-Dữ liệu & Lưu file ảnh, chỉ mục, cấu hình & Ảnh hưởng trực tiếp tới tầng lâm sàng, vì vậy mỗi kho có cơ chế sẵn sàng cao riêng \\
+Dữ liệu & Lưu file hình ảnh, chỉ mục, cấu hình & Ảnh hưởng trực tiếp tới tầng lâm sàng, vì vậy mỗi kho có cơ chế sẵn sàng cao riêng \\
 Đám mây & Sao lưu, lưu trữ dài hạn, nhật ký 10 năm & Bản sao lưu xếp hàng chờ gửi; chỉ ca rất cũ chưa có bản tại chỗ là tạm thời không mở được \\
 \bottomrule
 \end{tabularx}
@@ -408,15 +408,15 @@ Máy chụp CT & PACS & DICOM, 11112 (TLS nếu thiết bị hỗ trợ) & Ca ch
 HIS/RIS & PACS & HL7 v2 qua MLLP, 2575 & Thông tin bệnh nhân, chỉ định (ADT, ORM) \\
 Viewer (3D Slicer) & PACS & HTTPS, qua reverse proxy & QIDO-RS, WADO-RS; STOW-RS cho mặt nạ đã sửa; token đăng nhập được kiểm tra tại proxy \\
 Viewer (3D Slicer) & Keycloak & HTTPS & Đăng nhập OpenID Connect qua trình duyệt hệ thống (Authorization Code + PKCE), do mô-đun ICH Triage thực hiện \\
-PACS & Cổng trung gian & DICOM, 4242 & Xuất chuỗi ảnh, và SEG bác sĩ đã sửa của ca nghiên cứu (C-STORE), do PACS khởi tạo \\
+PACS & Cổng trung gian & DICOM, 4242 & Xuất chuỗi hình ảnh, và SEG bác sĩ đã sửa của ca nghiên cứu (C-STORE), do PACS khởi tạo \\
 Cổng trung gian & PACS (AE \texttt{AI\_RESULTS}) & DICOM, 11113 & Chỉ C-STORE kết quả AI; AE này không nhận truy vấn \\
-AI worker & Cổng trung gian & HTTP nội bộ (DICOMweb) & Nhận sự kiện ca đủ ảnh, đọc chuỗi ảnh; ghi SEG, SR (STOW-RS) \\
+AI worker & Cổng trung gian & HTTP nội bộ (DICOMweb) & Nhận sự kiện ca đủ hình ảnh, đọc chuỗi hình ảnh; ghi SEG, SR (STOW-RS) \\
 AI worker & Máy chủ MONAI Label suy luận & HTTP nội bộ, \texttt{POST /infer} & Gửi volume NIfTI, nhận mặt nạ (Mục~\ref{sec:aicontract}) \\
 AI worker & HIS/RIS & HL7 ORU hoặc FHIR & Cờ ưu tiên, suy ra từ mặt nạ \\
 Công cụ gán nhãn (3D Slicer) & MONAI Label nghiên cứu & HTTPS (REST) & Lấy ca, bản nháp, lưu nhãn, huấn luyện \\
 Cổng trung gian & Kho nhãn & HTTPS (REST) & Ghi CT và mặt nạ nháp đã khử định danh \\
 MONAI Label nghiên cứu & Kho nhãn & HTTPS (DICOMweb) & Đọc ca và bản nháp, ghi phiên bản nhãn SEG \\
-PACS, cổng & SeaweedFS & S3 qua HTTP & File ảnh (bucket riêng cho mỗi bên) \\
+PACS, cổng & SeaweedFS & S3 qua HTTP & File hình ảnh (bucket riêng cho mỗi bên) \\
 PACS, cổng, Keycloak & PostgreSQL & PostgreSQL, 5432, TLS & Chỉ mục, tác vụ, kết quả \\
 PACS & OpenLDAP & LDAP, 389/636 & Cấu hình \\
 PostgreSQL & Cổng sao lưu & pgBackRest, TLS & WAL và bản sao lưu đầy đủ \\
@@ -440,19 +440,19 @@ tròn trên Hình~\ref{fig:arch-s1}. Luồng 1, 3, 4 và 5 giống nhau ở mọ
 (Mục~\ref{sec:scenarios}).
 
 \subsubsection*{Luồng 1: từ máy chụp tới chẩn đoán.} Đây là đường bác sĩ thực sự phải chờ,
-tính từ khi chụp xong tới khi ảnh đầu tiên hiện trên màn hình. Toàn bộ luồng nằm trong
+tính từ khi chụp xong tới khi hình ảnh đầu tiên hiện trên màn hình. Toàn bộ luồng nằm trong
 mạng nội bộ.
 \begin{description}[leftmargin=1.2cm,style=nextline]
-\item[1.1] Máy chụp mở một liên kết DICOM (association) tới PACS và gửi từng ảnh bằng
+\item[1.1] Máy chụp mở một liên kết DICOM (association) tới PACS và gửi từng hình ảnh bằng
       C-STORE. Các nút PACS đứng sau bộ cân bằng tải tầng 4, nên máy chụp luôn gặp một
       nút còn hoạt động. PACS chỉ chấp nhận các AE title đã khai báo
       (\texttt{dcmAccepted\allowbreak Calling\allowbreak AETitle}).
-\item[1.2] PACS ghi file ảnh vào bucket \texttt{pacs} trên SeaweedFS và chỉ mục vào
+\item[1.2] PACS ghi file hình ảnh vào bucket \texttt{pacs} trên SeaweedFS và chỉ mục vào
       PostgreSQL rồi mới trả lời thành công cho máy chụp (nguyên tắc P5). Ca chụp truy
-      vấn được ngay khi những ảnh đầu tiên đã được lưu; nguyên mẫu đo được 0{,}4--1{,}6 giây
+      vấn được ngay khi những hình ảnh đầu tiên đã được lưu; nguyên mẫu đo được 0{,}4--1{,}6 giây
       kể từ khi bắt đầu gửi.
-\item[1.3] Viewer truy vấn danh sách chuỗi ảnh bằng QIDO-RS rồi tải từng chuỗi bằng
-      WADO-RS. Ca chụp mở được ngay cả khi các chuỗi ảnh sau vẫn đang được gửi tới: bác
+\item[1.3] Viewer truy vấn danh sách chuỗi hình ảnh bằng QIDO-RS rồi tải từng chuỗi bằng
+      WADO-RS. Ca chụp mở được ngay cả khi các chuỗi hình ảnh sau vẫn đang được gửi tới: bác
       sĩ đọc các chuỗi đã có, mô-đun ICH Triage tải thêm các chuỗi đến sau, nên bác sĩ
       không phải chờ máy chụp gửi xong toàn bộ.
 \item[1.4] HIS/RIS gửi chỉ định qua HL7. PACS dựng worklist cho máy chụp từ chỉ định,
@@ -463,17 +463,17 @@ mạng nội bộ.
       đi vào hồ sơ bệnh án.
 \end{description}
 
-\subsubsection*{Luồng 2: suy luận AI.} PACS xuất các chuỗi ảnh phù hợp sang cổng trung
+\subsubsection*{Luồng 2: suy luận AI.} PACS xuất các chuỗi hình ảnh phù hợp sang cổng trung
 gian; dịch vụ suy luận phân tích và trả kết quả theo hai đường: lớp phủ trở về PACS qua
 cổng, còn cảnh báo và cờ ưu tiên đi tới bác sĩ và HIS/RIS. Phần dùng chung của luồng
 này (quy tắc xuất dữ liệu, hàng đợi, ghi kết quả) được mô tả ngay dưới đây; các bước
 phụ thuộc vị trí GPU nằm ở Mục~\ref{sec:scenario1} và Mục~\ref{sec:scenario2}.
 
 \emph{Quy tắc xuất dữ liệu.} Trong dcm4chee, một \emph{export rule} gắn với một
-\emph{exporter} trỏ tới cổng trung gian. Quy tắc làm việc ở mức chuỗi ảnh
-(\texttt{dcmEntity: Series}), chờ một khoảng sau ảnh cuối cùng của chuỗi
+\emph{exporter} trỏ tới cổng trung gian. Quy tắc làm việc ở mức chuỗi hình ảnh
+(\texttt{dcmEntity: Series}), chờ một khoảng sau hình ảnh cuối cùng của chuỗi
 (\texttt{dcmDuration}) và chỉ khớp các chuỗi thoả điều kiện (\texttt{dcmProperty}), ví
-dụ \texttt{Modality=CT}, mô tả chuỗi là ảnh trục, và AE gửi là máy chụp thật. Điều kiện
+dụ \texttt{Modality=CT}, mô tả chuỗi là hình ảnh trục, và AE gửi là máy chụp thật. Điều kiện
 về AE gửi giúp các ca cũ nhập từ hệ thống lưu trữ trước đây không bị đẩy sang AI hàng
 loạt. Khi cần ca cũ để so sánh, có thể dùng quy tắc xuất ca cũ
 (\texttt{dcmExport\allowbreak PriorsRule}) hoặc gọi xuất theo yêu cầu qua REST của dcm4chee.
@@ -523,9 +523,9 @@ không bao giờ xoá dữ liệu trên đám mây.
 \item[4.3] Mọi dữ liệu đi ra qua tường lửa đầu ra duy nhất, chỉ HTTPS chiều ra, tới
       đúng các điểm cuối lưu trữ đã đăng ký. Không hệ thống nào khác trong bệnh viện ra
       được Internet.
-\item[4.4] Đám mây lưu ảnh theo các lớp lưu trữ (Bảng~\ref{tab:tiers}), bản sao lưu cơ
+\item[4.4] Đám mây lưu hình ảnh theo các lớp lưu trữ (Bảng~\ref{tab:tiers}), bản sao lưu cơ
       sở dữ liệu và nhật ký truy vết, tất cả được mã hoá bằng khoá của bệnh viện và khoá
-      ghi một lần. Quy tắc vòng đời chuyển ảnh xuống lớp rẻ hơn theo tuổi và xoá khi hết
+      ghi một lần. Quy tắc vòng đời chuyển hình ảnh xuống lớp rẻ hơn theo tuổi và xoá khi hết
       thời hạn, trừ ca bị giữ vì lý do pháp lý.
 \end{description}
 
@@ -544,10 +544,10 @@ liệu được khôi phục từ đám mây trong vài ngày.
 \toprule
 \textbf{Chặng} & \textbf{Mục tiêu} & \textbf{Ghi chú} \\
 \midrule
-Mở ca chụp gần đây tới khi hiển thị chuỗi ảnh đầu tiên & dưới 2 giây (p95) & Ràng buộc bất biến; mọi đường đọc nằm trong mạng nội bộ. Do 3D Slicer chỉ hiển thị một chuỗi sau khi tải xong, mục tiêu này tương đương thời gian tải trọn chuỗi đầu tiên; trên mạng 1~Gbps, một chuỗi khoảng 200~MB cần gần 2 giây, nên chuỗi lát mỏng lớn hơn phải được đo trong giai đoạn 2 \\
+Mở ca chụp gần đây tới khi hiển thị chuỗi hình ảnh đầu tiên & dưới 2 giây (p95) & Ràng buộc bất biến; mọi đường đọc nằm trong mạng nội bộ. Do 3D Slicer chỉ hiển thị một chuỗi sau khi tải xong, mục tiêu này tương đương thời gian tải trọn chuỗi đầu tiên; trên mạng 1~Gbps, một chuỗi khoảng 200~MB cần gần 2 giây, nên chuỗi lát mỏng lớn hơn phải được đo trong giai đoạn 2 \\
 Từ khi bắt đầu gửi tới khi ca truy vấn được & vài giây & Nguyên mẫu: 0{,}4--1{,}6 giây \\
-Từ ảnh cuối của chuỗi tới khi chuỗi tới cổng & vài giây & Nguyên mẫu: 7--9 giây; phụ thuộc \texttt{dcmDuration} và chu kỳ quét tác vụ \\
-Toàn bộ vòng đời AI, ca thường & dưới 3 phút & Từ ảnh cuối tới khi có lớp phủ và cờ \\
+Từ hình ảnh cuối của chuỗi tới khi chuỗi tới cổng & vài giây & Nguyên mẫu: 7--9 giây; phụ thuộc \texttt{dcmDuration} và chu kỳ quét tác vụ \\
+Toàn bộ vòng đời AI, ca thường & dưới 3 phút & Từ hình ảnh cuối tới khi có lớp phủ và cờ \\
 Toàn bộ vòng đời AI, ca cấp cứu & dưới 90 giây & Quá hạn chót thì hiển thị ``không có kết quả AI'' \\
 Ghi kết quả AI về PACS & dưới 1 giây & Nguyên mẫu: 80--113~ms \\
 \bottomrule
@@ -584,7 +584,7 @@ quả không được ghi, vì khi đó không thể truy vết kết quả về
 là viewer, còn extension MONAILabel là client gọi REST tới một máy chủ MONAI Label
 riêng, nơi mô hình thực sự chạy. Vòng tương tác Slicer--MONAI Label (lấy ca kế tiếp,
 chạy mô hình, sửa, lưu nhãn, huấn luyện) vì vậy thuộc Luồng 3, không thay được Luồng 2,
-nơi AI phải tự chạy khi chuỗi CT đủ ảnh. Trong Luồng 2, AI worker (trong môi trường staging là plugin của cổng) gọi
+nơi AI phải tự chạy khi chuỗi CT đủ hình ảnh. Trong Luồng 2, AI worker (trong môi trường staging là plugin của cổng) gọi
 \texttt{POST /infer/hemorrhage\_approved}, tải volume NIfTI lên (tham số
 \texttt{file}) và nhận lại đúng file mặt nạ (\texttt{output=image}), nên hợp đồng ``NIfTI
 vào, mặt nạ ra'' hiện có không đổi. Mặt nạ có một nhãn cho mỗi thể xuất huyết; AI worker
@@ -595,7 +595,7 @@ tượng SEG có thể ghi nhận. Kết quả của \texttt{hemorrhage\_\allowb
 cho người gán nhãn.
 Cả MONAI Label lẫn 3D Slicer đều không thay được PACS: datastore của MONAI Label chỉ là
 một tập file hình ảnh cục bộ hoặc DICOMweb của máy chủ khác, còn CSDL DICOM của Slicer là bộ đệm của một
-máy trạm; không thành phần nào nhận ảnh từ máy chụp, dựng worklist, xuất chuỗi ảnh sang
+máy trạm; không thành phần nào nhận hình ảnh từ máy chụp, dựng worklist, xuất chuỗi hình ảnh sang
 cổng AI hay lưu trữ dài hạn.
 
 \textbf{Trạng thái hiển thị.} Viewer phân biệt rõ bốn trạng thái: chưa chạy AI; AI
@@ -612,9 +612,9 @@ tầng nghiên cứu và, ở Kịch bản 2, cho dữ liệu đi ra cơ sở GP
 trong plugin Python của Orthanc, cho mỗi ca được chọn:
 
 \begin{enumerate}[leftmargin=1.2cm]
-\item \textbf{Lọc ảnh có nguy cơ chứa chữ trên điểm ảnh.} Loại bỏ ảnh định vị (thuộc
-      tính \texttt{ImageType} chứa \texttt{LOCALIZER}), ảnh thuộc lớp Secondary Capture
-      (thường là ảnh chụp màn hình hoặc báo cáo liều) và mọi ảnh có
+\item \textbf{Lọc hình ảnh có nguy cơ chứa chữ trên điểm ảnh.} Loại bỏ hình ảnh định vị (thuộc
+      tính \texttt{ImageType} chứa \texttt{LOCALIZER}), hình ảnh thuộc lớp Secondary Capture
+      (thường là hình ảnh chụp màn hình hoặc báo cáo liều) và mọi hình ảnh có
       \texttt{BurnedIn\allowbreak Annotation} bằng \texttt{YES}. Chức năng khử định danh của Orthanc
       chỉ xử lý thẻ DICOM, không xử lý chữ in trên điểm ảnh; với CT sọ não trục lát mỏng,
       vốn thường không có chữ in, quy tắc loại bỏ này là đủ.
@@ -633,14 +633,14 @@ trong plugin Python của Orthanc, cho mỗi ca được chọn:
 \item \textbf{Xoá vùng khuôn mặt.} Khi bản đã khử định danh được lưu hoặc xử lý ngoài bệnh viện, gồm
       máy chủ nghiên cứu đặt tại phòng thí nghiệm (D12) và dữ liệu huấn luyện gửi tới cơ sở bên ngoài trong
       Kịch bản 2, vùng khuôn mặt được xoá khỏi thể tích trước khi dữ liệu rời bệnh viện, vì khuôn mặt có thể
-      được dựng lại từ ảnh CT sọ não (Mục~\ref{sec:deid}). Bước này chưa được hiện thực trong nguyên mẫu.
+      được dựng lại từ hình ảnh CT sọ não (Mục~\ref{sec:deid}). Bước này chưa được hiện thực trong nguyên mẫu.
 \end{enumerate}
 
 Khoá băm chỉ nằm ở vùng 30; việc tra ngược từ mã giả danh về bệnh nhân thật chỉ người quản lý
 dữ liệu (data steward) được làm, dùng khi một phát hiện ngẫu nhiên trong quá trình nghiên
 cứu cần được báo lại cho bác sĩ điều trị. Bước kiểm tra rò rỉ chỉ phát hiện được những
 giá trị định danh hệ thống đã biết; nó không thay thế được việc rà soát chữ trên điểm
-ảnh. Khi tầng nghiên cứu cần thêm các loại ảnh khác (X-quang, ảnh chụp màn hình), việc
+hình ảnh. Khi tầng nghiên cứu cần thêm các loại hình ảnh khác (X-quang, hình ảnh chụp màn hình), việc
 che chữ trên điểm ảnh bằng nhận dạng ký tự quang học được bổ sung dưới dạng một bước mới
 trong plugin của cổng.
 
@@ -651,21 +651,21 @@ trong plugin của cổng.
 \subsection{Nguyên tắc ghi cục bộ trước}
 \label{sec:localfirst}
 
-Ở mọi kịch bản, ảnh chụp luôn được ghi xuống tầng dữ liệu tại bệnh viện trước, và chỉ
+Ở mọi kịch bản, hình ảnh chụp luôn được ghi xuống tầng dữ liệu tại bệnh viện trước, và chỉ
 sau khi việc ghi đó hoàn tất thì dữ liệu mới được cân nhắc gửi ra ngoài. Đây là hệ quả
 bắt buộc của bốn ràng buộc.
 
 \textbf{Thứ nhất, ràng buộc pháp lý.} Theo yêu cầu L1 rút ra từ
 Mục~\ref{sec:legal}, dữ liệu hình ảnh còn định danh phải nằm trong phạm vi bệnh
-viện, hoặc ít nhất trong lãnh thổ Việt Nam \cite{pdpl2025}. Nếu ảnh được gửi thẳng lên
+viện, hoặc ít nhất trong lãnh thổ Việt Nam \cite{pdpl2025}. Nếu hình ảnh được gửi thẳng lên
 một dịch vụ bên ngoài trước khi lưu cục bộ thì hành vi chuyển dữ liệu đã xảy ra ngay tại
 thời điểm đó và không thể thu hồi. Ghi cục bộ trước bảo đảm luôn tồn tại một bản gốc hợp
 pháp trong tầm kiểm soát của bệnh viện, còn việc đưa dữ liệu ra ngoài trở thành một
 quyết định tách rời, có thể kiểm soát, có thể từ chối và có thể ghi nhật ký.
 
 \textbf{Thứ hai, an toàn lâm sàng.} Nếu bước ghi phụ thuộc vào Internet thì một sự cố
-đường truyền sẽ chặn cả việc lưu lẫn việc đọc ảnh, biến một sự cố hạ tầng thông thường
-thành một sự cố an toàn người bệnh. Tầng dữ liệu tại chỗ là điểm cam kết: khi ảnh đã nằm
+đường truyền sẽ chặn cả việc lưu lẫn việc đọc hình ảnh, biến một sự cố hạ tầng thông thường
+thành một sự cố an toàn người bệnh. Tầng dữ liệu tại chỗ là điểm cam kết: khi hình ảnh đã nằm
 trên SeaweedFS và chỉ mục đã nằm trong PostgreSQL, ca chụp đã an toàn và bác sĩ đọc được,
 bất kể đám mây có hoạt động hay không.
 
@@ -693,7 +693,7 @@ liệu rời bệnh viện; kho cục bộ tạo ra chính khoảng thời gian 
 \label{sec:durability}
 
 Nguyên tắc P5 biến độ bền thành yêu cầu chức năng. Cần phân biệt \emph{độ bền} (xác
-suất một đối tượng đã xác nhận không bị mất), \emph{tính sẵn sàng} (tỉ lệ thời gian ảnh
+suất một đối tượng đã xác nhận không bị mất), \emph{tính sẵn sàng} (tỉ lệ thời gian hình ảnh
 đọc được), \emph{RPO} (lượng dữ liệu tối đa có thể mất, đo bằng thời gian) và
 \emph{RTO} (thời gian tối đa để khôi phục dịch vụ). Một kho có thể sẵn sàng cao mà độ
 bền thấp, và ngược lại. Nền tảng đạt độ bền bằng các cơ chế chồng lớp, mỗi cơ chế chống
@@ -719,7 +719,7 @@ một loại sự cố.
 \item \textbf{Chỉ mục là dữ liệu dẫn xuất.} Mỗi file DICOM tự mô tả
       (Mục~\ref{sec:dicom}), nên chỉ mục có thể dựng lại bằng cách quét lại kho file;
       chỉ mục vẫn được sao lưu liên tục để khôi phục nhanh, nhưng mất chỉ mục không đồng
-      nghĩa với mất ảnh.
+      nghĩa với mất hình ảnh.
 \item \textbf{Diễn tập khôi phục.} Việc khôi phục được thử định kỳ và đo thời gian;
       một bản sao lưu chưa từng được khôi phục thử thì chưa thể coi là bản sao lưu. Vì
       cơ sở dữ liệu chỉ có bản sao lưu trên đám mây, diễn tập phải đo được thời gian khôi
@@ -729,11 +729,11 @@ một loại sự cố.
 \subsection{Phân tầng lưu trữ theo vòng đời}
 \label{sec:tiering}
 
-Tần suất truy cập ảnh y khoa giảm theo tuổi của ca chụp một cách khá dự đoán được: cao
+Tần suất truy cập hình ảnh y khoa giảm theo tuổi của ca chụp một cách khá dự đoán được: cao
 trong vài tháng đầu cho việc đọc và tái khám, giảm mạnh sau 6--12 tháng và hiếm khi được
 truy cập sau vài năm \cite{awspacs2026}, trong khi thời hạn lưu trữ kéo dài tới 10 năm.
 Giữ toàn bộ dữ liệu trên phương tiện đắt nhất là lãng phí; ngược lại, đưa ca chụp của
-tuần trước xuống kho lạnh sẽ làm hỏng trải nghiệm đọc ảnh. Dữ liệu vì vậy được chia theo
+tuần trước xuống kho lạnh sẽ làm hỏng trải nghiệm đọc hình ảnh. Dữ liệu vì vậy được chia theo
 tuổi (Bảng~\ref{tab:tiers}).
 
 \begin{table}[H]
@@ -755,9 +755,9 @@ lần.}
 \label{tab:tiers}
 \end{table}
 
-Ba quyết định đi kèm việc phân tầng. \emph{Chỉ mục luôn ở tại chỗ}: dù file ảnh đã chuyển
+Ba quyết định đi kèm việc phân tầng. \emph{Chỉ mục luôn ở tại chỗ}: dù file hình ảnh đã chuyển
 lên đám mây, chỉ mục của mọi ca trong 10 năm vẫn nằm trong PostgreSQL tại bệnh viện, nên
-khi mất Internet bác sĩ vẫn tra cứu được toàn bộ lịch sử và chỉ không mở được ảnh cũ.
+khi mất Internet bác sĩ vẫn tra cứu được toàn bộ lịch sử và chỉ không mở được hình ảnh cũ.
 \emph{Nạp trước theo chỉ định}: khi HIS/RIS phát một chỉ định mới (Mục~\ref{sec:his}),
 các ca cũ của cùng bệnh nhân được lấy về tầng dữ liệu tại chỗ trước khi bệnh nhân được
 chụp, để bác sĩ so sánh được ngay khi ca mới đến. \emph{Xoá có căn cứ}: khi hết thời hạn
@@ -794,9 +794,9 @@ liệu và mã độc.
 \toprule
 \textbf{Thành phần} & \textbf{Mô hình} & \textbf{Khi một nút gặp sự cố} \\
 \midrule
-PACS (dcm4chee) & N+1 nút sau bộ cân bằng tải & Ứng dụng không giữ trạng thái nên nút nào cũng phục vụ được mọi yêu cầu. Tác vụ dở dang được lưu trong PostgreSQL và nút khác tiếp tục; yêu cầu đang xử lý dở được phía gọi gửi lại (máy chụp gửi lại ảnh, viewer gửi lại truy vấn) \\
-Cổng trung gian (Orthanc) & Active-active, N+1 nút sau bộ cân bằng tải & Các nút dùng chung chỉ mục PostgreSQL và file trên SeaweedFS, nên không mất dữ liệu; PACS tự thử lại các lần xuất bị gián đoạn. Mỗi nút tự phát hiện ca chụp đã đủ ảnh và trạng thái này không được chia sẻ, nên tác vụ được ghi vào bảng chung và khoá theo series (Mục~\ref{sec:gateway-nodes}) \\
-PostgreSQL & Chính và dự phòng (Patroni) & Patroni chuyển sang nút dự phòng trong vài giây; cần cụm etcd ba nút, vì nếu etcd mất đa số thì nút chính chuyển sang chỉ đọc và PACS ngừng nhận ảnh \\
+PACS (dcm4chee) & N+1 nút sau bộ cân bằng tải & Ứng dụng không giữ trạng thái nên nút nào cũng phục vụ được mọi yêu cầu. Tác vụ dở dang được lưu trong PostgreSQL và nút khác tiếp tục; yêu cầu đang xử lý dở được phía gọi gửi lại (máy chụp gửi lại hình ảnh, viewer gửi lại truy vấn) \\
+Cổng trung gian (Orthanc) & Active-active, N+1 nút sau bộ cân bằng tải & Các nút dùng chung chỉ mục PostgreSQL và file trên SeaweedFS, nên không mất dữ liệu; PACS tự thử lại các lần xuất bị gián đoạn. Mỗi nút tự phát hiện ca chụp đã đủ hình ảnh và trạng thái này không được chia sẻ, nên tác vụ được ghi vào bảng chung và khoá theo series (Mục~\ref{sec:gateway-nodes}) \\
+PostgreSQL & Chính và dự phòng (Patroni) & Patroni chuyển sang nút dự phòng trong vài giây; cần cụm etcd ba nút, vì nếu etcd mất đa số thì nút chính chuyển sang chỉ đọc và PACS ngừng nhận hình ảnh \\
 SeaweedFS & Nhân bản qua nhiều nút & Đọc ghi tiếp tục trên các bản sao còn lại; bản sao bị thiếu được tạo lại khi nút trở lại \\
 OpenLDAP & Nhân bản giữa hai nút & Cấu hình ít thay đổi; nút còn lại tiếp tục phục vụ \\
 Keycloak & Hai nút, cơ sở dữ liệu riêng & Nằm trên đường đăng nhập nên phải dự phòng như tầng lâm sàng \\
@@ -836,30 +836,30 @@ Mất toàn bộ phòng máy & Dựng lại hạ tầng, khôi phục từ đám
 
 Theo tài liệu của Orthanc, nhiều nút có thể dùng chung một chỉ mục PostgreSQL kể từ phiên bản 1.9.2; từ
 phiên bản 7.0 của plugin PostgreSQL, chế độ giao dịch mặc định cho phép các nút ghi đồng thời, và các giao
-dịch xung đột được tự động thực hiện lại \cite{orthancscale}. Khi file ảnh được lưu trên SeaweedFS, mỗi nút
+dịch xung đột được tự động thực hiện lại \cite{orthancscale}. Khi file hình ảnh được lưu trên SeaweedFS, mỗi nút
 không lưu giữ trạng thái riêng, do đó bộ cân bằng tải có thể chuyển yêu cầu tới bất kỳ nút nào; đối với giao
 thức DICOM, bộ cân bằng tải hoạt động ở chế độ TCP để mỗi liên kết được duy trì trên một nút. Tuy nhiên, mỗi
-nút vẫn lưu giữ riêng danh sách tác vụ (job) và trạng thái ``chuỗi ảnh đã đủ'', đồng thời tài liệu khuyến
+nút vẫn lưu giữ riêng danh sách tác vụ (job) và trạng thái ``chuỗi hình ảnh đã đủ'', đồng thời tài liệu khuyến
 nghị không lưu tác vụ vào cơ sở dữ liệu khi cơ sở dữ liệu được dùng chung; hệ quả là các tác vụ của một nút bị
 mất khi nút đó gặp sự cố. Từ các đặc điểm trên, ba quy tắc thiết kế được xác lập:
 
 \begin{enumerate}[leftmargin=1.2cm]
-\item \textbf{Ghi nhận tác vụ từ lát cắt đầu tiên.} Khi lát cắt đầu tiên của một chuỗi ảnh được tiếp nhận,
+\item \textbf{Ghi nhận tác vụ từ lát cắt đầu tiên.} Khi lát cắt đầu tiên của một chuỗi hình ảnh được tiếp nhận,
       plugin ghi một bản ghi vào bảng tác vụ trong PostgreSQL, với khoá là Series Instance UID kết hợp
-      phiên bản mô hình, ở trạng thái ``đang tiếp nhận''; sự kiện ``chuỗi ảnh đã đủ'' chuyển bản ghi sang
+      phiên bản mô hình, ở trạng thái ``đang tiếp nhận''; sự kiện ``chuỗi hình ảnh đã đủ'' chuyển bản ghi sang
       trạng thái ``sẵn sàng''. Trường hợp hai nút cùng phát sự kiện này chỉ tạo ra một bản ghi duy nhất. Một
       tiến trình quét định kỳ chuyển sang trạng thái ``sẵn sàng'' mọi bản ghi không nhận thêm lát cắt mới trong
       vài phút, nhằm bảo đảm ca chụp vẫn được phân tích khi nút tiếp nhận gặp sự cố ngay sau lát cắt cuối.
 \item \textbf{AI worker được vận hành như một dịch vụ độc lập} tại mọi vị trí đặt cổng trung gian và nhận
       tác vụ bằng câu lệnh \texttt{SELECT \ldots{} FOR UPDATE SKIP LOCKED} kèm thời hạn giữ; tác vụ của một
       worker gặp sự cố được worker khác thực hiện lại. Việc thực hiện lại là an toàn vì UID của đối tượng SEG
-      chỉ phụ thuộc vào chuỗi ảnh và phiên bản mô hình.
+      chỉ phụ thuộc vào chuỗi hình ảnh và phiên bản mô hình.
 \item \textbf{Kết quả không phụ thuộc vào tác vụ của Orthanc.} Đối tượng SEG được gửi tới PACS bằng lệnh
       C-STORE đồng bộ, và worker chủ động gửi lại khi lời gọi thất bại.
 \end{enumerate}
 
 Mọi nút sử dụng chung một cấu hình. Các lần nâng cấp làm thay đổi lược đồ cơ sở dữ liệu của Orthanc đòi hỏi
-dừng toàn bộ các nút; trong khoảng thời gian đó, chức năng AI tạm ngừng trong khi hoạt động đọc ảnh không bị
+dừng toàn bộ các nút; trong khoảng thời gian đó, chức năng AI tạm ngừng trong khi hoạt động đọc hình ảnh không bị
 ảnh hưởng. Nguyên mẫu hiện tại mới sử dụng hàng đợi trong bộ nhớ trên một nút.
 
 \subsection{Hai phòng máy}
@@ -947,10 +947,10 @@ Hạn chế chính & Nặng (Java, WildFly, LDAP) & Thiếu chức năng PACS l�
 
 dcm4chee được lựa chọn làm PACS tham chiếu vì mọi yêu cầu của vị trí này đều là tính năng có thể cấu hình
 \cite{dcm4chee}, do đó không có mã nguồn tự phát triển nào nằm trên đường mà bác sĩ phải chờ. Orthanc bị loại
-khỏi vai trò PACS vì việc dựng worklist từ HL7, chọn chuỗi ảnh theo quy tắc và thử lại khi cổng ngừng hoạt động
+khỏi vai trò PACS vì việc dựng worklist từ HL7, chọn chuỗi hình ảnh theo quy tắc và thử lại khi cổng ngừng hoạt động
 đều phải được hiện thực bằng tập lệnh riêng; ngoài ra, nếu Orthanc đồng thời là PACS và cổng trung gian thì một
 thay đổi của nhóm AI có thể làm ngừng PACS. Dicoogle \cite{costa2011dicoogle} mạnh về lập chỉ mục và tìm kiếm
-trên kho ảnh lớn nhưng không xử lý chỉ định HL7. Kho DICOM trên đám mây bị loại vì đặt Internet trên đường chẩn
+trên kho hình ảnh lớn nhưng không xử lý chỉ định HL7. Kho DICOM trên đám mây bị loại vì đặt Internet trên đường chẩn
 đoán và đưa dữ liệu định danh ra khỏi bệnh viện, trái với yêu cầu L1. Chi phí được chấp nhận là dcm4chee nặng
 hơn đáng kể về tài nguyên và cấu hình; chi phí này phù hợp với một hạ tầng lâm sàng có vòng đời dài. Khi bệnh
 viện đã có PACS, PACS đó được giữ nguyên, vì kiến trúc chỉ yêu cầu khả năng xuất theo quy tắc bằng C-STORE và
@@ -977,7 +977,7 @@ Tách miền lỗi với PACS & Có, sản phẩm khác & Không & Không, cùng
 \end{table}
 
 Orthanc được lựa chọn làm cổng trung gian vì đáp ứng đồng thời bốn yêu cầu bằng tính năng sẵn có: plugin Python
-được kích hoạt khi chuỗi ảnh đủ ảnh, chức năng khử định danh theo hồ sơ cơ bản của DICOM PS3.15, giao diện
+được kích hoạt khi chuỗi hình ảnh đủ hình ảnh, chức năng khử định danh theo hồ sơ cơ bản của DICOM PS3.15, giao diện
 DICOMweb cho tầng nghiên cứu và khả năng dùng chung chỉ mục PostgreSQL giữa nhiều nút
 \cite{orthancbook,orthancscale}. Phương án để AI truy xuất trực tiếp PACS bị loại vì vi phạm nguyên tắc P3 và
 tạo tải đọc lặp lại lên PACS. MONAI Deploy Informatics Gateway \cite{monaiig} được thiết kế cho việc định tuyến
@@ -985,7 +985,7 @@ dữ liệu tới quy trình AI, nhưng chức năng khử định danh của n�
 hình, không xử lý các chuỗi lồng nhau, và nó không cung cấp giao diện truy vấn cho công cụ gán nhãn. Hai sản
 phẩm dcm4chee và Orthanc dùng chung cụm PostgreSQL và cụm SeaweedFS, do đó chi phí vận hành hai máy chủ DICOM
 được giữ ở mức thấp. Chi phí được chấp nhận là chức năng khử định danh của Orthanc chỉ xử lý thẻ DICOM, nên các
-ảnh có nguy cơ chứa chữ trên điểm ảnh bị loại bỏ (Mục~\ref{sec:archdeid}).
+hình ảnh có nguy cơ chứa chữ trên điểm ảnh bị loại bỏ (Mục~\ref{sec:archdeid}).
 
 dcm4chee cũng cung cấp chức năng khử định danh khi xuất dữ liệu \cite{dcm4cheedeid}, trong đó UID mới được
 tính một cách tất định từ UID gốc. Tuy nhiên, phép tính này không sử dụng khoá bí mật: bất kỳ ai nắm được UID
@@ -995,7 +995,7 @@ khoá do bệnh viện quản lý.
 
 \subsection{Kho đối tượng (D3)}
 
-Kho đối tượng lưu file ảnh của PACS trong 90 ngày, bản làm việc của cổng trung gian và dữ liệu nghiên cứu. Dữ
+Kho đối tượng lưu file hình ảnh của PACS trong 90 ngày, bản làm việc của cổng trung gian và dữ liệu nghiên cứu. Dữ
 liệu DICOM gồm số lượng lớn đối tượng nhỏ: một ca CT sọ não gồm vài trăm đối tượng, mỗi đối tượng khoảng nửa
 megabyte. Bảng~\ref{tab:d3} so sánh bốn phương án.
 
@@ -1098,11 +1098,11 @@ Rủi ro về duy trì dự án đã xuất hiện trong năm 2026, khi người
 án được một nhóm nhà tài trợ tiếp nhận; vì vậy Barman được giữ làm phương án thay thế, do cả hai cùng đọc nhật ký
 giao dịch của PostgreSQL. Phiên bản được sử dụng phải từ 2.59.3 trở lên do bản vá bảo mật liên quan đến khoá mã hoá.
 
-Đối với file ảnh (D8), rclone ở chế độ \texttt{copy} được lựa chọn thay cho cơ chế đồng bộ của SeaweedFS và công cụ
+Đối với file hình ảnh (D8), rclone ở chế độ \texttt{copy} được lựa chọn thay cho cơ chế đồng bộ của SeaweedFS và công cụ
 dòng lệnh của nhà cung cấp đám mây \cite{rclone}. Cơ chế đồng bộ của SeaweedFS gắn đường sao lưu với sản phẩm lưu
 trữ, còn chế độ \texttt{sync} của các công cụ đám mây phản chiếu cả thao tác xoá, là điều mà bản sao lưu phải ngăn
 chặn. rclone chỉ bổ sung file mới, so khớp bằng tổng kiểm tra, giới hạn được băng thông và làm việc với mọi kho tương
-thích S3. Chi phí được chấp nhận là sao chép theo lô, do đó lượng dữ liệu ảnh có thể mất bằng chu kỳ chạy.
+thích S3. Chi phí được chấp nhận là sao chép theo lô, do đó lượng dữ liệu hình ảnh có thể mất bằng chu kỳ chạy.
 
 \subsection{Cấu hình PACS và định danh người dùng (D6, D9)}
 
@@ -1112,12 +1112,12 @@ ApacheDS được hỗ trợ nhưng ít tài liệu hơn, còn Active Directory 
 dcm4che vào hệ thống định danh của bệnh viện. Đối với định danh người dùng, Keycloak \cite{keycloak} chỉ đại diện
 cho yêu cầu ``một hệ thống định danh OpenID Connect tại chỗ có xác thực đa yếu tố''. Trong triển khai thực tế, hệ
 thống định danh sẵn có của bệnh viện được ưu tiên, với điều kiện hệ thống đó vận hành tại chỗ và có dự phòng, vì
-đăng nhập nằm trên đường đọc ảnh.
+đăng nhập nằm trên đường đọc hình ảnh.
 
 \subsection{Viewer của bác sĩ (D10)}
 \label{sec:viewer-choice}
 
-Viewer phải truy xuất PACS qua DICOMweb, mở được ca chụp khi các chuỗi ảnh sau vẫn đang được gửi, hiển thị mặt nạ
+Viewer phải truy xuất PACS qua DICOMweb, mở được ca chụp khi các chuỗi hình ảnh sau vẫn đang được gửi, hiển thị mặt nạ
 DICOM SEG và báo cáo SR, cho phép bác sĩ xác nhận hoặc hiệu chỉnh kết quả AI, và hỗ trợ đăng nhập một lần.
 Bảng~\ref{tab:viewer-choice} so sánh bốn phương án theo các yêu cầu này.
 
@@ -1150,14 +1150,14 @@ có ưu thế về hiệu năng khi thao tác trên toàn bộ thể tích CT, d
 \cite{ziegler2020ohif} chia sẻ tài nguyên với trình duyệt và chịu các giới hạn của môi trường thực thi web; bộ công cụ
 Segment Editor cũng là bộ công cụ hiệu chỉnh mặt nạ đầy đủ nhất trong các phương án được so sánh. Thứ hai, 3D Slicer
 được sử dụng rộng rãi trong cộng đồng nghiên cứu chẩn đoán hình ảnh và là client chính của MONAI Label, do đó cùng
-một công cụ phục vụ được cả bác sĩ đọc ảnh lẫn người gán nhãn. Thứ ba, các chức năng còn thiếu được bổ sung bằng một
+một công cụ phục vụ được cả bác sĩ đọc hình ảnh lẫn người gán nhãn. Thứ ba, các chức năng còn thiếu được bổ sung bằng một
 mô-đun Python, cùng ngôn ngữ với nhóm AI, thay vì một extension JavaScript phải biên dịch lại ứng dụng. Weasis
 \cite{weasis} hiển thị tốt SEG nhưng không hiệu chỉnh được mặt nạ, nên không đáp ứng yêu cầu xác nhận hoặc hiệu
 chỉnh kết quả AI.
 
 Lựa chọn này đi kèm các đánh đổi được chấp nhận: 3D Slicer phải được cài đặt và cập nhật trên từng máy trạm, chỉ hiển
-thị một chuỗi ảnh sau khi đã tải xong chuỗi đó, và chức năng đăng nhập một lần phải được tự phát triển. OHIF được giữ
-làm phương án dự phòng khi bệnh viện không cho phép cài đặt phần mềm trên máy trạm đọc ảnh, hoặc khi thời gian mở ca
+thị một chuỗi hình ảnh sau khi đã tải xong chuỗi đó, và chức năng đăng nhập một lần phải được tự phát triển. OHIF được giữ
+làm phương án dự phòng khi bệnh viện không cho phép cài đặt phần mềm trên máy trạm đọc hình ảnh, hoặc khi thời gian mở ca
 chụp trên 3D Slicer không đáp ứng mục tiêu tại Bảng~\ref{tab:latency}; tiêu chí này sẽ được đo trong giai đoạn 2. Vì
 cả 3D Slicer lẫn OHIF đều chưa được chứng nhận cho chẩn đoán lâm sàng, bệnh viện có thể tiếp tục sử dụng viewer đã
 được chứng nhận cho việc đọc chính thức; kiến trúc không phụ thuộc vào lựa chọn này, vì kết quả AI được lưu trong
@@ -1165,7 +1165,7 @@ PACS dưới dạng DICOM SEG và SR chuẩn.
 
 \subsection{Khối AI (D11)}
 
-Khối AI phải chạy tự động trên mọi ca CT ngay khi chuỗi ảnh đủ ảnh, trước khi bác sĩ mở ca chụp, đồng thời phải hỗ
+Khối AI phải chạy tự động trên mọi ca CT ngay khi chuỗi hình ảnh đủ hình ảnh, trước khi bác sĩ mở ca chụp, đồng thời phải hỗ
 trợ vòng gán nhãn và huấn luyện lại trên dữ liệu đã khử định danh (Bảng~\ref{tab:d11}).
 
 \begin{table}[H]
@@ -1191,7 +1191,7 @@ MONAI Label vận hành thành hai máy chủ được lựa chọn \cite{monail
 luận tự động lẫn vòng gán nhãn, trong khi việc tách thành hai máy chủ bảo đảm dữ liệu còn định danh và người gán nhãn
 không bao giờ cùng xuất hiện trong một tiến trình (Mục~\ref{sec:slicer-monai}). MONAIAuto3DSeg bị loại vì mô hình chỉ
 chạy khi bác sĩ đã mở ca chụp, do đó không đáp ứng được chức năng phân loại ưu tiên. MONAI Deploy App SDK kết hợp NVIDIA
-Triton phù hợp hơn cho môi trường vận hành chính thức nhưng vượt quá phạm vi của đề tài; hướng chuyển đổi này không ảnh
+Triton phù hợp hơn cho môi trường vận hành chính thức nhưng vượt quá phạm vi của đề tài; hướng chuyển đổi này không hình ảnh
 hưởng tới các tầng khác nhờ hợp đồng dữ liệu tại Mục~\ref{sec:aicontract}.
 
 \subsection{Vị trí máy chủ nghiên cứu (D12)}
@@ -1220,7 +1220,7 @@ và SR theo mẫu TID 1500, và cung cấp bộ công cụ Segment Editor cho ph
 thành một đối tượng SEG mới \cite{fedorov2012slicer}. Các chức năng còn thiếu, gồm danh sách ưu tiên, cảnh
 báo, trạng thái AI, xác nhận hoặc bác bỏ kết quả và đăng nhập một lần, được bổ sung bằng một mô-đun Python
 mang tên ICH Triage vận hành bên trong Slicer mà không cần biên dịch lại ứng dụng
-(Hình~\ref{fig:slicer-ws}). So với OHIF (Mục~\ref{sec:viewer-choice}), Slicer có ưu thế về xử lý ảnh và mặt nạ nhưng hạn chế hơn về triển
+(Hình~\ref{fig:slicer-ws}). So với OHIF (Mục~\ref{sec:viewer-choice}), Slicer có ưu thế về xử lý hình ảnh và mặt nạ nhưng hạn chế hơn về triển
 khai: ứng dụng phải được cài đặt trên từng máy trạm, không hiển thị luỹ tiến trong quá trình tải và không hỗ
 trợ sẵn OIDC. Slicer thay thế viewer chứ không thay thế PACS, vì cơ sở dữ liệu DICOM của Slicer chỉ là bộ
 đệm của một máy trạm.
@@ -1235,7 +1235,7 @@ triển.}
 
 Bản hiệu chỉnh của bác sĩ luôn được lưu thành một đối tượng SEG mới, trong khi mặt nạ của AI được giữ
 nguyên. Do đó PACS lưu trữ đồng thời cả hai phiên bản, cho phép đối chiếu về sau giữa kết quả của AI và kết
-luận của bác sĩ. UID của mặt nạ AI được tính tất định từ chuỗi ảnh và phiên bản mô hình, vì vậy việc chạy lại
+luận của bác sĩ. UID của mặt nạ AI được tính tất định từ chuỗi hình ảnh và phiên bản mô hình, vì vậy việc chạy lại
 cùng một phiên bản mô hình không tạo bản trùng, còn một phiên bản mô hình mới tạo thêm một đối tượng SEG.
 Việc lựa chọn phiên bản được hiển thị mặc định (bản hiệu chỉnh mới nhất của bác sĩ nếu có, nếu không thì bản
 của AI) là quy tắc của mô-đun hiển thị, không phải của kho lưu trữ.
@@ -1246,7 +1246,7 @@ MONAI Label là một máy chủ REST, trong đó ứng dụng khai báo các m�
 tiếp và tác vụ huấn luyện \cite{monailabel}. Đề tài phát triển một ứng dụng duy nhất và vận hành ứng dụng
 này thành hai máy chủ, chỉ khác nhau về tham số cấu hình (Hình~\ref{fig:slicer-monai},
 Bảng~\ref{tab:two-servers}). Việc tách thành hai máy chủ không làm tăng dung lượng lưu trữ, vì không máy chủ
-nào lưu ảnh CT lâu dài; chi phí đánh đổi là một tiến trình bổ sung và một bản mô hình bổ sung trong bộ nhớ.
+nào lưu hình ảnh CT lâu dài; chi phí đánh đổi là một tiến trình bổ sung và một bản mô hình bổ sung trong bộ nhớ.
 Đổi lại, dữ liệu còn định danh (vùng mạng 30) và người gán nhãn (vùng mạng 40) không bao giờ cùng xuất hiện
 trong một tiến trình, đồng thời một tác vụ huấn luyện hoặc một lần khởi động lại ở phía nghiên cứu không thể
 làm gián đoạn chức năng phân loại ưu tiên.
@@ -1279,8 +1279,8 @@ Vùng mạng & VLAN 30, không mở cổng ra ngoài vùng & VLAN 40 \\
 \end{table}
 
 Khi người gán nhãn chọn chức năng \emph{Next Sample}, máy chủ nghiên cứu xác định ca chưa có nhãn kế tiếp,
-truy xuất chuỗi ảnh tương ứng từ kho nhãn vào bộ đệm nếu chưa có, chuyển đổi sang NIfTI và trả về mã
-ca; sau đó Slicer tải ảnh cùng bản nháp đi kèm (nhãn ``original'', được extension mở theo mặc định). Việc
+truy xuất chuỗi hình ảnh tương ứng từ kho nhãn vào bộ đệm nếu chưa có, chuyển đổi sang NIfTI và trả về mã
+ca; sau đó Slicer tải hình ảnh cùng bản nháp đi kèm (nhãn ``original'', được extension mở theo mặc định). Việc
 hiệu chỉnh diễn ra trên máy trạm của người gán nhãn; khi chức năng \emph{Submit} được thực hiện, máy chủ
 chuyển mặt nạ thành đối tượng SEG, ghi vào kho nhãn như một phiên bản mới và gán trạng thái chưa
 duyệt. Slicer không giao tiếp trực tiếp với kho nhãn, do đó máy trạm của người gán nhãn không lưu thông tin
@@ -1314,10 +1314,10 @@ tượng SEG ghi lại phiên bản mô hình đã tạo ra nó.
 \subsection{Vị trí và thời hạn lưu trữ dữ liệu}
 
 Bảng~\ref{tab:data-location} liệt kê mọi vị trí mà dữ liệu xuất hiện trong hệ thống. Hai bản sao được lưu
-trữ lâu dài là hồ sơ lâm sàng trong PACS và nhãn trong kho nhãn. Ảnh CT trong kho nhãn được xoá sau khi đã có
-mô hình được huấn luyện trên ảnh đó, vì nhu cầu huấn luyện lại trên dữ liệu cũ ít khi phát sinh; khi cần,
-ảnh được truy xuất lại từ PACS thông qua cổng trung gian và được khử định danh bằng cùng một khoá, nhờ đó nhận
-lại đúng các UID cũ và các nhãn đã có vẫn khớp với ảnh. Cơ chế này đòi hỏi ba điều kiện: PACS còn lưu ca chụp,
+trữ lâu dài là hồ sơ lâm sàng trong PACS và nhãn trong kho nhãn. Hình ảnh CT trong kho nhãn được xoá sau khi đã có
+mô hình được huấn luyện trên hình ảnh đó, vì nhu cầu huấn luyện lại trên dữ liệu cũ ít khi phát sinh; khi cần,
+hình ảnh được truy xuất lại từ PACS thông qua cổng trung gian và được khử định danh bằng cùng một khoá, nhờ đó nhận
+lại đúng các UID cũ và các nhãn đã có vẫn khớp với hình ảnh. Cơ chế này đòi hỏi ba điều kiện: PACS còn lưu ca chụp,
 khoá băm không thay đổi, và mỗi bộ dữ liệu ghi lại phiên bản quy tắc khử định danh đã sử dụng.
 
 \begin{table}[H]
@@ -1346,7 +1346,7 @@ Theo quyết định D12 (đề xuất), máy chủ nghiên cứu có thể đư
 học Bách khoa, nơi nhóm AI làm việc, trong khi kho nhãn, registry và quy trình phê duyệt mô hình vẫn được đặt
 tại bệnh viện. Phòng thí nghiệm chỉ truy cập được vùng mạng 40 thông qua kết nối VPN do bệnh viện thiết lập.
 Trước khi áp dụng phương án này với dữ liệu thực, cần có thoả thuận chia sẻ dữ liệu theo Nghị định
-356/2025/NĐ-CP và bổ sung bước xoá vùng khuôn mặt trên ảnh CT (Mục~\ref{sec:deid}).
+356/2025/NĐ-CP và bổ sung bước xoá vùng khuôn mặt trên hình ảnh CT (Mục~\ref{sec:deid}).
 
 % ---------------------------------------------------------------------------
 \section{Kịch bản triển khai}
@@ -1369,7 +1369,7 @@ thay đổi.
 Bối cảnh phù hợp & Bệnh viện có sẵn GPU tại chỗ (bối cảnh A, một phần B) & Bệnh viện có GPU ở cơ sở khác hoặc thuê trung tâm dữ liệu \\
 Vị trí GPU suy luận & Mạng nội bộ, lớp suy luận AI & Cơ sở bên ngoài \\
 Dữ liệu rời bệnh viện cho AI & Không & Chỉ tensor đã khử định danh và mã hoá \\
-Chức năng của cổng trung gian & Lưu bản làm việc, khử định danh cho nghiên cứu & Thêm khử định danh cho suy luận, cắt và chuẩn hoá ảnh, mã hoá, lưu rồi chuyển tiếp \\
+Chức năng của cổng trung gian & Lưu bản làm việc, khử định danh cho nghiên cứu & Thêm khử định danh cho suy luận, cắt và chuẩn hoá hình ảnh, mã hoá, lưu rồi chuyển tiếp \\
 Bảo vệ đường truyền & Mạng nội bộ phân vùng & Kênh riêng, TLS hai chiều (mTLS) \\
 Tối ưu độ trễ & Không cần cơ chế đặc biệt & Gửi một tensor mỗi ca thay vì từng lát cắt \\
 Khi mất GPU & Ca được đọc theo thứ tự thông thường & Quá hạn chót thì huỷ tác vụ, hiển thị ``không có kết quả AI'' \\
@@ -1410,15 +1410,15 @@ của bệnh viện, nên cần được đo trên mô hình đã chọn trướ
 
 \textbf{Luồng 2: suy luận AI.}
 \begin{description}[leftmargin=1.2cm,style=nextline]
-\item[2.1] Quy tắc xuất trong dcm4chee chọn các chuỗi ảnh AI cần (CT trục lát mỏng) và
+\item[2.1] Quy tắc xuất trong dcm4chee chọn các chuỗi hình ảnh AI cần (CT trục lát mỏng) và
       đẩy sang cổng trung gian bằng C-STORE. Nếu cổng không sẵn sàng, tác vụ được xếp hàng
       và thử lại. Khi bác sĩ cần so sánh, ca cũ của cùng bệnh nhân cũng có thể được đẩy
       sang theo quy tắc xuất ca cũ hoặc theo yêu cầu.
-\item[2.2] Cổng lưu chuỗi ảnh (chỉ mục trong PostgreSQL, file trên SeaweedFS). Khi chuỗi
-      không nhận thêm ảnh nào trong một khoảng thời gian cấu hình được, cổng phát sự kiện
-      ``đã đủ ảnh''; AI worker tạo một tác vụ suy luận, gán hạn chót và độ ưu tiên, và
+\item[2.2] Cổng lưu chuỗi hình ảnh (chỉ mục trong PostgreSQL, file trên SeaweedFS). Khi chuỗi
+      không nhận thêm hình ảnh nào trong một khoảng thời gian cấu hình được, cổng phát sự kiện
+      ``đã đủ hình ảnh''; AI worker tạo một tác vụ suy luận, gán hạn chót và độ ưu tiên, và
       bỏ qua tác vụ trùng nếu một nút cổng khác đã tạo cho cùng ca.
-\item[2.3] AI worker đọc chuỗi ảnh từ cổng, dựng thể tích NIfTI và tải lên máy chủ suy luận
+\item[2.3] AI worker đọc chuỗi hình ảnh từ cổng, dựng thể tích NIfTI và tải lên máy chủ suy luận
       (Mục~\ref{sec:aicontract}); máy chủ tiền xử lý theo đúng quy trình đã dùng khi huấn luyện, chạy
       mô hình đã duyệt trên GPU và trả về mặt nạ vùng xuất huyết. Cờ ưu
       tiên được suy ra trước từ mặt nạ; báo cáo định lượng được tạo sau.
@@ -1437,7 +1437,7 @@ hiển thị trạng thái ``AI tạm ngừng'' để không ai hiểu nhầm vi
 Khi cổng hoạt động trở lại, PACS tự gửi lại các ca đang xếp hàng. Một tác vụ vượt quá hạn
 chót (Bảng~\ref{tab:latency}) được đánh dấu ``không có kết quả AI'' thay vì chờ vô hạn.
 
-\textbf{Vấn đề còn mở.} (i) Giá trị cụ thể của khoảng chờ ``đã đủ ảnh'' và chu kỳ quét
+\textbf{Vấn đề còn mở.} (i) Giá trị cụ thể của khoảng chờ ``đã đủ hình ảnh'' và chu kỳ quét
 tác vụ của PACS để đạt mục tiêu 90 giây cho ca cấp cứu, cần đo trên máy chụp thật. (ii)
 Mọi máy CT của bệnh viện có gửi chuỗi tái tạo lát mỏng về PACS hay không; nếu không, mô
 hình 3D không có đầu vào phù hợp. (iii) HIS/RIS hiện tại có nhận và hiển thị cờ ưu tiên
@@ -1467,19 +1467,19 @@ kia. Chỉ ba loại dữ liệu được đi qua kênh: tensor đã khử đị
 dataset đã khử định danh từ bucket nghiên cứu đi ra cho huấn luyện; và mô hình đã duyệt
 được triển khai cho dịch vụ suy luận tại cơ sở bên ngoài.
 
-\textbf{Vì sao gửi tensor thay vì ảnh DICOM.} Mô hình phân đoạn 3D đọc thể tích theo các
+\textbf{Vì sao gửi tensor thay vì hình ảnh DICOM.} Mô hình phân đoạn 3D đọc thể tích theo các
 cửa sổ trượt chồng lấn và không theo thứ tự cố định. Nếu cơ sở bên ngoài tải từng lát cắt
 theo yêu cầu, số lượt khứ hồi trên kênh sẽ tăng lên hàng trăm lần và độ trễ của mỗi lượt
 cộng dồn thành vài chục giây. Gửi \emph{một} tensor cho mỗi ca, đã cắt quanh vùng sọ não
 và chuẩn hoá về đúng khoảng cách điểm ảnh mà mô hình cần, chỉ tốn một lượt truyền và
 khối lượng nhỏ hơn đáng kể so với ca gốc. Tensor là mảng số, không mang thẻ DICOM, nên
 không chứa thông tin hành chính; cổng giữ lại bản ghi tác vụ gồm UID của ca gốc và tham
-số cắt, chuẩn hoá để đặt mặt nạ trả về đúng vị trí trên ảnh gốc.
+số cắt, chuẩn hoá để đặt mặt nạ trả về đúng vị trí trên hình ảnh gốc.
 
 \textbf{Luồng 2: suy luận AI qua cơ sở bên ngoài.}
 \begin{description}[leftmargin=1.2cm,style=nextline]
-\item[2.1] PACS đẩy các chuỗi ảnh phù hợp sang cổng trung gian, như Kịch bản 1.
-\item[2.2] Cổng khử định danh: lọc bỏ ảnh có nguy cơ chứa chữ trên điểm ảnh và chỉ giữ dữ liệu điểm ảnh, không giữ thẻ DICOM nào. Sau đó cổng cắt và chuẩn hoá thể tích
+\item[2.1] PACS đẩy các chuỗi hình ảnh phù hợp sang cổng trung gian, như Kịch bản 1.
+\item[2.2] Cổng khử định danh: lọc bỏ hình ảnh có nguy cơ chứa chữ trên điểm ảnh và chỉ giữ dữ liệu điểm ảnh, không giữ thẻ DICOM nào. Sau đó cổng cắt và chuẩn hoá thể tích
       về đúng dạng mô hình cần bằng đúng các bước đã dùng khi huấn luyện (mã băm của quy
       trình được ghi lại cùng tác vụ), rồi mã hoá tensor. Nếu một bước bất kỳ không thành
       công, ca bị chặn, không có gì rời bệnh viện, và ca được đánh dấu ``không có kết quả
@@ -1517,7 +1517,7 @@ cho truy cập này cần được đặc tả riêng.
 \includegraphics[width=\linewidth]{figures/fig_arch_s2.png}
 \caption[Kiến trúc theo Kịch bản 2]{Kịch bản 2: GPU suy luận và huấn luyện đặt ở cơ sở bên ngoài (khung nét đứt),
 kết nối với bệnh viện qua kênh riêng có TLS hai chiều. Cổng trung gian khử định danh, cắt
-và chuẩn hoá ảnh, mã hoá rồi gửi một tensor cho mỗi ca. Các tầng còn lại và Luồng 1, 3,
+và chuẩn hoá hình ảnh, mã hoá rồi gửi một tensor cho mỗi ca. Các tầng còn lại và Luồng 1, 3,
 4, 5 giống Hình~\ref{fig:arch-s1}.}
 \label{fig:arch-s2}
 \end{sidewaysfigure}
@@ -1540,7 +1540,7 @@ một trung tâm, thường là bệnh viện tuyến trên (Bảng~\ref{tab:con
 \toprule
 \textbf{Thành phần} & \textbf{Kịch bản 1 và 2} & \textbf{Cấu hình tối giản tại cơ sở C} \\
 \midrule
-Lưu trữ ảnh & dcm4chee, nhiều nút & Orthanc một nút, lưu trên đĩa cục bộ có RAID 1 \\
+Lưu trữ hình ảnh & dcm4chee, nhiều nút & Orthanc một nút, lưu trên đĩa cục bộ có RAID 1 \\
 Worklist & Dựng từ chỉ định HL7 & Nhập trên máy CT; đối chiếu và sửa định danh có ghi nhật ký (Mục~\ref{sec:his}) \\
 Cơ sở dữ liệu & PostgreSQL với Patroni & PostgreSQL một nút trên cùng máy chủ \\
 Kho đối tượng & Cụm SeaweedFS & Đĩa cục bộ \\
@@ -1683,7 +1683,7 @@ của Kịch bản 1 với phần mềm mã nguồn mở thật: dcm4chee-arc-li
 và PostgreSQL dùng các image chính thức của dự án, Orthanc làm cổng trung gian với một
 plugin Python cho bước khử định danh, SeaweedFS làm kho đối tượng, và một bộ chuyển tiếp
 mạng đóng vai tường lửa nội bộ, chỉ mở đúng hai cổng DICOM giữa PACS và cổng trung gian.
-Dữ liệu là một ca CT tổng hợp 63 ảnh trong ba chuỗi (33~MB), không chứa dữ liệu bệnh nhân
+Dữ liệu là một ca CT tổng hợp 63 hình ảnh trong ba chuỗi (33~MB), không chứa dữ liệu bệnh nhân
 thật. Toàn bộ chạy trên một máy với khoảng 1{,}7~GB bộ nhớ; mọi phép đo không có tải và
 không bật TLS, nên chỉ cho thấy bậc độ lớn.
 
@@ -1694,17 +1694,17 @@ không bật TLS, nên chỉ cho thấy bậc độ lớn.
 \toprule
 \textbf{Kiểm chứng} & \textbf{Kết quả} \\
 \midrule
-Máy chụp gửi thẳng tới PACS bằng C-STORE & Đạt; gửi 63 ảnh mất 2{,}5--4{,}8~s, ca chụp truy vấn được sau 0{,}4--1{,}6~s kể từ khi bắt đầu gửi \\
+Máy chụp gửi thẳng tới PACS bằng C-STORE & Đạt; gửi 63 hình ảnh mất 2{,}5--4{,}8~s, ca chụp truy vấn được sau 0{,}4--1{,}6~s kể từ khi bắt đầu gửi \\
 Viewer truy xuất qua DICOMweb & Đạt; QIDO-RS trung vị 10--21~ms; tải một chuỗi 60 lát (31{,}5~MB) mất 0{,}08--0{,}25~s từ đĩa cục bộ và 0{,}46~s từ SeaweedFS \\
-Quy tắc xuất chỉ gửi chuỗi CT trục & Đạt; 60/63 ảnh được gửi, 7--9~s sau ảnh cuối \\
+Quy tắc xuất chỉ gửi chuỗi CT trục & Đạt; 60/63 hình ảnh được gửi, 7--9~s sau hình ảnh cuối \\
 Cổng ngừng hoạt động thì PACS xếp hàng và thử lại & Đạt; tác vụ ở trạng thái chờ thử lại, ca được giao khoảng 25~s sau khi cổng hoạt động trở lại \\
 Ca cũ không bị đẩy tự động, nhưng xuất lại được theo yêu cầu & Đạt; xuất theo yêu cầu qua REST mất khoảng 1~s \\
 Tầng AI không truy cập được PACS & Đạt; mọi truy vấn từ phía cổng đều bị từ chối, kể cả khi giả mạo AE title của máy chụp \\
 Kết quả AI trở về PACS qua cổng bằng C-STORE tới AE chỉ cho phép lưu & Đạt; 80--113~ms, ca kết quả truy vấn được trên PACS \\
 Khử định danh từ chối khi không chắc chắn & Đạt; ca còn tên bệnh nhân trong một thẻ văn bản bị chặn hoàn toàn \\
-Loại bỏ ảnh có nguy cơ chứa chữ trên điểm ảnh & Đạt; ảnh định vị, Secondary Capture và ảnh có \texttt{BurnedInAnnotation} bị loại (57/60 ảnh được giữ) \\
+Loại bỏ hình ảnh có nguy cơ chứa chữ trên điểm ảnh & Đạt; hình ảnh định vị, Secondary Capture và hình ảnh có \texttt{BurnedInAnnotation} bị loại (57/60 hình ảnh được giữ) \\
 Bản đã khử định danh phục vụ qua DICOMweb của cổng & Đạt; không còn giá trị định danh nào trong siêu dữ liệu \\
-PACS lưu file ảnh trên SeaweedFS & Đạt; không còn file nào trên đĩa cục bộ của PACS \\
+PACS lưu file hình ảnh trên SeaweedFS & Đạt; không còn file nào trên đĩa cục bộ của PACS \\
 Viewer 3D Slicer, cổng chạy active-active, sẵn sàng cao, chịu tải, xác thực & Chưa kiểm chứng \\
 \bottomrule
 \end{tabularx}
@@ -1727,13 +1727,13 @@ dấu.
 \subsection{Môi trường staging và plugin AI của cổng trung gian}
 
 Trên cơ sở nguyên mẫu nêu trên, một môi trường staging gần với điều kiện triển khai thực tế hơn đã được xây dựng. Mỗi máy chủ tương ứng với một dự án Docker Compose: PACS dcm4chee kèm OpenLDAP;
-cổng trung gian Orthanc với chỉ mục trên PostgreSQL và file ảnh trên SeaweedFS; cơ sở dữ liệu; kho lưu trữ đối
+cổng trung gian Orthanc với chỉ mục trên PostgreSQL và file hình ảnh trên SeaweedFS; cơ sở dữ liệu; kho lưu trữ đối
 tượng; và vùng nghiên cứu. Môi trường được bổ sung một tập lệnh sinh các khoá và mật khẩu dùng chung cho mọi
 máy chủ mà không hiển thị giá trị, cùng một công cụ nạp các ca chụp NIfTI của bộ dữ liệu công khai CT-ICH
-\cite{ctich} vào PACS dưới dạng chuỗi ảnh DICOM.
+\cite{ctich} vào PACS dưới dạng chuỗi hình ảnh DICOM.
 
 Trong môi trường này, AI worker được hiện thực dưới dạng plugin Python của Orthanc.
-Khi một chuỗi ảnh CT ở trạng thái ổn định, plugin dựng thể tích NIfTI theo Mục~\ref{sec:nifti}, gửi tới dịch
+Khi một chuỗi hình ảnh CT ở trạng thái ổn định, plugin dựng thể tích NIfTI theo Mục~\ref{sec:nifti}, gửi tới dịch
 vụ suy luận, kiểm tra mặt nạ trả về có cùng lưới với thể tích đầu vào, dựng đối tượng DICOM SEG bằng thư viện
 highdicom \cite{highdicom} và gửi về PACS. Để kiểm tra độc lập phép biến đổi hình học, một dịch vụ suy luận
 mô phỏng được sử dụng, trả về chính mặt nạ tham chiếu của CT-ICH; khi đó, lớp phủ hiển thị đúng vị trí trên
@@ -1760,13 +1760,13 @@ Bảng~\ref{tab:poc-monai} tổng hợp kết quả kiểm chứng.
 \midrule
 Thể tích NIfTI ở đầu vào, mặt nạ cùng lưới ở đầu ra & Đạt. Phép kiểm thử tự động về kích thước và ma trận affine; phép kiểm thử thất bại khi loại bỏ bước đảo ngược tiền xử lý. Thời gian suy luận 11--16~s mỗi ca trên CPU \\
 AI worker gọi MONAI và gửi SEG về PACS & Đạt một phần. Đối tượng SEG ghi nhận phiên bản mô hình; SEG nhiều phân đoạn chưa được kiểm chứng do nhãn của CT-ICH là nhị phân \\
-Khử định danh CT và mặt nạ bằng hàm băm có khoá & Đạt. Mã bệnh nhân được giả danh, UID có dạng \texttt{2.25.\ldots}, thuộc tính \texttt{PatientIdentityRemoved} được thiết lập; mặt nạ khớp với ảnh \\
+Khử định danh CT và mặt nạ bằng hàm băm có khoá & Đạt. Mã bệnh nhân được giả danh, UID có dạng \texttt{2.25.\ldots}, thuộc tính \texttt{PatientIdentityRemoved} được thiết lập; mặt nạ khớp với hình ảnh \\
 Chức năng Next Sample mở bản nháp; Submit tạo phiên bản mới & Đạt, kiểm chứng thông qua chính API mà extension sử dụng. Hai lần lưu tạo hai đối tượng SEG riêng biệt, không ghi đè. Chưa kiểm chứng trên giao diện Slicer \\
 Huấn luyện chỉ trên nhãn đã duyệt & Đạt. Bộ dữ liệu của lần huấn luyện thứ hai gồm 73 ca, bao gồm bản đã duyệt và loại trừ bản chưa duyệt cùng các bản nháp \\
 Chỉ phiên bản đã phê duyệt phục vụ suy luận & Đạt. Phiên bản ứng viên không được sử dụng; sau khi phê duyệt v2, máy chủ đang vận hành chuyển từ v1 sang v2 mà không cần khởi động lại \\
-Máy chủ suy luận không lưu ảnh & Đạt. Số file trong vùng lưu tạm, kho dữ liệu và bộ đệm không đổi trước và sau khi xử lý ba ca \\
+Máy chủ suy luận không lưu hình ảnh & Đạt. Số file trong vùng lưu tạm, kho dữ liệu và bộ đệm không đổi trước và sau khi xử lý ba ca \\
 Bộ đệm của máy chủ nghiên cứu chỉ là bản sao & Đạt. Sau khi xoá 1,9~GB bộ đệm trong lúc máy chủ đang vận hành, ca chụp vẫn được truy xuất lại bình thường \\
-Máy chủ gán nhãn truy xuất trực tiếp từ cổng trung gian (thiết kế ban đầu) & Không đạt. Người gán nhãn tải được ảnh CT còn định danh khi biết UID \\
+Máy chủ gán nhãn truy xuất trực tiếp từ cổng trung gian (thiết kế ban đầu) & Không đạt. Người gán nhãn tải được hình ảnh CT còn định danh khi biết UID \\
 \bottomrule
 \end{tabularx}
 \caption{Kết quả kiểm chứng nguyên mẫu MONAI Label trên môi trường staging.}
@@ -1774,7 +1774,7 @@ Máy chủ gán nhãn truy xuất trực tiếp từ cổng trung gian (thiết 
 \end{table}
 
 Kết quả quan trọng nhất là dòng cuối của Bảng~\ref{tab:poc-monai}. MONAI Label truy xuất được bất kỳ chuỗi
-ảnh nào trên máy chủ DICOMweb mà nó được cấu hình, chỉ với điều kiện biết UID. Khi máy chủ đó là cổng trung
+hình ảnh nào trên máy chủ DICOMweb mà nó được cấu hình, chỉ với điều kiện biết UID. Khi máy chủ đó là cổng trung
 gian, nơi lưu giữ cả bản còn định danh, ranh giới giữa vùng nghiên cứu và vùng lâm sàng chỉ còn phụ thuộc vào
 việc người dùng không biết UID. Thiết kế vì vậy đã được điều chỉnh: bản khử định danh được ghi sang một
 kho nhãn riêng chỉ chứa dữ liệu đã khử định danh, và máy chủ nghiên cứu chỉ được cấu hình truy xuất
