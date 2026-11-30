@@ -1,7 +1,14 @@
 \chapter{Cơ sở lý thuyết}
 \label{chap:theory}
 
-Chương này trình bày các kiến thức làm cơ sở cho những quyết định thiết kế ở các chương sau, bao gồm bệnh học và chẩn đoán hình ảnh xuất huyết não (yêu cầu Y1), chuẩn DICOM cùng các cơ chế tích hợp với hệ thống thông tin bệnh viện, và phương pháp chuyển đổi dữ liệu ảnh thành đầu vào của mô hình AI cũng như chuyển đổi kết quả trở lại thành dữ liệu DICOM.
+Chương này trình bày các kiến thức làm cơ sở cho những quyết định thiết kế ở các chương sau. Mục~\ref{sec:clinical}
+đáp ứng yêu cầu Y1, trình bày định nghĩa và các phân nhóm của xuất huyết não, các phương thức chẩn đoán hình ảnh,
+kỹ thuật cửa sổ hiển thị cùng hệ quả của kỹ thuật này đối với việc lưu trữ ảnh, và quy trình lâm sàng mà nền tảng
+hướng tới hỗ trợ. Mục~\ref{sec:dicom} trình bày chuẩn DICOM như một ràng buộc kiến trúc, gồm mô hình thông tin,
+các dịch vụ mạng, DICOMweb, cú pháp truyền và nén ảnh, các cơ chế tích hợp với hệ thống thông tin bệnh viện (HL7,
+FHIR, các hồ sơ IHE) và các vấn đề của khử định danh. Mục~\ref{sec:nifti} trình bày phép chuyển đổi giữa chuỗi
+ảnh DICOM và thể tích NIfTI mà mô hình AI sử dụng, cùng cách đưa mặt nạ kết quả trở lại thành đối tượng DICOM SEG
+mà không gây sai lệch hình học.
 
 \section{Cơ sở lâm sàng}
 \label{sec:clinical}
@@ -102,7 +109,7 @@ vùng mô mềm, với $\Delta$ là chênh lệch cường độ hiển thị gi
 Điều này dẫn tới một hệ quả kỹ thuật trực tiếp đối với cách lưu trữ dữ liệu. Vì
 cửa sổ được chọn tuỳ theo điều bác sĩ đang tìm, hệ thống phải giữ nguyên dữ
 liệu điểm ảnh DICOM gốc cùng các thuộc tính \texttt{RescaleSlope} và
-\texttt{RescaleIntercept}, để trình xem có thể áp dụng bất kỳ cửa sổ nào tại
+\texttt{RescaleIntercept}, để viewer có thể áp dụng bất kỳ cửa sổ nào tại
 thời điểm đọc. Ngược lại, nếu lưu ảnh tám bit đã kết xuất sẵn thì quyết định
 chọn cửa sổ đã được cố định một cách không thể đảo ngược, và bác sĩ mất khả
 năng chuyển cửa sổ ngay trong lúc đọc.
@@ -143,10 +150,9 @@ bày đều truy được nguồn gốc và có thể đối chiếu lại với
 \section{DICOM và khả năng liên thông trong ảnh y khoa}
 \label{sec:dicom}
 
-Bất kỳ nền tảng nào muốn vận hành bên trong bệnh viện đều phải nói được ngôn ngữ
-của bệnh viện. Đối với chẩn đoán hình ảnh, ngôn ngữ đó là DICOM, và các đặc tính
-của nó ràng buộc kiến trúc hệ thống đủ nhiều để cần được trình bày như một nội
-dung riêng thay vì chỉ là một chi tiết cài đặt.
+Một nền tảng vận hành trong bệnh viện phải trao đổi dữ liệu theo các chuẩn mà hệ thống của bệnh viện
+đang sử dụng. Đối với chẩn đoán hình ảnh, chuẩn đó là DICOM, và các đặc tính của DICOM ràng buộc kiến
+trúc hệ thống ở nhiều điểm, do đó được trình bày như một nội dung riêng.
 
 \subsection{Chuẩn DICOM}
 
@@ -155,14 +161,14 @@ tế quy định định dạng, lưu trữ và trao đổi ảnh y khoa \cite{d
 lực của ACR--NEMA năm 1985 nhằm chấm dứt tình trạng phụ thuộc nhà cung cấp
 (vendor lock-in) giữa các hãng sản xuất thiết bị chẩn đoán hình ảnh, và đã trở
 nên phổ quát trên thực tế kể từ phiên bản 3.0 (1993). Điểm quan trọng là DICOM
-không chỉ đơn thuần là một định dạng tệp. Nó đồng thời đặc tả:
+không chỉ đơn thuần là một định dạng file. Nó đồng thời đặc tả:
 
 \begin{itemize}
     \item một \textbf{mô hình thông tin} (information model), tổ chức dữ liệu
           theo phân cấp bốn mức Bệnh nhân $\rightarrow$ Ca chụp (Study)
           $\rightarrow$ Chuỗi ảnh (Series) $\rightarrow$ Đối tượng ảnh
           (Instance);
-    \item một \textbf{định dạng tệp} trong đó dữ liệu điểm ảnh và siêu dữ liệu
+    \item một \textbf{định dạng file} trong đó dữ liệu điểm ảnh và siêu dữ liệu
           không thể tách rời, được mang trong cùng một đối tượng; và
     \item một họ \textbf{giao thức mạng} dùng để truy vấn, truy xuất và truyền
           tải các đối tượng đó.
@@ -184,7 +190,7 @@ phần tử mà đề tài này phụ thuộc vào.
 \texttt{(0010,0010)} & PatientName & Định danh trực tiếp; phải được loại bỏ trước khi dữ liệu rời khỏi bệnh viện \\
 \texttt{(0010,0020)} & PatientID & Mã hồ sơ bệnh án của bệnh viện; định danh trực tiếp \\
 \texttt{(0010,0030)} & PatientBirthDate & Bán định danh; có nguy cơ tái định danh khi kết hợp \\
-\texttt{(0020,000D)} & StudyInstanceUID & Định danh duy nhất toàn cục của ca chụp; khóa chính của một ca chụp \\
+\texttt{(0020,000D)} & StudyInstanceUID & Định danh duy nhất toàn cục của ca chụp; khoá chính của một ca chụp \\
 \texttt{(0020,000E)} & SeriesInstanceUID & Định danh một chuỗi ảnh trong một ca chụp \\
 \texttt{(0008,0018)} & SOPInstanceUID & Định danh một đối tượng ảnh đơn lẻ \\
 \texttt{(0008,0050)} & AccessionNumber & Mã chỉ định do HIS/RIS cấp; khoá liên kết ca chụp với chỉ định và kết quả đọc (Mục~\ref{sec:his}) \\
@@ -210,9 +216,9 @@ phép chuyển đổi là
 trong đó $p$ là giá trị được lưu trữ. Áp dụng Công thức~\ref{eq:hu} trước mọi
 thao tác cửa sổ là điều kiện để hình ảnh hiển thị nhất quán giữa các máy chụp
 khác nhau và để các phép đo đậm độ có ý nghĩa so sánh được, bởi các nhà sản
-xuất khác nhau dùng cách mã hóa giá trị lưu trữ khác nhau cho cùng một mức suy
+xuất khác nhau dùng cách mã hoá giá trị lưu trữ khác nhau cho cùng một mức suy
 giảm vật lý. Bỏ qua bước này thì cùng một mô, khi chụp trên hai thiết bị khác
-hãng, sẽ hiển thị khác nhau trên trình xem.
+hãng, sẽ hiển thị khác nhau trên viewer.
 
 \subsection{Các dịch vụ mạng}
 
@@ -225,7 +231,7 @@ liên quan ở đây gồm:
     \item[C-STORE] truyền một đối tượng ảnh từ nút này sang nút khác. Đây là cách
           máy chụp CT gửi một ca chụp đã hoàn tất tới PACS, và là điểm tự nhiên
           để nền tảng chặn bắt các ca chụp mới.
-    \item[C-FIND] truy vấn các ca chụp thỏa mãn tiêu chí cho trước.
+    \item[C-FIND] truy vấn các ca chụp thoả mãn tiêu chí cho trước.
     \item[C-MOVE] yêu cầu một nút gửi các đối tượng ảnh phù hợp tới một bên thứ ba.
     \item[C-ECHO] kiểm tra kết nối, tương đương lệnh ping trong DICOM.
 \end{description}
@@ -244,13 +250,13 @@ Chương~\ref{sec:architecture}.
 
 DICOMweb là cách diễn đạt lại các dịch vụ trên theo kiểu RESTful trên nền HTTP,
 gồm WADO-RS (truy xuất), STOW-RS (lưu trữ) và QIDO-RS (truy vấn) \cite{dicomweb}. Nó quan trọng
-với đề tài này vì một lý do thực tiễn: các trình xem chạy trên trình duyệt không
+với đề tài này vì một lý do thực tiễn: các viewer chạy trên trình duyệt không
 thể mở liên kết mạng DICOM thuần, nên một giao diện lâm sàng dạng web đòi hỏi
 DICOMweb ở phía máy chủ. DICOMweb cũng kết hợp tự nhiên với hạ tầng HTTP thông
 thường, bao gồm TLS, xác thực bằng bearer-token và reverse proxy, điều mà giao
 thức cổ điển không làm được.
 
-Kiến trúc đề xuất phản ánh trực tiếp yêu cầu này. PACS dcm4chee đồng thời cung cấp cổng DICOM cổ điển để tiếp nhận ca chụp từ thiết bị và giao diện DICOMweb cho trình xem; cổng trung gian Orthanc \cite{jodogne2018orthanc} cũng cung cấp cả hai giao thức, DICOM để tiếp nhận bản sao do PACS gửi sang và DICOMweb để phục vụ các thành phần AI. Cách bố trí song giao thức này cho phép một trình xem hiện đại vận hành song song với các thiết bị chỉ hỗ trợ giao thức DICOM cổ điển.
+Kiến trúc đề xuất phản ánh trực tiếp yêu cầu này. PACS dcm4chee đồng thời cung cấp cổng DICOM cổ điển để tiếp nhận ca chụp từ thiết bị và giao diện DICOMweb cho viewer; cổng trung gian Orthanc \cite{jodogne2018orthanc} cũng cung cấp cả hai giao thức, DICOM để tiếp nhận bản sao do PACS gửi sang và DICOMweb để phục vụ các thành phần AI. Cách bố trí song giao thức này cho phép một viewer hiện đại vận hành song song với các thiết bị chỉ hỗ trợ giao thức DICOM cổ điển.
 
 \subsection{Cú pháp truyền và nén ảnh}
 \label{sec:transfersyntax}
@@ -275,7 +281,7 @@ JPEG Lossless (SV1) & \texttt{1.2.840.10008.1.2.4.70} & Không mất mát; đư�
 JPEG-LS Lossless & \texttt{1.2.840.10008.1.2.4.80} & Không mất mát; nhanh, tỉ lệ nén tốt \\
 JPEG 2000 (Lossless Only) & \texttt{1.2.840.10008.1.2.4.90} & Không mất mát; mở rộng được theo độ phân giải nhưng tốn tính toán khi giải mã \\
 HTJ2K (Lossless Only) & \texttt{1.2.840.10008.1.2.4.201} & Bổ sung năm 2023 (Supplement 235); thông lượng mã hoá và giải mã cao \\
-HTJ2K (Lossless RPCL) & \texttt{1.2.840.10008.1.2.4.202} & Như trên, sắp thứ tự luồng bit tối ưu cho hiển thị lũy tiến theo độ phân giải \\
+HTJ2K (Lossless RPCL) & \texttt{1.2.840.10008.1.2.4.202} & Như trên, sắp thứ tự luồng bit tối ưu cho hiển thị luỹ tiến theo độ phân giải \\
 HTJ2K & \texttt{1.2.840.10008.1.2.4.203} & Cho phép cả nén có mất mát lẫn không mất mát \\
 \bottomrule
 \end{tabularx}
@@ -297,10 +303,10 @@ Trong nhóm không mất mát, HTJ2K \cite{dicomsup235} đáng được chú ý 
 Thứ nhất, nó giữ các tính năng của JPEG 2000, như khả năng mở rộng theo độ phân
 giải, nhưng thay bộ mã hoá khối bằng một thuật toán có thông lượng cao hơn đáng
 kể, loại bỏ nhược điểm chính khiến JPEG 2000 ít được dùng trong hiển thị thời gian
-thực. Thứ hai, với biến thể RPCL, trình xem có thể hiển thị một phiên bản độ phân
+thực. Thứ hai, với biến thể RPCL, viewer có thể hiển thị một phiên bản độ phân
 giải thấp của lát cắt ngay khi nhận được phần đầu của luồng bit và làm nét dần khi
 phần còn lại đến. Cornerstone3D, lớp hiển thị của OHIF từ phiên bản 3, hỗ trợ kiểu
-tải lũy tiến này, và dịch vụ AWS HealthImaging cũng lưu dữ liệu điểm ảnh dưới dạng
+tải luỹ tiến này, và dịch vụ AWS HealthImaging cũng lưu dữ liệu điểm ảnh dưới dạng
 HTJ2K \cite{awshealthimaging}. Với đường truyền chậm ở bối cảnh C, đây là cơ chế
 cho phép bác sĩ tuyến trên bắt đầu đọc trước khi toàn bộ ca chụp được truyền xong;
 mức lợi ích thực tế cần được đo trong Giai đoạn~2.
@@ -325,9 +331,9 @@ các cơ chế chuẩn sau.
       thông tin hành chính của bệnh nhân, ORM/OMI cho chỉ định, ORU cho kết
       quả.
 \item[HL7 FHIR] Chuẩn REST hiện đại. Các tài nguyên liên quan gồm
-      \texttt{Patient}, \texttt{ServiceRequest}, \texttt{ImagingStudy} (tham
+      \texttt{Patient}, \texttt{Service\allowbreak Request}, \texttt{Imaging\allowbreak Study} (tham
       chiếu tới ca chụp qua StudyInstanceUID và điểm truy cập DICOMweb) và
-      \texttt{DiagnosticReport} \cite{hl7fhir}. FHIR phù hợp cho các hệ thống
+      \texttt{Diagnostic\allowbreak Report} \cite{hl7fhir}. FHIR phù hợp cho các hệ thống
       mới và cho trao đổi liên viện.
 \item[Hồ sơ IHE] IHE không định nghĩa chuẩn mới mà quy định cách phối hợp các
       chuẩn trên trong từng kịch bản. Liên quan trực tiếp là Scheduled
@@ -354,7 +360,7 @@ Vì các định danh được nhúng ngay trong bản thân đối tượng ả
 đối tượng DICOM đồng nghĩa với chia sẻ danh tính bệnh nhân, trừ khi có hành động
 chủ động ngăn chặn. DICOM PS3.15 Phụ lục E \cite{dicomps315} định nghĩa các Hồ sơ bảo mật
 (Confidentiality Profile) quy định thuộc tính nào phải bị loại bỏ, thay thế hoặc
-giữ lại tùy theo mục đích sử dụng.
+giữ lại tuỳ theo mục đích sử dụng.
 
 Ba khó khăn thường tái diễn trong thực tế và phải được xử lý tường minh:
 
@@ -391,7 +397,7 @@ dưới đây quyết định trực tiếp tính đúng đắn của kết qu�
 
 \subsection{Định dạng NIfTI}
 
-Một tệp NIfTI gồm phần đầu (header) và một mảng ba chiều các giá trị voxel. Phần đầu chứa kích thước
+Một file NIfTI gồm phần đầu (header) và một mảng ba chiều các giá trị voxel. Phần đầu chứa kích thước
 voxel và một ma trận \emph{affine} $4\times4$ ánh xạ chỉ số voxel $(i,j,k)$ sang toạ độ thế giới tính
 bằng milimét. NIfTI sử dụng quy ước RAS (trục $x$ hướng sang phải bệnh nhân, trục $y$ hướng ra phía
 trước, trục $z$ hướng lên trên), trong khi DICOM sử dụng quy ước LPS (trái, sau, trên). Hai quy ước
@@ -429,5 +435,5 @@ gian từ chối mọi mặt nạ có lưới khác với thể tích đầu và
 phân đoạn mang mã thuật ngữ chuẩn (chẳng hạn mã SNOMED CT cho ``Hemorrhage'') cùng thông tin về thuật
 toán đã tạo ra nó, bao gồm tên, phiên bản và loại thuật toán (tự động hoặc thủ công). Thể tích của từng
 phân nhóm xuất huyết có thể được ghi vào một đối tượng \emph{Structured Report} (SR) theo mẫu TID 1500.
-Nhờ đó, kết quả AI là dữ liệu DICOM chuẩn, được PACS lưu trữ cùng ca chụp và được mọi trình xem hỗ trợ
+Nhờ đó, kết quả AI là dữ liệu DICOM chuẩn, được PACS lưu trữ cùng ca chụp và được mọi viewer hỗ trợ
 SEG hiển thị mà không cần định dạng riêng.

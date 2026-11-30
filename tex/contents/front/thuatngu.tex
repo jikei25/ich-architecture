@@ -19,11 +19,11 @@ HA & High availability; sẵn sàng cao. \\
 HIS, RIS & Hệ thống thông tin bệnh viện; hệ thống thông tin chẩn đoán hình ảnh. \\
 HMAC & Hàm băm có khoá bí mật. \\
 HU & Hounsfield unit; đơn vị đậm độ trên CT. \\
-ICH & Intracranial hemorrhage; xuất huyết nội sọ. \\
+ICH & Intracranial hemorrhage; xuất huyết não, còn gọi là xuất huyết não. \\
 MPR & Dựng lại ảnh theo nhiều mặt phẳng. \\
 MRI & Cộng hưởng từ. \\
 MWL & Modality Worklist; danh sách ca chỉ định cho máy chụp. \\
-NIfTI & Định dạng tệp thể tích ảnh, dùng phổ biến trong nghiên cứu và huấn luyện mô hình. \\
+NIfTI & Định dạng file thể tích ảnh, dùng phổ biến trong nghiên cứu và huấn luyện mô hình. \\
 OIDC, PKCE & Giao thức đăng nhập một lần và cơ chế bảo vệ mã uỷ quyền cho ứng dụng cài trên máy. \\
 PACS & Picture Archiving and Communication System; hệ thống lưu trữ và truyền ảnh. \\
 RPO, RTO & Lượng dữ liệu tối đa có thể mất; thời gian tối đa để khôi phục. \\
@@ -34,10 +34,10 @@ VNA & Vendor Neutral Archive; kho ảnh trung lập nhà cung cấp. \\
 \midrule
 \multicolumn{2}{@{}l}{\textit{Thuật ngữ của đề tài}} \\
 Cổng trung gian (gateway) & Máy chủ Orthanc nhận bản sao ca chụp do PACS đẩy sang; là cửa duy nhất giữa vùng lâm sàng và vùng AI. \\
-AI worker & Mã nguồn của đề tài chạy cùng cổng: nhận tác vụ, chuyển DICOM sang NIfTI, gọi mô hình, dựng SEG và SR. \\
-\texttt{hemorrhage\_approved} & Mô hình đã được duyệt, chạy cho mọi ca, không bao giờ huấn luyện lại tại chỗ. \\
+AI worker & Thành phần do đề tài phát triển, vận hành cùng cổng trung gian: nhận tác vụ, chuyển DICOM sang NIfTI, gọi mô hình, dựng SEG và SR. \\
+\texttt{hemorrhage\_\allowbreak approved} & Mô hình đã được duyệt, chạy cho mọi ca, không bao giờ huấn luyện lại tại chỗ. \\
 \texttt{hemorrhage\_dev} & Mô hình phục vụ gán nhãn, học chủ động và huấn luyện; không bao giờ chạy trên ca của bệnh nhân. \\
-Kho nhãn (label store) & Research Orthanc chứa CT đã khử định danh và mọi phiên bản nhãn, mỗi nhãn có trạng thái và người tạo. \\
+Kho nhãn (label store) & Máy chủ Orthanc riêng thuộc vùng nghiên cứu, chứa CT đã khử định danh và mọi phiên bản nhãn, mỗi nhãn có trạng thái và người tạo. \\
 Bản nháp (draft) & Mặt nạ của mô hình đã duyệt, dùng làm điểm xuất phát cho người gán nhãn. \\
 Registry & Kho phiên bản mô hình; chỉ phiên bản đã được duyệt mới phục vụ suy luận. \\
 Nhiễu nhãn (label noise) & Nhãn huấn luyện sai hoặc mâu thuẫn, chẳng hạn cùng một ca có nhiều mặt nạ khác nhau trong tập huấn luyện. \\

@@ -1,7 +1,16 @@
 \chapter{Tổng quan đề tài}
 \label{chap:overview}
 
+Chương này giới thiệu tổng quan về đề tài. Mục~\ref{sec:problem} trình bày bối cảnh của bài toán: xuất huyết
+não là bệnh lý cấp cứu phụ thuộc chặt chẽ vào thời gian chẩn đoán, và một mô hình AI chỉ có giá trị lâm sàng khi
+được tích hợp vào hạ tầng hình ảnh của bệnh viện. Mục~\ref{sec:objectives} xác định mục tiêu tổng quát của đề tài
+và bảy yêu cầu (Y1--Y7) của giai đoạn Đồ án chuyên ngành. Mục~\ref{sec:contents} ánh xạ từng yêu cầu vào chương
+giải quyết yêu cầu đó. Mục~\ref{sec:scope} giới hạn phạm vi của đề tài về dữ liệu, chức năng AI và mức độ kiểm
+chứng. Mục~\ref{sec:deliverables} liệt kê các sản phẩm của giai đoạn 1, và Mục~\ref{sec:structure} trình bày
+cấu trúc của báo cáo.
+
 \section{Đặt vấn đề}
+\label{sec:problem}
 
 Xuất huyết não (intracranial hemorrhage, ICH) là một trong những nguyên nhân hàng đầu gây tử vong và
 tàn phế trên thế giới, đặc biệt tại các quốc gia đang phát triển như Việt Nam
@@ -30,6 +39,7 @@ năng có giao diện xác định, có thể thay thế, và không bao giờ n
 để đọc ảnh.
 
 \section{Mục tiêu đề tài}
+\label{sec:objectives}
 
 \subsection{Mục tiêu tổng quát}
 
@@ -61,6 +71,7 @@ và các nguyên mẫu kiểm chứng kiến trúc, đã được thực hiện 
 Mục~\ref{sec:poc}.
 
 \section{Nội dung thực hiện}
+\label{sec:contents}
 
 Bảng~\ref{tab:requirements-map} trình bày vị trí trong báo cáo nơi mỗi yêu cầu của giai đoạn 1 được
 giải quyết.
@@ -75,10 +86,10 @@ giải quyết.
 Y1 & Bệnh học và phân nhóm xuất huyết; CT và MRI; cửa sổ hiển thị; quy trình lâm sàng & Chương~\ref{chap:theory} \\
 Y2 & Dạng đầu ra của khối AI; phương thức tích hợp vào quy trình đọc, trình bày kết quả, vị trí thực thi suy luận, cơ chế cải tiến mô hình, giám sát sau triển khai & Chương~\ref{chap:methods} \\
 Y3 & Tiêu chí lựa chọn; định tuyến DICOM qua cổng trung gian, mặt nạ phân đoạn lưu dưới dạng DICOM SEG, vòng phản hồi có con người tham gia; rủi ro và biện pháp giảm thiểu & Chương~\ref{chap:methods} \\
-Y4 & PACS thương mại và mã nguồn mở, trình xem ảnh, thành phần AI (MONAI), phần mềm AI phân loại ưu tiên, dịch vụ đám mây & Chương~\ref{chap:solutions} \\
+Y4 & PACS thương mại và mã nguồn mở, viewer, thành phần AI (MONAI), phần mềm AI phân loại ưu tiên, dịch vụ đám mây, đề tài liên quan BrainHem Assist & Chương~\ref{chap:solutions} \\
 Y5 & So sánh điểm mạnh và điểm yếu; khoảng trống mà đề tài hướng tới & Chương~\ref{chap:solutions} \\
 Y6 & Các chiều phân biệt và ba mẫu ngữ cảnh bệnh viện; khung pháp lý Việt Nam & Chương~\ref{chap:solutions} \\
-Y7 & Kiến trúc năm tầng, hai kịch bản triển khai, lựa chọn thành phần, quản lý dữ liệu và tính sẵn sàng cao; kiểm chứng sơ bộ & Chương~\ref{chap:architecture} \\
+Y7 & Yêu cầu chức năng và phi chức năng, kiến trúc năm tầng, hai kịch bản triển khai và cấu hình cho bối cảnh C, lựa chọn thành phần, quản lý dữ liệu và tính sẵn sàng cao; kiểm chứng sơ bộ & Chương~\ref{chap:architecture} \\
 \bottomrule
 \end{tabularx}
 \caption{Ánh xạ các yêu cầu của giai đoạn 1 vào nội dung báo cáo.}
@@ -86,6 +97,7 @@ Y7 & Kiến trúc năm tầng, hai kịch bản triển khai, lựa chọn thàn
 \end{table}
 
 \section{Phạm vi đề tài}
+\label{sec:scope}
 
 Dữ liệu ảnh được xem xét là ảnh CT sọ não không tiêm thuốc cản quang; kiến trúc được thiết kế độc lập
 với phương thức chụp nên có thể mở rộng cho MRI. Chức năng AI tập trung vào phát hiện và phân đoạn vùng
@@ -100,6 +112,7 @@ Việc xây dựng và đánh giá mô hình AI, cũng như triển khai thử n
 giai đoạn 2.
 
 \section{Sản phẩm của giai đoạn 1}
+\label{sec:deliverables}
 
 \begin{itemize}
 \item \textbf{Báo cáo này}, trình bày các nội dung khảo sát, phân tích và kiến trúc đề xuất.
@@ -115,6 +128,7 @@ giai đoạn 2.
 \end{itemize}
 
 \section{Cấu trúc báo cáo}
+\label{sec:structure}
 
 Chương~\ref{chap:theory} trình bày cơ sở lý thuyết về xuất huyết não, chẩn đoán hình ảnh, chuẩn DICOM và
 các chuẩn tích hợp với hệ thống thông tin bệnh viện. Chương~\ref{chap:methods} khảo sát các phương pháp

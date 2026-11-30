@@ -1,12 +1,14 @@
 \chapter{Phương pháp phần mềm hỗ trợ chẩn đoán xuất huyết não dựa trên ảnh y khoa}
 \label{chap:methods}
 
-Chương này khảo sát các phương pháp phần mềm đưa kết quả AI vào quy trình chẩn đoán xuất huyết não từ
-ảnh CT (yêu cầu Y2), sau đó phân tích và lựa chọn các phương pháp phù hợp với nền tảng (yêu cầu Y3).
-Khảo sát được thực hiện dưới góc nhìn của hệ thống phần mềm, bao gồm cách tích hợp với PACS và trình xem,
-cách trình bày kết quả, vị trí thực thi suy luận, cơ chế cải tiến mô hình và cơ chế giám sát sau triển
-khai. Việc thiết kế và huấn luyện mô hình AI không thuộc phạm vi của chương này; nền tảng chỉ quy định
-hợp đồng đầu vào và đầu ra mà mô hình phải tuân theo (Mục~\ref{sec:aicontract}).
+Chương này khảo sát các phương pháp phần mềm đưa kết quả AI vào quy trình chẩn đoán xuất huyết não từ ảnh CT
+(yêu cầu Y2), sau đó phân tích và lựa chọn các phương pháp phù hợp với nền tảng (yêu cầu Y3). Việc thiết kế và
+huấn luyện mô hình AI không thuộc phạm vi của chương; nền tảng chỉ quy định hợp đồng đầu vào và đầu ra mà mô hình
+phải tuân theo (Mục~\ref{sec:aicontract}). Mục~\ref{sec:methods} khảo sát lần lượt dạng đầu ra của khối AI, các
+phương thức tích hợp AI vào quy trình đọc ảnh cùng các hồ sơ IHE liên quan, các phương thức trình bày kết quả,
+các vị trí thực thi suy luận, cơ chế cải tiến mô hình, cơ chế kiểm định cục bộ và giám sát sau triển khai, và kết
+thúc bằng một bảng so sánh tổng hợp. Mục~\ref{sec:selection} xác lập năm tiêu chí lựa chọn C1--C5, trình bày tổ
+hợp phương pháp được lựa chọn cho nền tảng và các rủi ro kèm biện pháp giảm thiểu.
 
 \section{Khảo sát các phương pháp phần mềm hỗ trợ chẩn đoán}
 \label{sec:methods}
@@ -17,9 +19,9 @@ hợp đồng đầu vào và đầu ra mà mô hình phải tuân theo (Mục~\
 công trình về xuất huyết não sử dụng ba dạng đầu ra chính. \emph{Phân loại ca chụp} trả về một kết luận
 có hoặc không có xuất huyết, kèm xác suất và phân nhóm; đầu ra này đủ cho mục đích sắp xếp lại worklist
 nhưng không chỉ ra vị trí tổn thương. \emph{Phân loại lát cắt} bổ sung danh sách lát cắt nghi ngờ, cho
-phép trình xem chuyển nhanh đến vùng cần đọc. \emph{Phân đoạn} trả về một mặt nạ nhãn trên cùng lưới với
+phép viewer chuyển nhanh đến vùng cần đọc. \emph{Phân đoạn} trả về một mặt nạ nhãn trên cùng lưới với
 thể tích CT, từ đó suy ra được vị trí, thể tích và phân nhóm của khối xuất huyết; đây là dạng đầu ra có
-thông tin đầy đủ nhất nhưng đòi hỏi định dạng lưu trữ và trình xem hỗ trợ đối tượng phân đoạn
+thông tin đầy đủ nhất nhưng đòi hỏi định dạng lưu trữ và viewer hỗ trợ đối tượng phân đoạn
 (Mục~\ref{sec:nifti}). Một phần mềm được thiết kế cho mặt nạ phân đoạn vẫn hỗ trợ được hai dạng đầu ra
 còn lại, trong khi điều ngược lại không đúng.
 
@@ -29,9 +31,9 @@ Các phương thức tích hợp AI vào quy trình chẩn đoán hình ảnh c�
 
 \begin{description}[leftmargin=0.8cm,style=nextline]
 \item[Ứng dụng độc lập] Bác sĩ tải ca chụp lên một phần mềm riêng hoặc một trang web để nhận kết quả.
-      Phương thức này đơn giản về kỹ thuật nhưng tách rời khỏi worklist và trình xem của bệnh viện, do đó
+      Phương thức này đơn giản về kỹ thuật nhưng tách rời khỏi worklist và viewer của bệnh viện, do đó
       kết quả không tác động được đến thứ tự đọc và có xu hướng ít được sử dụng trong thực tế.
-\item[Tích hợp trong sản phẩm của nhà cung cấp] Chức năng AI được nhúng vào PACS hoặc trình xem của một
+\item[Tích hợp trong sản phẩm của nhà cung cấp] Chức năng AI được nhúng vào PACS hoặc viewer của một
       nhà cung cấp cụ thể. Trải nghiệm người dùng liền mạch, nhưng bệnh viện phụ thuộc chặt chẽ vào nhà
       cung cấp đó, và việc bổ sung mô hình của bên thứ ba phụ thuộc vào chính sách của nhà cung cấp.
 \item[Định tuyến DICOM tới máy chủ AI] Ca chụp được chuyển tiếp từ máy chụp hoặc PACS sang một máy chủ AI
@@ -48,7 +50,7 @@ Hai hồ sơ tích hợp của IHE chuẩn hoá phương thức thứ ba và th�
 (AIW-I) mô tả việc yêu cầu, quản lý và thực hiện tác vụ suy luận trên ảnh, trong đó mỗi tác vụ và trạng
 thái của nó được biểu diễn bằng một workitem DICOM UPS \cite{iheaiwi}. Hồ sơ AI Results (AIR) quy định
 cách mã hoá kết quả AI dưới dạng các đối tượng DICOM (SEG, SR, bản đồ tham số) và các yêu cầu hiển thị tối
-thiểu đối với một trình xem được xem là sẵn sàng cho AI \cite{iheair}. Cả hai hồ sơ hiện ở trạng thái
+thiểu đối với một viewer được xem là sẵn sàng cho AI \cite{iheair}. Cả hai hồ sơ hiện ở trạng thái
 triển khai thử nghiệm (trial implementation), do đó hỗ trợ của các sản phẩm thương mại còn chưa đồng đều.
 
 \subsection{Phương thức trình bày kết quả}
@@ -62,17 +64,17 @@ Kết quả AI có thể đến được với bác sĩ qua bốn hình thức, 
 \item \textbf{Thông báo chủ động}: hệ thống gửi cảnh báo đến bác sĩ trực hoặc nhóm điều trị qua ứng dụng di
       động hoặc hệ thống nhắn tin của bệnh viện. Hình thức này rút ngắn thời gian phản hồi nhưng có nguy cơ
       gây mệt mỏi vì cảnh báo khi tỷ lệ dương tính giả cao.
-\item \textbf{Lớp phủ trên ảnh}: vùng nghi ngờ được hiển thị chồng lên ảnh CT trong trình xem. Lớp phủ có
-      thể được lưu dưới dạng ảnh chụp thứ cấp (secondary capture), vốn hiển thị được trên mọi trình xem
+\item \textbf{Lớp phủ trên ảnh}: vùng nghi ngờ được hiển thị chồng lên ảnh CT trong viewer. Lớp phủ có
+      thể được lưu dưới dạng ảnh chụp thứ cấp (secondary capture), vốn hiển thị được trên mọi viewer
       nhưng không chỉnh sửa được, hoặc dưới dạng đối tượng DICOM SEG, vốn cho phép bật, tắt và hiệu chỉnh
-      nhưng đòi hỏi trình xem hỗ trợ.
+      nhưng đòi hỏi viewer hỗ trợ.
 \item \textbf{Báo cáo có cấu trúc}: các phép đo như thể tích theo phân nhóm được ghi vào đối tượng DICOM SR
       theo mẫu TID 1500 \cite{dicom2024}, cho phép hệ thống báo cáo và các công cụ thống kê đọc trực tiếp
       thay vì trích xuất từ văn bản tự do.
 \end{itemize}
 
 Các hình thức trên có thể kết hợp với nhau. Yếu tố quyết định là kết quả được lưu theo định dạng chuẩn
-trong PACS hay trong một kho riêng của phần mềm AI: khi kết quả nằm trong PACS, mọi trình xem và mọi
+trong PACS hay trong một kho riêng của phần mềm AI: khi kết quả nằm trong PACS, mọi viewer và mọi
 thành phần phía sau đều truy cập được mà không cần tích hợp riêng.
 
 \subsection{Vị trí thực thi suy luận}
@@ -141,10 +143,11 @@ Các phương pháp được đánh giá theo năm tiêu chí xuất phát từ 
 (Mục~\ref{sec:contexts}) và khung pháp lý (Mục~\ref{sec:legal}):
 
 \begin{enumerate}[label=C\arabic*.,leftmargin=1.2cm]
-\item \textbf{Nằm trong quy trình đọc}: kết quả phải xuất hiện trên worklist và trình xem mà bác sĩ đang
+\item \textbf{Nằm trong quy trình đọc}: kết quả phải xuất hiện trên worklist và viewer mà bác sĩ đang
       sử dụng, vì một kết quả nằm ngoài quy trình đọc có xu hướng không được sử dụng.
-\item \textbf{Độ trễ}: kết quả phải có trước khi bác sĩ mở ca chụp, hướng tới dưới hai phút tính từ lúc
-      tiếp nhận, vì tín hiệu ưu tiên đến sau khi ca đã được đọc không mang lại lợi ích.
+\item \textbf{Độ trễ}: kết quả phải có trước khi bác sĩ mở ca chụp, hướng tới dưới 90 giây đối với ca cấp
+      cứu và dưới 3 phút đối với ca thường tính từ ảnh cuối cùng của chuỗi, vì tín hiệu ưu tiên đến sau khi ca
+      đã được đọc không mang lại lợi ích.
 \item \textbf{Chuẩn mở}: kết quả phải được lưu theo định dạng DICOM chuẩn, để bệnh viện không phụ thuộc vào
       một nhà cung cấp và có thể thay mô hình mà không thay hệ thống.
 \item \textbf{Kiểm soát dữ liệu}: thông tin định danh của bệnh nhân không được rời khỏi bệnh viện khi chưa
@@ -171,7 +174,7 @@ này đáp ứng C3 và C5: bác sĩ quan sát được chính vùng mà hệ th
 có thể hiệu chỉnh trực tiếp mặt nạ đó.
 
 Về hình thức trình bày, nền tảng \textbf{sắp xếp lại worklist} theo cờ ưu tiên và \textbf{hiển thị lớp
-phủ có thể bật, tắt} trên trình xem; thông báo chủ động được để ngỏ cho giai đoạn sau, khi đã có số liệu
+phủ có thể bật, tắt} trên viewer; thông báo chủ động được để ngỏ cho giai đoạn sau, khi đã có số liệu
 về tỷ lệ dương tính giả tại bệnh viện.
 
 Về vị trí thực thi, nền tảng hỗ trợ \textbf{cả tại chỗ và lai}, tương ứng với Kịch bản 1 và Kịch bản 2
@@ -195,7 +198,7 @@ hình thuộc phạm vi của giai đoạn 2.
 \toprule
 \textbf{Rủi ro} & \textbf{Biện pháp giảm thiểu} \\
 \midrule
-Trình xem của bệnh viện không hiển thị được DICOM SEG & Dùng 3D Slicer làm trạm đọc (Mục~\ref{sec:viewer-choice}); bổ sung ảnh chụp thứ cấp khi cần tương thích với trình xem cũ \\
+Viewer của bệnh viện không hiển thị được DICOM SEG & Dùng 3D Slicer làm trạm đọc (Mục~\ref{sec:viewer-choice}); bổ sung ảnh chụp thứ cấp khi cần tương thích với viewer cũ \\
 Hiệu năng giảm trên máy chụp và phác đồ của bệnh viện & Chạy ở chế độ ẩn trước khi hiển thị; điều chỉnh ngưỡng theo từng cơ sở \\
 Mệt mỏi vì cảnh báo do dương tính giả & Chỉ sắp xếp lại worklist, chưa gửi thông báo chủ động; ngưỡng được tinh chỉnh theo giá trị tiên đoán dương tại chỗ \\
 Thiên lệch tự động hoá khi bác sĩ dựa vào kết quả AI & Lớp phủ mặc định tắt và được ghi rõ là chưa xác nhận, kèm tên và phiên bản mô hình \\

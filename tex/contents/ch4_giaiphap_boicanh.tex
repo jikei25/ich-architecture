@@ -1,7 +1,15 @@
 \chapter{Giải pháp phần mềm hiện có và ngữ cảnh bệnh viện}
 \label{chap:solutions}
 
-Chương này khảo sát các giải pháp phần mềm hiện có trên thế giới (yêu cầu Y4) và phân tích ưu, nhược điểm của chúng (yêu cầu Y5), sau đó đặc tả các ngữ cảnh bệnh viện tại Việt Nam (yêu cầu Y6) cùng khung pháp lý mà mọi kiến trúc đề xuất phải tuân thủ.
+Chương này khảo sát các giải pháp phần mềm hiện có và các ngữ cảnh triển khai mà kiến trúc của đề tài phải đáp
+ứng. Mục~\ref{sec:solutions} đáp ứng yêu cầu Y4, khảo sát các hệ thống PACS thương mại và mã nguồn mở, các viewer,
+các thành phần mã nguồn mở chuyên biệt, các nền tảng ảnh y khoa trên đám mây, các phần mềm AI thương mại phát hiện
+xuất huyết não cùng bằng chứng đánh giá độc lập và hạn chế khi áp dụng tại Việt Nam, bối cảnh trong nước và đề tài
+liên quan BrainHem Assist. Mục~\ref{sec:solutions-analysis} đáp ứng yêu cầu Y5, phân tích điểm mạnh, điểm yếu
+của các nhóm giải pháp và khoảng trống mà đề tài hướng tới. Mục~\ref{sec:contexts} đáp ứng yêu cầu Y6, đặc tả
+cấu trúc hệ thống bệnh viện Việt Nam, các chiều phân biệt và ba mẫu bối cảnh điển hình, từ đó dẫn tới các kịch bản
+triển khai ở Chương~\ref{chap:architecture}. Mục~\ref{sec:legal} phân tích khung pháp lý về bảo vệ dữ liệu bệnh
+nhân tại Việt Nam và rút ra tám yêu cầu thiết kế L1--L8.
 
 \section{Khảo sát các giải pháp phần mềm hiện có}
 \label{sec:solutions}
@@ -25,7 +33,7 @@ sau.
 \subsection{Các hệ thống PACS mã nguồn mở}
 
 \textbf{Orthanc} là một PACS mã nguồn mở nhẹ với giấy phép thoáng. Hệ thống chạy
-từ một tệp nhị phân duy nhất, không bắt buộc phải có cơ sở dữ liệu bên ngoài, hỗ
+từ một file nhị phân duy nhất, không bắt buộc phải có cơ sở dữ liệu bên ngoài, hỗ
 trợ đồng thời giao thức DICOM cổ điển và DICOMweb, đồng thời tích hợp bộ thông
 dịch Lua cho phép định nghĩa các hành vi tự động khi có ảnh mới đến. Nhờ yêu cầu
 tài nguyên thấp, Orthanc phù hợp cả khi đóng vai trò PACS đầy đủ tại một cơ sở
@@ -37,7 +45,7 @@ năng lực mà lõi còn thiếu mà không phải sửa lõi \cite{orthancbook
 PostgreSQL thay SQLite mặc định bằng một cơ sở dữ liệu chịu tải cao làm chỉ mục, và
 cho phép nhiều phiên bản Orthanc dùng chung chỉ mục. Plugin lưu trữ đối tượng ghi
 dữ liệu điểm ảnh lên kho tương thích S3, Azure Blob hoặc Google Cloud Storage thay
-vì hệ thống tệp cục bộ. Plugin DICOMweb cung cấp WADO-RS, STOW-RS và QIDO-RS. Plugin
+vì hệ thống file cục bộ. Plugin DICOMweb cung cấp WADO-RS, STOW-RS và QIDO-RS. Plugin
 phân quyền nâng cao chuyển mọi quyết định cấp quyền cho một dịch vụ web bên ngoài,
 và dự án orthanc-auth-service hiện thực sẵn dịch vụ này trên nền máy chủ định danh
 Keycloak, kèm cơ chế chia sẻ ca chụp bằng token \cite{orthancauth,keycloak}. Tổ hợp
@@ -53,25 +61,25 @@ cơ chế quản trị dữ liệu. Bù lại, hệ thống đòi hỏi hạ t�
 máy chủ ứng dụng Java và cơ sở dữ liệu riêng, cũng như nhân sự quen thuộc với hệ
 sinh thái Java.
 
-\subsection{Các trình xem ảnh y khoa}
+\subsection{Các viewer cho hình ảnh y khoa}
 
-\textbf{OHIF Viewer}, do Open Health Imaging Foundation duy trì \cite{ziegler2020ohif}, là trình xem mã
+\textbf{OHIF Viewer}, do Open Health Imaging Foundation duy trì \cite{ziegler2020ohif}, là viewer mã
 nguồn mở chạy hoàn toàn trên trình duyệt. Đặc tính không cần cài đặt tại máy
 trạm (zero-footprint) giúp loại bỏ khâu triển khai và cập nhật phần mềm trên
 từng máy tính, một lợi thế rõ rệt tại các cơ sở có năng lực quản trị công nghệ
 thông tin hạn chế. Kiến trúc mở rộng theo mô-đun cho phép bổ sung công cụ đo
 đạc, bố cục hiển thị hay lớp phủ thông tin ngay trong giao diện đọc ảnh tiêu
 chuẩn. Từ phiên bản 3, OHIF dựa trên Cornerstone3D, hỗ trợ dựng hình bằng GPU và tải
-ảnh lũy tiến (Mục~\ref{sec:transfersyntax}).
+ảnh luỹ tiến (Mục~\ref{sec:transfersyntax}).
 
 \textbf{Cornerstone.js} là thư viện hiển thị ảnh y khoa trên nền web, đảm nhận
 việc giải mã, dựng hình và tương tác với dữ liệu DICOM. Đây chính là lớp nền mà
 OHIF Viewer xây dựng bên trên, và cũng có thể được dùng trực tiếp khi cần một
 giao diện xem ảnh gọn nhẹ, gắn chặt với ứng dụng sẵn có.
 
-\textbf{Weasis} là trình xem chạy trên máy trạm, viết bằng Java, hỗ trợ nhiều
+\textbf{Weasis} là viewer chạy trên máy trạm, viết bằng Java, hỗ trợ nhiều
 phương thức chụp và có thể khởi chạy trực tiếp từ liên kết do PACS sinh ra. Ưu
-điểm của trình xem desktop là khai thác tốt tài nguyên máy cục bộ, nhưng đi kèm
+điểm của viewer desktop là khai thác tốt tài nguyên máy cục bộ, nhưng đi kèm
 với đó là yêu cầu cài đặt và duy trì phần mềm trên từng máy.
 
 \textbf{3D Slicer} \cite{fedorov2012slicer} là nền tảng mã nguồn mở để hiển thị và
@@ -86,7 +94,7 @@ và theo chính tài liệu của dự án thì chưa được phê duyệt cho 
 
 \subsection{Các thành phần mã nguồn mở chuyên biệt}
 
-Ngoài PACS và trình xem, một số dự án mã nguồn mở giải quyết đúng từng khâu mà
+Ngoài PACS và viewer, một số dự án mã nguồn mở giải quyết đúng từng khâu mà
 đề tài cần, và là tham chiếu trực tiếp cho thiết kế ở Chương~\ref{sec:architecture}.
 
 \textbf{KHEOPS} là nền tảng chia sẻ ảnh DICOM, tổ chức ca chụp theo ``album'' và
@@ -98,20 +106,19 @@ bác sĩ tuyến trên mà không cấp cho họ quyền vào toàn bộ kho ả
 \textbf{Karnak}, của cùng nhóm phát triển, là cổng DICOM chuyên khử định danh và
 định tuyến ảnh theo các hồ sơ của DICOM PS3.15, với giao diện cấu hình quy tắc khử
 định danh cho từng dự án \cite{karnak}. Đây là tham chiếu cho khâu khử định danh
-tại ranh giới của bộ điều phối.
+tại cổng trung gian của kiến trúc đề xuất.
 
 \textbf{MONAI Deploy Informatics Gateway} tiếp nhận dữ liệu qua DICOM DIMSE,
 DICOMweb và FHIR, gom các đối tượng thành ca chụp, phát sự kiện kích hoạt quy trình
-xử lý và gửi kết quả ngược về PACS \cite{monaiig}. Về chức năng, nó gần như trùng
-với bộ điều phối trong mô hình thành phần, và là ứng viên nên được đánh giá trước
-khi tự xây dựng, đặc biệt khi các thành phần phân tích ảnh tự động được bổ sung ở
-các giai đoạn sau. Đổi lại, nó cần thêm hàng đợi thông điệp và kho đối tượng, nặng
+xử lý và gửi kết quả ngược về PACS \cite{monaiig}. Về chức năng, thành phần này gần như trùng
+với cổng trung gian của kiến trúc đề xuất, do đó được đánh giá như một phương án cho
+vị trí này (Mục~\ref{sec:decisions}). Đổi lại, nó cần thêm hàng đợi thông điệp và kho đối tượng, nặng
 so với thiết bị trọn gói ở bối cảnh C.
 
 \textbf{MONAI Label} là máy chủ gán nhãn có AI hỗ trợ của dự án MONAI \cite{monailabel}.
 Mỗi ứng dụng MONAI Label khai báo các mô hình suy luận, công cụ tương tác (SAM,
 scribbles), chiến lược chọn ca kế tiếp (active learning) và tác vụ huấn luyện, và phục
-vụ chúng qua REST. Nguồn dữ liệu của nó có thể là một tập tệp ảnh cục bộ hoặc DICOMweb của một
+vụ chúng qua REST. Nguồn dữ liệu của nó có thể là một tập file hình ảnh cục bộ hoặc DICOMweb của một
 máy chủ DICOM. 3D Slicer là client chính qua extension MONAILabel; bản thân Slicer
 không chứa MONAI. Ngoài việc phục vụ người gán nhãn, endpoint \texttt{/infer} nhận được
 volume do chương trình khác tải lên, nên cùng một ứng dụng có thể chạy như máy chủ
@@ -126,7 +133,7 @@ Các nhà cung cấp đám mây lớn đều có dịch vụ quản lý ảnh y 
 \cite{gcphealthcare}, và dịch vụ DICOM của Azure Health Data Services, vốn phát
 triển từ dự án mã nguồn mở Medical Imaging Server for DICOM của Microsoft
 \cite{msdicom}. Cả ba đều cung cấp DICOMweb, tự mở rộng quy mô và tính phí theo
-dung lượng và lưu lượng. Chúng thay thế tầng lưu trữ, không thay thế trình xem
+dung lượng và lưu lượng. Chúng thay thế tầng lưu trữ, không thay thế viewer
 hay quy trình đọc ảnh.
 
 Bài viết của AWS về xây dựng PACS gốc đám mây \cite{awspacs2026} đáng được phân
@@ -136,7 +143,7 @@ xuất là mô hình lai trục--nan: mỗi bệnh viện giữ một máy chủ
 chép bất đồng bộ lên kho đối tượng trung tâm qua kênh riêng mà không chặn luồng lâm
 sàng. Một cơ sở dữ liệu trung tâm chỉ chứa siêu dữ liệu, gồm chỉ mục bệnh nhân
 chung, vị trí của từng ca chụp và trạng thái đồng bộ, cho phép bác sĩ ở bệnh viện
-này tìm và mở ca chụp thực hiện ở bệnh viện khác; trình xem tự định tuyến yêu cầu
+này tìm và mở ca chụp thực hiện ở bệnh viện khác; viewer tự định tuyến yêu cầu
 tới bản cục bộ nếu còn trong bộ đệm, hoặc tới kho trung tâm nếu không. Bài viết
 dựa trên quan sát rằng tần suất truy cập ảnh cao trong vài tháng đầu, giảm mạnh sau
 6--12 tháng và hiếm khi được truy cập sau 2--3 năm để đề xuất phân tầng lưu trữ theo
@@ -160,7 +167,7 @@ ngoài lãnh thổ phải qua đánh giá tác động chuyển dữ liệu xuy�
 \subsection{Các phần mềm AI hỗ trợ chẩn đoán xuất huyết não trên thế giới}
 \label{sec:ai-products-world}
 
-Bài toán phát hiện xuất huyết nội sọ (intracranial hemorrhage, ICH) trên CT sọ não không
+Bài toán phát hiện xuất huyết não (ICH) trên CT sọ não không
 tiêm thuốc cản quang là một trong những lĩnh vực có số lượng phần mềm AI thương mại được cấp
 phép nhiều nhất trong chẩn đoán hình ảnh. Tổng quan hệ thống của Weissflog và cộng sự đã xác
 định 19 phần mềm thương mại được chứng nhận cho chức năng phát hiện ICH, trong đó 13 phần mềm
@@ -240,7 +247,7 @@ Không mô tả trong hồ sơ 510(k) &
 FDA K223240 (2023), K250831 (2025) \\
 \bottomrule
 \end{tabularx}
-\caption{So sánh các phần mềm AI thương mại phát hiện xuất huyết nội sọ tiêu biểu (các
+\caption{So sánh các phần mềm AI thương mại phát hiện xuất huyết não tiêu biểu (các
 thiết bị FDA đều thuộc mã QAS trừ khi ghi khác; loại CE theo \cite{aip_weissflog2026})}
 \label{tab:ai-products}
 \end{table}
@@ -418,6 +425,26 @@ phòng khám phần lớn vẫn gặp trở ngại về chi phí đầu tư và 
 là khoảng trống mà một giải pháp xây dựng trên nền tảng mã nguồn mở có thể lấp
 đầy.
 
+\subsection{Đề tài liên quan tại Trường Đại học Bách khoa}
+\label{sec:brainhem}
+
+Đồ án tốt nghiệp ``Phát triển giải pháp dự đoán xuất huyết não dựa trên dữ liệu ảnh y khoa'' của Lê Quang
+Nguyên, Dương Gia Lâm và Nguyễn Tuấn Kiệt, cùng giảng viên hướng dẫn, xây dựng nguyên mẫu BrainHem Assist
+\cite{brainhem2026}. Nguyên mẫu gồm một ứng dụng web để xem CT và chỉnh nhãn, một máy chủ quản lý ca chụp và tác
+vụ AI, mô hình phân đoạn BiGRU--DE-UNeXt, cùng chức năng quản lý phiên bản nhãn, bộ dữ liệu và mô hình. Mô hình
+đạt hệ số Dice macro 0,5239 trên 36 ca dương tính của CT-ICH, và đường trao đổi DICOM được kiểm tra với Orthanc
+trên một ca chụp. Theo chính báo cáo của đề tài, BrainHem Assist là một nguyên mẫu nghiên cứu, không được xem là
+hệ thống PACS và chưa được nghiệm thu với PACS của bệnh viện.
+
+Hai đề tài có chung bài toán nhưng khác nhau về trọng tâm. BrainHem Assist tập trung vào mô hình phân đoạn và một
+ứng dụng độc lập, trong đó AI được gọi khi người dùng yêu cầu mặt nạ gợi ý. Đề tài này tập trung vào việc tích hợp
+AI vào hạ tầng hình ảnh của bệnh viện: PACS chủ động đẩy bản sao ca chụp, AI chạy tự động trên mọi ca trước khi
+bác sĩ mở ca chụp, kết quả quay về PACS dưới dạng DICOM chuẩn, đồng thời kiến trúc xử lý khử định danh, sẵn sàng
+cao, khung pháp lý và sự khác biệt giữa các ngữ cảnh bệnh viện. Hai đề tài vì vậy bổ sung cho nhau: một mô hình
+như BiGRU--DE-UNeXt, vốn đã nhận đầu vào NIfTI, có thể được đóng gói theo hợp đồng ``thể tích NIfTI ở đầu vào,
+mặt nạ cùng lưới ở đầu ra'' (Mục~\ref{sec:aicontract}) để vận hành trong kiến trúc đề xuất mà không thay đổi các
+tầng khác.
+
 \section{Phân tích các giải pháp hiện có}
 \label{sec:solutions-analysis}
 
@@ -485,39 +512,44 @@ thống có xác thực người dùng, phân quyền theo vai trò, nhật ký 
 sát và hành vi được định nghĩa rõ ràng khi xảy ra sự cố là một khối lượng công
 việc kỹ thuật đáng kể. Chính phần lắp ghép này tạo nên đóng góp của đề tài.
 
-\begin{table}[H]
-\centering
-\small
-\begin{tabularx}{\textwidth}{@{}X X X@{}}
+{\small
+\setlength{\LTpre}{6pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{5.7cm} >{\raggedright\arraybackslash}p{5.7cm}@{}}
 \toprule
 \textbf{Giải pháp} & \textbf{Điểm mạnh} & \textbf{Điểm yếu} \\
 \midrule
+\endfirsthead
+\toprule
+\textbf{Giải pháp} & \textbf{Điểm mạnh} & \textbf{Điểm yếu} \\
+\midrule
+\endhead
+\bottomrule
+\caption{Phân tích so sánh các giải pháp quản lý và hiển thị ảnh y khoa hiện có.}\label{tab:solutions}\\
+\endlastfoot
 PACS thương mại (GE, Siemens, Philips, Fujifilm, Sectra, Agfa) & Hoàn chỉnh; hỗ trợ chính hãng; tích hợp sâu với thiết bị và với HIS/RIS & Chi phí đầu tư và duy trì cao; mã nguồn đóng; phụ thuộc nhà cung cấp; khó tuỳ biến \\
-Orthanc & Nhẹ, một tệp nhị phân; hỗ trợ cả DICOM cổ điển lẫn DICOMweb; scripting Lua; giấy phép thoáng & Thiếu sẵn các chức năng quản trị cấp bệnh viện; phải tự bổ sung xác thực, phân quyền và giám sát \\
+Orthanc & Nhẹ, một file nhị phân; hỗ trợ cả DICOM cổ điển lẫn DICOMweb; scripting Lua; giấy phép thoáng & Thiếu sẵn các chức năng quản trị cấp bệnh viện; phải tự bổ sung xác thực, phân quyền và giám sát \\
 dcm4che/dcm4chee-arc & Trưởng thành; đầy đủ dịch vụ DICOM; phù hợp quy mô doanh nghiệp & Hạ tầng nặng; cấu hình phức tạp; đòi hỏi nhân lực quản trị Java và cơ sở dữ liệu \\
 OHIF Viewer & Chạy trên trình duyệt, không cần cài đặt tại máy trạm; kiến trúc mở rộng theo mô-đun & Phụ thuộc năng lực máy khách và đường truyền; cần tuỳ biến để khớp quy trình đọc ảnh cụ thể \\
-Weasis & Trình xem desktop giàu chức năng; khai thác tốt tài nguyên máy cục bộ & Phải cài đặt và cập nhật trên từng máy trạm \\
-3D Slicer & Nền tảng máy trạm mạnh về phân đoạn và định lượng; đọc, ghi DICOM SEG và SR; mở rộng bằng mô-đun Python & Phải cài đặt trên từng máy trạm; không tải lũy tiến; không có sẵn đăng nhập OIDC; chưa được phê duyệt lâm sàng \\
-Cornerstone.js & Thư viện hiển thị linh hoạt, nhúng được vào ứng dụng web sẵn có & Chỉ là thư viện, không phải trình xem hoàn chỉnh; phải tự xây dựng giao diện \\
+Weasis & Viewer desktop giàu chức năng; khai thác tốt tài nguyên máy cục bộ & Phải cài đặt và cập nhật trên từng máy trạm \\
+3D Slicer & Nền tảng máy trạm mạnh về phân đoạn và định lượng; đọc, ghi DICOM SEG và SR; mở rộng bằng mô-đun Python & Phải cài đặt trên từng máy trạm; không tải luỹ tiến; không có sẵn đăng nhập OIDC; chưa được phê duyệt lâm sàng \\
+Cornerstone.js & Thư viện hiển thị linh hoạt, nhúng được vào ứng dụng web sẵn có & Chỉ là thư viện, không phải viewer hoàn chỉnh; phải tự xây dựng giao diện \\
 Plugin Orthanc (PostgreSQL, lưu trữ đối tượng, phân quyền) & Bổ sung chỉ mục chịu tải, lưu trữ S3, phân quyền qua Keycloak mà không sửa lõi & Mỗi plugin là một điểm cấu hình và nâng cấp riêng; cần kiểm thử tổ hợp \\
 KHEOPS & Chia sẻ ca chụp bằng token phạm vi hẹp; DICOMweb; tích hợp OHIF và Weasis & Thêm một hệ thống cần vận hành; không tiếp nhận trực tiếp từ máy chụp \\
 Karnak & Khử định danh theo hồ sơ PS3.15, cấu hình qua giao diện & Chỉ giải quyết khâu khử định danh và định tuyến \\
 MONAI Label & Máy chủ gán nhãn có AI hỗ trợ; học chủ động và huấn luyện; tiếp nhận lời gọi suy luận từ chương trình khác; nguồn dữ liệu là DICOMweb & Không có hàng đợi, xử lý theo lô hay cơ chế sẵn sàng cao của máy chủ suy luận chuyên dụng; truy xuất được mọi chuỗi ảnh trên máy chủ DICOMweb được cấu hình \\
 Phần mềm AI phân loại ưu tiên xuất huyết não (Aidoc, RapidAI, Viz.ai, Qure.ai) & Đã được cấp phép và có bằng chứng đánh giá lâm sàng; tích hợp sẵn với PACS và danh sách đọc & Mô hình đóng, không cho phép huấn luyện lại tại chỗ; phần lớn chỉ đưa ra thông báo; thường xử lý trên hạ tầng đám mây của nhà cung cấp; chưa có bằng chứng đánh giá trên dữ liệu Việt Nam (Mục~\ref{sec:ai-products-vn}) \\
+BrainHem Assist (ĐATN, HCMUT) & Mô hình phân đoạn và ứng dụng xem, chỉnh nhãn tích hợp; quản lý phiên bản nhãn, bộ dữ liệu, mô hình & Nguyên mẫu nghiên cứu; AI chạy theo yêu cầu người dùng; chưa tích hợp với PACS bệnh viện \\
 MONAI Deploy Informatics Gateway & Tiếp nhận DIMSE, DICOMweb, FHIR; phát sự kiện; trả kết quả về PACS & Hướng tới quy trình AI; phụ thuộc hàng đợi thông điệp và kho đối tượng \\
 Dịch vụ đám mây (AWS HealthImaging, Google Cloud Healthcare API, Azure DICOM) & Không phải vận hành hạ tầng lưu trữ; tự mở rộng; DICOMweb & Dữ liệu rời khỏi bệnh viện; ràng buộc chuyển dữ liệu xuyên biên giới; phụ thuộc đường truyền và nhà cung cấp \\
-\bottomrule
-\end{tabularx}
-\caption{Phân tích so sánh các giải pháp quản lý và hiển thị ảnh y khoa hiện có.}
-\label{tab:solutions}
-\end{table}
+\end{longtable}
+}
 
 \section{Các bối cảnh triển khai tại bệnh viện}
 \label{sec:contexts}
 
-Tiền đề của dự án này là không có một kiến trúc duy nhất nào phù hợp với mọi
-bệnh viện. Mục này đặc trưng hoá các bối cảnh tồn tại trong hệ thống y tế Việt
-Nam theo những chiều thực sự quyết định điều gì có thể triển khai được.
+Đề tài xuất phát từ tiền đề rằng không có một kiến trúc duy nhất phù hợp với mọi bệnh viện. Mục này
+đặc tả các bối cảnh bệnh viện tại Việt Nam theo những chiều quyết định khả năng triển khai của một
+nền tảng.
 
 \subsection{Cấu trúc hệ thống bệnh viện Việt Nam}
 
@@ -573,7 +605,7 @@ Khối lượng (CT sọ não/ngày) & $>50$ & 10--50 & $<10$ \\
 Nhu cầu chính & Thông lượng, tích hợp PACS sẵn có & Lưu trữ và truy cập ngoài giờ & Lưu trữ tại chỗ, kết nối tuyến trên \\
 \bottomrule
 \end{tabularx}
-\caption{Các mẫu bối cảnh bệnh viện điển hình.}
+\caption[Các mẫu bối cảnh bệnh viện điển hình]{Các mẫu bối cảnh bệnh viện điển hình. Các giá trị định lượng là giả định của đề tài nhằm phân loại bối cảnh, cần được khảo sát tại từng bệnh viện.}
 \label{tab:contexts}
 \end{table}
 
@@ -603,7 +635,7 @@ chứ không phải tuỳ chọn.
 
 \subsection{Các yêu cầu phi chức năng xuyên suốt}
 
-Bất kể bối cảnh nào, những điều sau đây đều đúng. \emph{Sự cố phải an toàn}:
+Bốn yêu cầu sau áp dụng cho mọi bối cảnh. \emph{Sự cố phải an toàn}:
 nếu các thành phần xử lý phụ trợ không khả dụng, hình ảnh vẫn phải tiếp tục
 được chuyển tới PACS và phần mềm xem ảnh mà không bị cản trở, do đó các thành
 phần này không bao giờ được nằm trên đường tới hạn của việc truyền tải hình
@@ -618,7 +650,7 @@ làm việc riêng.
 
 \subsection{Từ ngữ cảnh bệnh viện đến kịch bản triển khai}
 
-Ba mẫu ngữ cảnh khác nhau trên nhiều chiều, nhưng đối với khối AI, chiều có tính quyết định đối với kiến trúc là \emph{vị trí đặt GPU}. Bệnh viện thuộc bối cảnh A thường đã có hoặc có khả năng đầu tư GPU tại chỗ; bối cảnh B có thể có; bối cảnh C hầu như không có. Do đó, Chương~\ref{sec:architecture} không thiết kế ba hệ thống riêng biệt mà đề xuất một lõi dùng chung với hai kịch bản triển khai. Kịch bản 1 đặt GPU trong mạng nội bộ bệnh viện, phù hợp với bối cảnh A và bối cảnh B có GPU. Kịch bản 2 đặt GPU tại một cơ sở thứ hai chỉ tiếp nhận dữ liệu đã khử định danh, phù hợp với bối cảnh B không có GPU, bối cảnh C, hoặc một mạng lưới bệnh viện dùng chung tài nguyên GPU. Các chiều còn lại, như mức độ sẵn có của PACS hay năng lực vận hành, được đáp ứng bằng cấu hình của cùng các thành phần.
+Ba mẫu ngữ cảnh khác nhau trên nhiều chiều, nhưng đối với khối AI, chiều có tính quyết định đối với kiến trúc là \emph{vị trí đặt GPU}. Bệnh viện thuộc bối cảnh A thường đã có hoặc có khả năng đầu tư GPU tại chỗ; bối cảnh B có thể có; bối cảnh C hầu như không có. Do đó, Chương~\ref{sec:architecture} không thiết kế ba hệ thống riêng biệt mà đề xuất một lõi dùng chung với hai kịch bản triển khai. Kịch bản 1 đặt GPU trong mạng nội bộ bệnh viện, phù hợp với bối cảnh A và bối cảnh B có GPU. Kịch bản 2 đặt GPU tại một cơ sở thứ hai chỉ tiếp nhận dữ liệu đã khử định danh, phù hợp với bối cảnh B không có GPU hoặc một mạng lưới bệnh viện dùng chung tài nguyên GPU. Bối cảnh C không có hạ tầng để vận hành cụm máy chủ của hai kịch bản này, do đó được đáp ứng bằng một cấu hình tối giản kết nối với trung tâm tuyến trên (Mục~\ref{sec:context-c}). Các chiều còn lại, như mức độ sẵn có của PACS hay năng lực vận hành, được đáp ứng bằng cấu hình của cùng các thành phần.
 
 \section{Khung pháp lý về bảo vệ dữ liệu bệnh nhân tại Việt Nam}
 \label{sec:legal}
@@ -686,7 +718,7 @@ thời hạn 60 ngày (Điều 21).
 liệu phải lập hồ sơ đánh giá tác động chuyển dữ liệu và gửi cơ quan chuyên trách
 trong thời hạn 60 ngày. Vi phạm quy định về chuyển dữ liệu xuyên biên giới có thể
 bị phạt tới 5\% doanh thu của năm trước liền kề, các vi phạm khác tới 3 tỷ đồng.
-Đối với dự án này, hệ quả là trực tiếp và nặng nề: một kiến trúc lưu trữ hình ảnh
+Đối với đề tài, hệ quả là trực tiếp: một kiến trúc lưu trữ hình ảnh
 trên dịch vụ đám mây đặt ở nước ngoài sẽ phát sinh gánh nặng tuân thủ và rủi ro chế
 tài mà một triển khai tại chỗ khép kín hoàn toàn tránh được. Chính cân nhắc này, hơn
 bất kỳ yếu tố kỹ thuật nào, quyết định mô hình ghi cục bộ trước và đặt mọi kho ngoài
@@ -732,7 +764,7 @@ Chương~\ref{sec:architecture}:
           cho từng mục đích mới được truyền ra khỏi kho lưu trữ gốc; các thuộc
           tính định danh được loại bỏ ngay tại ranh giới theo Mục~\ref{sec:deid}.
     \item \textbf{Kiểm soát truy cập.} Xác thực là bắt buộc và theo vai trò;
-          cấu hình cho phép truy cập ẩn danh tuy chấp nhận được trong bản mẫu
+          cấu hình cho phép truy cập ẩn danh tuy chấp nhận được trong nguyên mẫu
           phát triển nhưng bị nghiêm cấm khi triển khai thực tế.
     \item \textbf{Truy vết.} Mọi hành vi truy cập và tiết lộ dữ liệu bệnh nhân
           đều được ghi vào nhật ký chỉ ghi thêm, với mức chi tiết đủ để tái lập
