@@ -263,7 +263,7 @@ ol.flow>li.f-dec{--fc:var(--violet);--fp:""}
 <p>The PACS nodes and gateway nodes are stateless; all state lives in three stores, each with its own HA. The PACS is only as available as these stores, so they are chosen for durability and for being boring to operate.</p>
 
 <h3 class="dec" id="d3"><span class="dn">D3</span>Object storage: SeaweedFS</h3>
-<p><b>Context.</b> One cluster holds the PACS bucket (every image file for the last 90 days) and the research bucket (labels and frozen datasets), plus the gateway's files. dcm4chee, Orthanc and rclone all reach it through S3. DICOM data is many small objects: a head CT is a few hundred instances of roughly half a megabyte each.</p>
+<p><b>Context.</b> One cluster holds the PACS bucket (every image file for the last year) and the research bucket (labels and frozen datasets), plus the gateway's files. dcm4chee, Orthanc and rclone all reach it through S3. DICOM data is many small objects: a head CT is a few hundred instances of roughly half a megabyte each.</p>
 <div class="tbl"><table>
 <tr><th>Option</th><th>Why it was not chosen, or why it was</th></tr>
 <tr><td class="k">MinIO</td><td><span class="n">Rejected.</span> The community edition lost its admin console in May 2025, stopped shipping binaries and images in October 2025, entered maintenance mode in December 2025 and was archived as "no longer maintained" in February 2026. A store that holds clinical data for years cannot depend on a project that no longer ships security fixes; the commercial successor is paid.</td></tr>

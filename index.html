@@ -220,7 +220,7 @@ footer{margin-top:56px;padding-top:16px;border-top:1px solid var(--border);font-
   <p class="focuscap" aria-live="polite"></p>
   <div class="figscroll"><svg id="arch" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1840 1130" role="img" aria-labelledby="ttl dsc">
 <title id="ttl">ICH AI system architecture, Scenario 1</title>
-<desc id="dsc">Swimlane architecture with clinical, AI inference, AI research, data and cloud lanes. CT sends studies directly to the dcm4chee PACS, which the viewer reads while series are still arriving. The PACS pushes selected series once to the Orthanc gateway. The AI worker runs inside Orthanc as a plugin: it sends a NIfTI volume to the hemorrhage_approved model on one MONAI Label server and turns the returned mask into SEG and SR, which go back to the PACS through the gateway, plus a priority flag to HIS/RIS. The gateway stores a de-identified copy of each research case on a research Orthanc; annotators in 3D Slicer work through the research MONAI Label server (hemorrhage_dev), every saved label version stays on the research Orthanc, and a frozen dataset trains hemorrhage_dev on the research server at the HCMUT lab, whose bundles reach hemorrhage_approved only through the model registry. On-premise SeaweedFS keeps the last 90 days; the cloud tiers hold the long-term archive and backups, reached only through the backup gateway and the egress firewall.</desc>
+<desc id="dsc">Swimlane architecture with clinical, AI inference, AI research, data and cloud lanes. CT sends studies directly to the dcm4chee PACS, which the viewer reads while series are still arriving. The PACS pushes selected series once to the Orthanc gateway. The AI worker runs inside Orthanc as a plugin: it sends a NIfTI volume to the hemorrhage_approved model on one MONAI Label server and turns the returned mask into SEG and SR, which go back to the PACS through the gateway, plus a priority flag to HIS/RIS. The gateway stores a de-identified copy of each research case on a research Orthanc; annotators in 3D Slicer work through the research MONAI Label server (hemorrhage_dev), every saved label version stays on the research Orthanc, and a frozen dataset trains hemorrhage_dev on the research server at the HCMUT lab, whose bundles reach hemorrhage_approved only through the model registry. On-premise SeaweedFS keeps the last year; the cloud tiers hold the long-term archive and backups, reached only through the backup gateway and the egress firewall.</desc>
 <defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1.5 1L8.5 5L1.5 9" fill="none" stroke="context-stroke" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
 <rect class="bg" x="0" y="0" width="1840" height="1130"/>
 <text class="h1" x="20" y="34">Intracerebral hemorrhage AI system · Scenario 1 architecture</text>
@@ -313,7 +313,7 @@ footer{margin-top:56px;padding-top:16px;border-top:1px solid var(--border);font-
 <g><path class="cy s-emerald" d="M455 620 L455 690 A75.0 10 0 0 0 605 690 L605 620 A75.0 10 0 0 1 455 620 Z"/>
 <ellipse class="cyt s-emerald" cx="530.0" cy="620" rx="75.0" ry="10"/>
 <text class="bt" x="530" y="646" text-anchor="middle" dominant-baseline="central">SeaweedFS</text>
-<text class="bs" x="530" y="664" text-anchor="middle" dominant-baseline="central">PACS bucket · 90 days</text>
+<text class="bs" x="530" y="664" text-anchor="middle" dominant-baseline="central">PACS bucket · 1 year</text>
 <text class="bs" x="530" y="680" text-anchor="middle" dominant-baseline="central">+ research bucket</text></g>
 <g><path class="cy s-emerald" d="M695 620 L695 690 A75.0 10 0 0 0 845 690 L845 620 A75.0 10 0 0 1 695 620 Z"/>
 <ellipse class="cyt s-emerald" cx="770.0" cy="620" rx="75.0" ry="10"/>
@@ -362,7 +362,7 @@ footer{margin-top:56px;padding-top:16px;border-top:1px solid var(--border);font-
 <text class="bt" x="1730" y="861" text-anchor="middle" dominant-baseline="central">PG backup bucket</text>
 <text class="bs" x="1730" y="881" text-anchor="middle" dominant-baseline="central">only DB backup · 35 days</text></g>
 <path class="brk" d="M935 918 L935 926 L1565 926 L1565 918"/>
-<text class="btag" x="1250" y="942" text-anchor="middle">Long-term archive: after 90 days the cloud holds the only copy of a study</text>
+<text class="btag" x="1250" y="942" text-anchor="middle">Long-term archive: after 1 year the Archive tier holds the only copy of a study</text>
 
 <!-- flow 1: clinical -->
 <path class="a crit" data-g="clinical" d="M365 165 L451 165" marker-end="url(#ar)"/>
@@ -575,12 +575,12 @@ footer{margin-top:56px;padding-top:16px;border-top:1px solid var(--border);font-
 <tr><td class="k">Annotation</td><td><span class="pilltag tc-pink">AI research</span></td><td>3D Slicer with the MONAI Label extension, talking to the research MONAI Label server (<code>hemorrhage_dev</code>); its datastore is the research Orthanc and its drafts are the AI results (proposed, D11)</td><td>Clinicians label or correct hemorrhage regions, starting from AI-generated drafts, SAM clicks or scribbles</td></tr>
 <tr><td class="k">Label store</td><td><span class="pilltag tc-pink">AI research</span></td><td>A research Orthanc in VLAN 40 that holds de-identified data only. The gateway writes cases to it; the research server reads them and saves label versions</td><td>Keeps every saved label version (who, role, drafting model, time), radiologists' fixes marked "not reviewed", and the frozen datasets that training reads</td></tr>
 <tr><td class="k">Model registry</td><td><span class="pilltag tc-pink">AI research</span></td><td>A versioned store of trained MONAI bundles with their metrics, dataset version and status</td><td>The only handoff between research and inference; inference loads only validated versions</td></tr>
-<tr><td class="k">SeaweedFS</td><td><span class="pilltag tc-emerald">Data</span></td><td>Self-hosted, distributed object storage with an S3-compatible interface (Apache 2.0 licence). Chosen over MinIO, whose community edition is no longer maintained</td><td>One cluster with two buckets: the PACS bucket holds the clinical image files (last 90 days on-premise); the research bucket holds labels and frozen, versioned research datasets and is writable only by the gateway. Both are copied to the cloud</td></tr>
+<tr><td class="k">SeaweedFS</td><td><span class="pilltag tc-emerald">Data</span></td><td>Self-hosted, distributed object storage with an S3-compatible interface (Apache 2.0 licence). Chosen over MinIO, whose community edition is no longer maintained</td><td>One cluster with two buckets: the PACS bucket holds the clinical image files (last year on-premise); the research bucket holds labels and frozen, versioned research datasets and is writable only by the gateway. Both are copied to the cloud</td></tr>
 <tr><td class="k">OpenLDAP</td><td><span class="pilltag tc-emerald">Data</span></td><td>Replicated directory service</td><td>Holds the dcm4chee configuration shared by all PACS nodes</td></tr>
 <tr><td class="k">PostgreSQL primary / standby</td><td><span class="pilltag tc-emerald">Data</span></td><td>Relational database in a high-availability pair (Patroni handles automatic failover). The pair protects against server failure, not against bad data, which is why cloud backups are still needed</td><td>Stores the PACS index and pending PACS work, plus label metadata and AI results in separate databases</td></tr>
 <tr><td class="k">Backup gateway</td><td><span class="pilltag tc-emerald">Data</span></td><td>Server running pgBackRest (database backups) and rclone (file copies)</td><td>Collects database backups and new studies and sends them to the cloud</td></tr>
 <tr><td class="k">Egress firewall</td><td>Boundary</td><td>A redundant firewall pair with IPsec VPN over two internet providers</td><td>The only link between the hospital and the cloud: HTTPS 443 out only, nothing in</td></tr>
-<tr><td class="k">Cloud buckets</td><td><span class="pilltag tc-cyan">Cloud</span></td><td>Object storage in tiers: Standard, Infrequent Access, Archive</td><td>The long-term archive: after 90 days the DICOM tiers hold the only copy of a study, for 10 years. Also hold the research copy and the database backups</td></tr>
+<tr><td class="k">Cloud buckets</td><td><span class="pilltag tc-cyan">Cloud</span></td><td>Object storage in tiers: Standard, Infrequent Access, Archive</td><td>The long-term archive: after 1 year the Archive tier holds the only copy of a study, for 10 years. Also hold the research copy and the database backups</td></tr>
 <tr><td class="k">Object Lock</td><td><span class="pilltag tc-cyan">Cloud</span></td><td>Write-once protection (WORM) with versioning</td><td>Stops anyone, including attackers or admins, deleting data before its retention ends</td></tr>
 <tr><td class="k">KMS</td><td><span class="pilltag tc-cyan">Cloud</span></td><td>Key Management Service</td><td>Holds the encryption keys; keys are controlled by the hospital</td></tr>
 </tbody></table></div>
@@ -650,8 +650,8 @@ footer{margin-top:56px;padding-top:16px;border-top:1px solid var(--border);font-
 </ol>
 <div class="timeline">
   <div class="t1"><b>0 – 90 days</b><span>SeaweedFS on-premise + cloud Standard</span></div>
-  <div class="t2"><b>90 days – 1 year</b><span>Cloud Infrequent Access</span></div>
-  <div class="t3"><b>1 – 10 years</b><span>Cloud Archive</span></div>
+  <div class="t2"><b>90 days – 1 year</b><span>SeaweedFS on-premise + cloud Infrequent Access</span></div>
+  <div class="t3"><b>1 – 10 years</b><span>Cloud Archive, the only copy</span></div>
   <div class="t4"><b>After 10 years</b><span>Deleted, unless on legal hold</span></div>
 </div>
 
@@ -661,7 +661,7 @@ footer{margin-top:56px;padding-top:16px;border-top:1px solid var(--border);font-
 <div class="tbl"><table>
 <thead><tr><th>Situation</th><th>What happens</th><th>Typical time</th></tr></thead>
 <tbody>
-<tr><td class="k">Doctor needs a study older than 90 days</td><td>The PACS index in PostgreSQL shows where it is. The gateway retrieves it from the cloud into SeaweedFS and it becomes available in the viewer. For scheduled follow-up visits, old studies are fetched a day or two in advance.</td><td>Minutes (Infrequent Access) to hours (Archive)</td></tr>
+<tr><td class="k">Doctor needs a study older than 1 year</td><td>The PACS index in PostgreSQL shows where it is. The gateway retrieves it from the cloud into SeaweedFS and it becomes available in the viewer. For scheduled follow-up visits, old studies are fetched a day or two in advance.</td><td>Minutes (Infrequent Access) to hours (Archive)</td></tr>
 <tr><td class="k">Database server fails</td><td>Patroni switches to the standby automatically.</td><td>Seconds</td></tr>
 <tr><td class="k">Data corrupted or deleted by mistake</td><td>The standby cannot help here, because it copied the mistake. Restore the database from the cloud backup to the moment just before the problem (point-in-time recovery).</td><td>Hours, depending on database size and internet speed</td></tr>
 <tr><td class="k">Ransomware or loss of the server room</td><td>Rebuild the infrastructure and restore from the cloud. Object Lock guarantees the cloud copies were not encrypted or deleted.</td><td>Days</td></tr>

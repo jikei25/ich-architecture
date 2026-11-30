@@ -146,7 +146,7 @@ window.SEQ.s1 = [
     tab: "C · Backup, old study, restore",
     ui: true,
     title: "Scenario 1: backup, prior-study retrieval and restore",
-    summary: "The background backup to the cloud, what the radiologist sees when a study older than 90 days is opened, and a point-in-time database restore.",
+    summary: "The background backup to the cloud, what the radiologist sees when a study older than 1 year is opened, and a point-in-time database restore.",
     groups: {
       ops: { label: "Hospital IT", color: "slate" },
       clin: { label: "Clinical", color: "blue" },
@@ -174,7 +174,7 @@ window.SEQ.s1 = [
       { t: "msg", from: "fw", to: "cloud", style: "bak", label: "S3 PUT · DICOM + DB backups", detail: "Encrypted with hospital-held keys (KMS) and protected by Object Lock (WORM + versioning)." },
       { t: "msg", from: "cloud", to: "cloud", style: "bak", label: "lifecycle: Standard → IA (90 d) → Archive (1 y)" },
 
-      { t: "sep", label: "Doctor opens a study older than 90 days" },
+      { t: "sep", label: "Doctor opens a study older than 1 year" },
       { t: "msg", from: "rad", to: "viewer", style: "ui", label: "open prior study" },
       { t: "msg", from: "viewer", to: "pacs", style: "crit", label: "QIDO-RS" },
       { t: "msg", from: "pacs", to: "pg", style: "crit", label: "look up study location" },

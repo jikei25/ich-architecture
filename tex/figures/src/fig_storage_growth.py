@@ -6,9 +6,8 @@ Giả định (khai báo tường minh, có thể thay đổi):
   - Dung lượng gốc 250 MB/ca (giữa khoảng 100--500 MB nêu trong báo cáo).
   - Lưu trữ ở dạng nén không mất mát tỉ lệ 2,5:1  ->  100 MB/ca trên đĩa.
   - Phân tầng theo tuổi dữ liệu (Mục Lưu trữ và độ bền của chương Kiến trúc):
-      tại chỗ (SeaweedFS) + lớp Standard trên đám mây : <= 90 ngày tuổi
-      lớp Infrequent Access trên đám mây               : 90 ngày -- 1 năm
-      lớp Archive trên đám mây                         : 1 -- 10 năm
+      tại chỗ (SeaweedFS), kèm bản sao trên đám mây   : <= 1 năm tuổi
+      lớp Archive trên đám mây, bản duy nhất          : 1 -- 10 năm
   - Chỉ tính CT sọ não; toàn bộ khoa chẩn đoán hình ảnh sẽ lớn hơn nhiều.
 
 Chạy:  python figures/src/fig_storage_growth.py  ->  figures/fig_storage_growth.png
@@ -24,7 +23,7 @@ STUDIES_PER_DAY = {"A: Trung ương": (60, BLUE),
 RAW_MB = 250
 LOSSLESS_RATIO = 2.5
 YEARS = 10
-HOT_MAX_Y, WARM_MAX_Y = 90 / 365, 1.0
+HOT_MAX_Y = 1.0
 TIER_COLORS = ["#0d366b", "#2a78d6", "#a9c9f0"]  # một sắc độ xanh: đậm = nóng
 
 
@@ -36,9 +35,8 @@ def tiers(t, per_day):
     """Dung lượng (TB) trong mỗi tầng tại thời điểm t năm sau khi vận hành."""
     r = tb_per_year(per_day)
     hot = r * np.minimum(t, HOT_MAX_Y)
-    warm = r * np.clip(t - HOT_MAX_Y, 0, WARM_MAX_Y - HOT_MAX_Y)
-    cold = r * np.maximum(t - WARM_MAX_Y, 0)
-    return hot, warm, cold
+    cold = r * np.maximum(t - HOT_MAX_Y, 0)
+    return hot, cold
 
 
 def main():
@@ -59,13 +57,12 @@ def main():
 
     # (b) Phân tầng cho bối cảnh B
     nB, _ = STUDIES_PER_DAY["B: Tuyến tỉnh"]
-    hot, warm, cold = tiers(t, nB)
-    ax2.stackplot(t, hot, warm, cold, colors=TIER_COLORS,
+    hot, cold = tiers(t, nB)
+    ax2.stackplot(t, hot, cold, colors=[TIER_COLORS[0], TIER_COLORS[2]],
                   edgecolor="white", linewidth=0.8)
-    labels = ["tại chỗ (≤ 90 ngày)", "Infrequent Access (90 ngày–1 năm)", "Archive (1–10 năm)"]
-    ys = [hot[-1] / 2, hot[-1] + warm[-1] / 2,
-          hot[-1] + warm[-1] + cold[-1] / 2]
-    for lab, y, v in zip(labels, ys, [hot[-1], warm[-1], cold[-1]]):
+    labels = ["tại chỗ, kèm bản sao (≤ 1 năm)", "Archive, bản duy nhất (1–10 năm)"]
+    ys = [hot[-1] / 2, hot[-1] + cold[-1] / 2]
+    for lab, y, v in zip(labels, ys, [hot[-1], cold[-1]]):
         ax2.text(YEARS + 0.15, y, f"{lab}: {v:.1f} TB", va="center",
                  fontsize=8, color=INK)
     ax2.set_xlim(0, YEARS)

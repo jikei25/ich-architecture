@@ -318,7 +318,7 @@ dịch).
 \begin{description}[leftmargin=3.4cm,style=nextline]
 \item[SeaweedFS] \emph{Data plane}: kho đối tượng phân tán, giấy phép Apache 2.0, có
       giao diện tương thích S3 \cite{seaweedfs}. Một cụm duy nhất phục vụ ba bucket:
-      \texttt{pacs} (hình ảnh định danh của PACS, ghi qua lớp lưu trữ S3 của dcm4chee), bucket
+      \texttt{pacs} (hình ảnh định danh của PACS trong một năm gần nhất, ghi qua lớp lưu trữ S3 của dcm4chee), bucket
       của cổng trung gian (bản làm việc cho AI, ghi qua plugin lưu trữ đối tượng của
       Orthanc) và \texttt{research} (nhãn và dataset đã khử định danh). Mỗi bucket có
       quyền truy cập riêng; bucket \texttt{research} chỉ kho nhãn được ghi. File
@@ -767,7 +767,9 @@ một loại sự cố.
       chép, và một tác vụ nền quét định kỳ để phát hiện hỏng dữ liệu âm thầm trên đĩa.
 \item \textbf{Sao lưu theo quy tắc 3-2-1.} Ít nhất ba bản, trên hai loại phương tiện,
       trong đó một bản ở ngoài cơ sở: bản sao lưu đã mã hoá trên đám mây (Luồng 4),
-      chống các sự cố mất toàn bộ địa điểm như cháy, ngập, trộm thiết bị.
+      chống các sự cố mất toàn bộ địa điểm như cháy, ngập, trộm thiết bị. Quy tắc này áp dụng
+      cho cơ sở dữ liệu và cho file hình ảnh trong năm đầu; sau một năm, file hình ảnh chỉ còn
+      trên lớp Archive (Mục~\ref{sec:tiering}).
 \item \textbf{Bất biến.} Bản sao lưu và nhật ký truy vết trên đám mây được khoá ghi
       một lần (Object Lock) trong suốt thời hạn lưu trữ, để cả người vận hành lẫn mã
       độc đều không sửa hay xoá được trước hạn.
@@ -798,9 +800,9 @@ tuổi (Bảng~\ref{tab:tiers}).
 \toprule
 \textbf{Tuổi ca chụp} & \textbf{Vị trí} & \textbf{Vai trò} & \textbf{Truy xuất} \\
 \midrule
-0 -- 90 ngày & SeaweedFS tại chỗ, kèm bản sao trên lớp Standard của đám mây & Đọc phim, so sánh, tái khám & mili giây (tại chỗ) \\
-90 ngày -- 1 năm & Lớp Infrequent Access trên đám mây & So sánh với ca cũ & phút \\
-1 -- 10 năm & Lớp Archive trên đám mây & Lưu trữ tuân thủ thời hạn & giờ \\
+0 -- 90 ngày & SeaweedFS tại chỗ, kèm bản sao trên lớp Standard của đám mây & Đọc hình ảnh, so sánh, tái khám & mili giây (tại chỗ) \\
+90 ngày -- 1 năm & SeaweedFS tại chỗ, kèm bản sao trên lớp Infrequent Access của đám mây & So sánh với ca cũ & mili giây (tại chỗ) \\
+1 -- 10 năm & Lớp Archive trên đám mây; đây là bản duy nhất của file hình ảnh & Lưu trữ tuân thủ thời hạn & giờ \\
 Sau 10 năm & Xoá có căn cứ, trừ ca bị giữ vì lý do pháp lý & Không áp dụng & Không áp dụng \\
 \bottomrule
 \end{tabularx}
@@ -809,6 +811,15 @@ Sau 10 năm & Xoá có căn cứ, trừ ca bị giữ vì lý do pháp lý & Kh�
 lần.}
 \label{tab:tiers}
 \end{table}
+
+Hình ảnh được giữ tại chỗ trong một năm thay vì chỉ 90 ngày, vì ba lý do. Thứ nhất, các ca chụp trong năm đầu
+là những ca được so sánh và tái khám nhiều nhất, nên việc giữ tại chỗ loại bỏ thời gian khôi phục từ đám mây cho
+gần như mọi lần so sánh. Thứ hai, trong năm đầu mỗi ca vừa có bản tại chỗ được nhân bản giữa các nút, vừa có bản trên đám mây,
+qua đó đáp ứng quy tắc 3-2-1 tại Mục~\ref{sec:durability}. Thứ ba, hình ảnh cần cho việc huấn luyện lại trong năm đầu được lấy trực tiếp từ PACS mà
+không phải khôi phục từ lớp Archive. Đánh đổi được chấp nhận là dung lượng tại chỗ lớn gấp khoảng bốn lần so với
+ngưỡng 90 ngày, và sau một năm lớp Archive trên đám mây là bản duy nhất của file hình ảnh; rủi ro này được giảm thiểu
+bằng việc nhà cung cấp lưu lớp Archive trên nhiều vùng sẵn sàng và bằng cơ chế khoá ghi một lần, còn chỉ mục của ca
+chụp vẫn nằm tại chỗ.
 
 Ba quyết định đi kèm việc phân tầng. \emph{Chỉ mục luôn ở tại chỗ}: dù file hình ảnh đã chuyển
 lên đám mây, chỉ mục của mọi ca trong 10 năm vẫn nằm trong PostgreSQL tại bệnh viện, nên
@@ -820,8 +831,8 @@ theo L6, việc xoá được ghi vào nhật ký truy vết và không áp dụ
 
 Hình~\ref{fig:storage} ước lượng quy mô dữ liệu, chỉ tính riêng CT sọ não với 100~MB
 mỗi ca sau khi nén không mất mát. Điểm quan trọng là phần lưu tại chỗ \emph{không}
-tăng theo thời gian: nó dừng ở mức 90 ngày dữ liệu, trong khi toàn bộ phần tăng trưởng
-dồn vào các lớp rẻ hơn trên đám mây. Toàn bộ khoa chẩn đoán hình ảnh, gồm các vùng chụp
+tăng theo thời gian: nó dừng ở mức một năm dữ liệu, trong khi toàn bộ phần tăng trưởng
+dồn vào lớp Archive trên đám mây. Toàn bộ khoa chẩn đoán hình ảnh, gồm các vùng chụp
 khác, MRI và X-quang, sẽ lớn hơn nhiều lần; con số cần được tính lại theo thống kê thực
 tế của từng cơ sở khi triển khai.
 
@@ -830,7 +841,7 @@ tế của từng cơ sở khi triển khai.
 \includegraphics[width=\textwidth]{figures/fig_storage_growth.png}
 \caption[Ước lượng dung lượng lưu trữ CT sọ não]{Ước lượng dung lượng lưu trữ CT sọ não: (a) tích luỹ theo mẫu bối cảnh;
 (b) bối cảnh B phân theo tầng lưu trữ. Giả định 250~MB/ca, nén không mất mát
-2{,}5:1, ngưỡng 90 ngày và 1 năm.}
+2{,}5:1, giữ tại chỗ một năm.}
 \label{fig:storage}
 \end{figure}
 
@@ -1050,7 +1061,7 @@ khoá do bệnh viện quản lý.
 
 \subsection{Kho đối tượng (D3)}
 
-Kho đối tượng lưu file hình ảnh của PACS trong 90 ngày, bản làm việc của cổng trung gian và dữ liệu nghiên cứu. Dữ
+Kho đối tượng lưu file hình ảnh của PACS trong một năm, bản làm việc của cổng trung gian và dữ liệu nghiên cứu. Dữ
 liệu DICOM gồm số lượng lớn đối tượng nhỏ: một ca CT sọ não gồm vài trăm đối tượng, mỗi đối tượng khoảng nửa
 megabyte. Bảng~\ref{tab:d3} so sánh bốn phương án.
 
@@ -1369,11 +1380,15 @@ tượng SEG ghi lại phiên bản mô hình đã tạo ra nó.
 \subsection{Vị trí và thời hạn lưu trữ dữ liệu}
 
 Bảng~\ref{tab:data-location} liệt kê mọi vị trí mà dữ liệu xuất hiện trong hệ thống. Hai bản sao được lưu
-trữ lâu dài là hồ sơ lâm sàng trong PACS và nhãn trong kho nhãn. Hình ảnh CT trong kho nhãn được xoá sau khi đã có
-mô hình được huấn luyện trên hình ảnh đó, vì nhu cầu huấn luyện lại trên dữ liệu cũ ít khi phát sinh; khi cần,
-hình ảnh được truy xuất lại từ PACS thông qua cổng trung gian và được khử định danh bằng cùng một khoá, nhờ đó nhận
-lại đúng các UID cũ và các nhãn đã có vẫn khớp với hình ảnh. Cơ chế này đòi hỏi ba điều kiện: PACS còn lưu ca chụp,
-khoá băm không thay đổi, và mỗi bộ dữ liệu ghi lại phiên bản quy tắc khử định danh đã sử dụng.
+trữ lâu dài là hồ sơ lâm sàng (tại chỗ trong một năm, trên lớp Archive của đám mây tới mười năm) và nhãn trong kho
+nhãn. CT đã khử định danh của tập huấn luyện được xoá khỏi kho nhãn sau khi đã có mô hình được huấn luyện trên hình
+ảnh đó, vì nhu cầu huấn luyện lại trên dữ liệu cũ ít khi phát sinh. CT của tập kiểm định và tập kiểm tra được giữ lâu
+dài, vì mọi mô hình ứng viên đều phải được đánh giá trên cùng các tập này, và số lượng của chúng nhỏ. Khi cần huấn
+luyện lại, hình ảnh được truy xuất lại từ PACS thông qua cổng trung gian và được khử định danh bằng cùng một khoá,
+nhờ đó nhận lại đúng các UID cũ và các nhãn đã có vẫn khớp với hình ảnh. Với ca chụp trong năm đầu, việc truy xuất
+đọc trực tiếp từ kho tại chỗ; với ca cũ hơn, hình ảnh phải được khôi phục từ lớp Archive, mất vài giờ và phát sinh
+phí truy xuất. Cơ chế này đòi hỏi ba điều kiện: PACS còn lưu ca chụp, khoá băm không thay đổi, và mỗi bộ dữ liệu
+ghi lại phiên bản quy tắc khử định danh đã sử dụng.
 
 \begin{table}[H]
 \centering
@@ -1382,11 +1397,12 @@ khoá băm không thay đổi, và mỗi bộ dữ liệu ghi lại phiên bản
 \toprule
 \textbf{Dữ liệu} & \textbf{Định danh} & \textbf{Vị trí lưu trữ} & \textbf{Thời hạn} \\
 \midrule
-CT, SEG và SR của AI, SEG do bác sĩ hiệu chỉnh & Có & PACS (kèm sao lưu trên đám mây) & 10 năm \\
+CT, SEG và SR của AI, SEG do bác sĩ hiệu chỉnh & Có & PACS tại chỗ, kèm bản sao trên đám mây; sau một năm chỉ còn trên lớp Archive & 10 năm \\
 Bản làm việc tại cổng trung gian & Có & Cổng Orthanc & Tới khi có kết quả, cộng thêm vài ngày \\
 Thể tích trong quá trình suy luận & Có & Bộ nhớ của máy chủ suy luận & Vài giây \\
 Khoá khử định danh & Bí mật & Kho bí mật tại VLAN 30, kèm bản sao lưu ngoại tuyến & Lâu dài \\
-CT đã khử định danh & Không & Kho nhãn & Tới khi đã được sử dụng để huấn luyện \\
+CT đã khử định danh, tập huấn luyện & Không & Kho nhãn & Tới khi đã được sử dụng để huấn luyện \\
+CT đã khử định danh, tập kiểm định và tập kiểm tra & Không & Kho nhãn (kèm sao lưu) & Lâu dài \\
 Bản nháp, các phiên bản nhãn, trạng thái duyệt & Không & Kho nhãn (kèm sao lưu) & Lâu dài \\
 Bộ dữ liệu đóng băng & Không & Danh sách UID trong bucket \texttt{research} & Lâu dài \\
 Gói mô hình và hồ sơ phê duyệt & Không chứa dữ liệu bệnh nhân & Registry; bản sao cục bộ trên máy chủ suy luận & Lâu dài \\

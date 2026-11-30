@@ -401,14 +401,15 @@ h3.subh{font-size:18px;margin:26px 0 8px}
 <p>Every AI component is designed to survive the loss of one node and, with a second server room, the loss of a room. The clinical path does not depend on any of it: with the AI down, studies show "AI paused" and doctors read in normal order. This section is design only; staging runs on one machine.</p>
 <p><b>Room A</b> is today's server room. <b>Room B</b> is proposed: a second room on the campus, in another building, linked by two fibre paths. Today, losing the only room means days of restore from the cloud. The <b>research server</b> runs on the AI team's GPU at the <b>HCMUT lab</b> and reaches only VLAN 40 over a site-to-site VPN. A <b>third location</b> holds a small quorum witness, the <b>cloud</b> holds backups only, and in scenario 2 <b>site 2</b> adds GPUs (keep one inference server on the campus for when the link is down). With a second room, the PACS, OpenLDAP and Keycloak need the same two-room layout, or room A stays a single point of failure for the whole hospital.</p>
 <h3 class="subh">Where the data lives</h3>
-<p>Two things last: the clinical record in the PACS and the labels on the research Orthanc. Research CT images are deleted once a model has been trained on them, because retraining on old images is rare and they can be fetched again from the PACS. The gateway copy is a buffer, and a frozen dataset is a list of IDs, not more images.</p>
+<p>Two things last: the clinical record in the PACS and the labels on the research Orthanc. Training-set CT images are deleted once a model has been trained on them, because retraining on old images is rare and they can be fetched again from the PACS (from on-premise storage within a year, from the cloud Archive tier after that, which takes hours). Validation and test-set CT stay, because every candidate model is scored on the same cases. The gateway copy is a buffer, and a frozen dataset is a list of IDs, not more images.</p>
 <div class="tbl"><table>
 <tr><th>Data</th><th>Identity</th><th>Where (copies)</th><th>Kept for</th></tr>
-<tr><td class="k">CT, AI SEG and SR</td><td>Identified</td><td>PACS (one per room, plus cloud)</td><td>10 years</td></tr>
+<tr><td class="k">CT, AI SEG and SR</td><td>Identified</td><td>PACS (one per room, plus cloud) for a year, then the cloud Archive tier only</td><td>10 years</td></tr>
 <tr><td class="k">Gateway working copy</td><td>Identified</td><td>Gateway Orthanc (one per room)</td><td>Until the result is back, plus a few days</td></tr>
 <tr><td class="k">Volume during inference</td><td>Identified</td><td>Inference server memory</td><td>Seconds</td></tr>
 <tr><td class="k">De-identification key</td><td>Secret</td><td>VLAN 30 secret store, plus an offline backup</td><td>Always: fetching images again needs it</td></tr>
-<tr><td class="k">De-identified CT</td><td>De-identified</td><td>Research Orthanc (one per room, plus cloud)</td><td>Until a model has been trained on it; then deleted</td></tr>
+<tr><td class="k">De-identified CT, training set</td><td>De-identified</td><td>Research Orthanc (one per room, plus cloud)</td><td>Until a model has been trained on it; then deleted</td></tr>
+<tr><td class="k">De-identified CT, validation and test sets</td><td>De-identified</td><td>Research Orthanc (one per room, plus cloud)</td><td>Always</td></tr>
 <tr><td class="k">Drafts, label versions, review status</td><td>De-identified</td><td>Research Orthanc (one per room, plus cloud)</td><td>Always</td></tr>
 <tr><td class="k">Frozen dataset</td><td>De-identified</td><td>List of CT and SEG IDs, with the de-identification rule version, in the research bucket</td><td>Always</td></tr>
 <tr><td class="k">Model bundles</td><td>No patient data</td><td>Registry in the research bucket; a local copy on each inference server</td><td>Permanently</td></tr>
@@ -492,7 +493,7 @@ h3.subh{font-size:18px;margin:26px 0 8px}
 <tr><td>12</td><td>Failover drills</td><td>Gateway node killed mid-job: exactly one SEG reaches the PACS. PostgreSQL primary killed: no job lost. One storage node off: reads continue</td></tr>
 <tr><td>13</td><td>Safety checks</td><td>An image without the burned-in tag is rejected; the plugin refuses to start without the key; the research server refuses an anonymous call</td></tr>
 <tr><td>14</td><td>Priority flag and radiologist fix</td><td>HL7 ORU moves the study up the RIS worklist; a fix saved in Slicer reaches the research Orthanc as "radiologist, not reviewed"</td></tr>
-<tr><td>15</td><td>Restore from the cloud</td><td>A study older than 90 days and a database point-in-time restore come back; the time is recorded</td></tr>
+<tr><td>15</td><td>Restore from the cloud</td><td>A study older than 1 year and a database point-in-time restore come back; the time is recorded</td></tr>
 </table></div>
 
 <h2 class="sec" id="refs"><span class="n">10</span>References</h2>

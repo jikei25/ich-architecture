@@ -13,3 +13,5 @@
 # 30/11/2026 (Vinh): Yêu cầu chức năng, phi chức năng và truy vết tới thiết kế; cấu hình tối giản cho bối cảnh C; so sánh với BrainHem Assist; thống nhất ngân sách độ trễ; xoá vùng khuôn mặt khi dữ liệu rời bệnh viện; môi trường đo của nguyên mẫu; lịch trình và phân công công việc giai đoạn 2
 
 # 30/11/2026 (Vinh): Sơ đồ vị trí vật lý (phòng chụp CT, phòng đọc, phòng nghiên cứu, hai phòng máy chủ, địa điểm thứ ba, lab, cloud) kèm người dùng; tầng lâm sàng tách thành VLAN 10/15/20 và tầng nghiên cứu thành VLAN 40/45 theo mức rủi ro thiết bị; ma trận kết nối được phép giữa các VLAN
+
+# 30/11/2026 (Vinh): Hình ảnh giữ tại chỗ một năm thay vì 90 ngày, sau đó lớp Archive trên đám mây là bản duy nhất (nêu rõ đánh đổi với quy tắc 3-2-1); CT của tập kiểm định và tập kiểm tra được giữ lâu dài trong kho nhãn, chỉ CT của tập huấn luyện bị xoá sau khi huấn luyện
