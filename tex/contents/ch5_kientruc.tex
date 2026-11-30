@@ -65,8 +65,8 @@ FR1 & Tiếp nhận ca chụp từ máy CT và lưu trữ tại PACS & Luồng 1
 FR2 & Cung cấp ca chụp cho viewer qua DICOMweb & Bước 1.3 & Đạt với DICOMweb; chưa kiểm chứng với 3D Slicer \\
 FR3 & Tự động chuyển bản sao các chuỗi CT phù hợp sang tầng AI & Bước 2.1 & Đạt \\
 FR4 & Suy luận tự động trên mọi ca và tạo mặt nạ DICOM SEG, báo cáo SR, cờ ưu tiên & Luồng 2, Mục~\ref{sec:aicontract} & Đạt một phần: SEG một phân đoạn; SR chưa hiện thực \\
-FR5 & Nâng mức ưu tiên của ca nghi dương tính trên worklist và gửi cảnh báo & Bước 2.5 & Chưa kiểm chứng \\
-FR6 & Hiển thị kết quả AI ở trạng thái chưa xác nhận; cho phép xác nhận hoặc hiệu chỉnh và lưu bản hiệu chỉnh thành SEG mới & Bước 1.5, Mục~\ref{sec:slicer-monai} & Chưa kiểm chứng \\
+FR5 & Nâng mức ưu tiên của ca nghi dương tính trên worklist và gửi cảnh báo, không hạ mức ưu tiên của ca nào & Bước 2.5, Hình~\ref{fig:worklist} & Chưa kiểm chứng \\
+FR6 & Chỉ hiển thị kết quả AI khi bác sĩ yêu cầu, sau khi hỏi bác sĩ đã tự đọc ca chụp hay chưa; hiển thị ở trạng thái chưa xác nhận; cho phép xác nhận, hiệu chỉnh hoặc bác bỏ và lưu bản hiệu chỉnh thành SEG mới & Bước 1.5, Mục~\ref{sec:reading-flow} & Chưa kiểm chứng \\
 FR7 & Khử định danh theo cơ chế fail-closed cho dữ liệu nghiên cứu và dữ liệu rời bệnh viện & Mục~\ref{sec:archdeid} & Đạt \\
 FR8 & Gán nhãn từ bản nháp, lưu phiên bản nhãn, phân xử nhãn & Luồng 3 & Đạt qua API \\
 FR9 & Huấn luyện trên bộ dữ liệu đóng băng; chỉ mô hình đã phê duyệt được dùng cho suy luận & Bước 3.3--3.5 & Đạt \\
@@ -130,9 +130,10 @@ cũng chỉ thấy những gì PACS đã chủ động gửi sang.
 \textbf{P4. Hệ thống hỗ trợ, không thay thế chuyên môn.} AI phục vụ hai mục đích:
 \emph{báo động} để ca nghi xuất huyết được đọc sớm hơn, và \emph{lớp phủ} (overlay)
 vùng nghi xuất huyết để bác sĩ có thêm căn cứ khi đọc hình ảnh. AI chỉ \emph{nâng} mức ưu
-tiên của ca nghi dương tính, không bao giờ hạ mức ưu tiên của ca không được gắn cờ.
-Kết quả AI luôn được hiển thị là chưa xác nhận, mặc định tắt trên viewer, và không
-bao giờ trở thành kết luận chẩn đoán nếu không có thao tác của bác sĩ. Điều này phù
+tiên của ca nghi dương tính, không bao giờ hạ mức ưu tiên của ca không được gắn cờ
+(Hình~\ref{fig:worklist}). Kết quả AI luôn được hiển thị là chưa xác nhận, không tự hiển thị khi
+bác sĩ mở ca chụp, và không bao giờ trở thành kết luận chẩn đoán nếu không có thao tác của bác sĩ
+(Hình~\ref{fig:reading-flow}). Điều này phù
 hợp với quy định coi phần mềm phục vụ chẩn đoán là trang thiết bị y tế: khi mô hình
 chưa có số lưu hành, kết quả của nó không được tự động đi vào hồ sơ bệnh án.
 
@@ -512,10 +513,11 @@ mạng nội bộ.
       không phải chờ máy chụp gửi xong toàn bộ.
 \item[1.4] HIS/RIS gửi chỉ định qua HL7. PACS dựng worklist cho máy chụp từ chỉ định,
       và dùng chính sự kiện có chỉ định mới để nạp trước các ca cũ của bệnh nhân.
-\item[1.5] Bác sĩ đọc hình ảnh và chẩn đoán. Khi kết quả AI có sẵn (Luồng 2), lớp phủ xuất
-      hiện trên viewer dưới dạng kết quả chưa xác nhận, và cờ ưu tiên đưa ca lên đầu
-      worklist. Bác sĩ xác nhận, sửa hoặc bỏ qua kết quả AI; chỉ kết luận do bác sĩ ký mới
-      đi vào hồ sơ bệnh án.
+\item[1.5] Bác sĩ đọc hình ảnh và chẩn đoán. Khi kết quả AI có sẵn (Luồng 2), cờ ưu tiên đưa
+      ca lên trước các ca không có cờ, nhưng lớp phủ không tự hiển thị: bác sĩ đọc độc lập trước,
+      và khi bác sĩ chọn hiển thị kết quả AI, mô-đun hỏi bác sĩ đã tự đọc ca chụp hay chưa rồi ghi
+      câu trả lời vào nhật ký (Mục~\ref{sec:reading-flow}). Bác sĩ xác nhận, sửa hoặc bác bỏ kết
+      quả AI; chỉ kết luận do bác sĩ ký mới đi vào hồ sơ bệnh án.
 \end{description}
 
 \subsubsection*{Luồng 2: suy luận AI.} PACS xuất các chuỗi hình ảnh phù hợp sang cổng trung
@@ -690,6 +692,15 @@ trong plugin Python của Orthanc, cho mỗi ca được chọn:
       Kịch bản 2, vùng khuôn mặt được xoá khỏi thể tích trước khi dữ liệu rời bệnh viện, vì khuôn mặt có thể
       được dựng lại từ hình ảnh CT sọ não (Mục~\ref{sec:deid}). Bước này chưa được hiện thực trong nguyên mẫu.
 \end{enumerate}
+
+Hình~\ref{fig:deid-flow} thể hiện các bước trên cùng các nhánh từ chối.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_deid_flow.png}
+\caption[Khử định danh tại cổng trung gian]{Khử định danh tại cổng trung gian theo cơ chế fail-closed: bất kỳ bước nào không thành công, toàn bộ ca bị từ chối.}
+\label{fig:deid-flow}
+\end{figure}
 
 Khoá băm chỉ nằm ở vùng 30; việc tra ngược từ mã giả danh về bệnh nhân thật chỉ người quản lý
 dữ liệu (data steward) được làm, dùng khi một phát hiện ngẫu nhiên trong quá trình nghiên
@@ -923,6 +934,15 @@ mất khi nút đó gặp sự cố. Từ các đặc điểm trên, ba quy tắ
 \item \textbf{Kết quả không phụ thuộc vào tác vụ của Orthanc.} Đối tượng SEG được gửi tới PACS bằng lệnh
       C-STORE đồng bộ, và worker chủ động gửi lại khi lời gọi thất bại.
 \end{enumerate}
+
+Hình~\ref{fig:job-states} thể hiện các trạng thái của một tác vụ theo ba quy tắc trên.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/fig_job_states.png}
+\caption[Trạng thái của một tác vụ AI]{Trạng thái của một tác vụ AI khi cổng trung gian chạy nhiều nút.}
+\label{fig:job-states}
+\end{figure}
 
 Mọi nút sử dụng chung một cấu hình. Các lần nâng cấp làm thay đổi lược đồ cơ sở dữ liệu của Orthanc đòi hỏi
 dừng toàn bộ các nút; trong khoảng thời gian đó, chức năng AI tạm ngừng trong khi hoạt động đọc hình ảnh không bị
@@ -1299,6 +1319,40 @@ triển.}
 \label{fig:slicer-ws}
 \end{figure}
 
+\subsubsection{Quy trình đọc và kiểm soát thiên lệch tự động hoá}
+\label{sec:reading-flow}
+
+Thiên lệch tự động hoá (automation bias) là xu hướng người dùng tin vào kết quả của hệ thống tự động
+hơn vào nhận định của chính mình, kể cả khi kết quả đó sai. Nếu mặt nạ của AI hiển thị ngay khi mở ca
+chụp, bác sĩ có xu hướng tìm kiếm trong vùng AI khoanh và bỏ sót tổn thương ở ngoài vùng đó. Vì vậy,
+mô-đun ICH Triage áp dụng quy trình tại Hình~\ref{fig:reading-flow}: khi bác sĩ mở ca chụp, mặt nạ của
+AI được tải về nhưng không hiển thị; bác sĩ đọc độc lập trước; khi bác sĩ chọn hiển thị kết quả AI, mô-đun
+hỏi bác sĩ đã tự đọc ca chụp hay chưa và ghi câu trả lời cùng thời điểm vào nhật ký. Câu hỏi này không
+chặn việc hiển thị, vì trong ca cấp cứu bác sĩ có thể cần xem kết quả AI ngay, nhưng dữ liệu ghi nhận cho
+phép đo tỷ lệ bác sĩ xem kết quả AI trước khi tự đọc và phát hiện xu hướng phụ thuộc vào AI theo thời gian.
+
+\begin{sidewaysfigure}
+\centering
+\includegraphics[width=\linewidth]{figures/fig_reading_flow.png}
+\caption[Quy trình đọc một ca chụp có kết quả AI]{Quy trình đọc một ca chụp có kết quả AI. Lớp phủ AI không tự hiển thị; trước khi hiển
+thị, mô-đun hỏi bác sĩ đã tự đọc ca chụp hay chưa và ghi câu trả lời vào nhật ký.}
+\label{fig:reading-flow}
+\end{sidewaysfigure}
+
+Cờ ưu tiên của AI chỉ có tác dụng nâng (Hình~\ref{fig:worklist}). Ca nghi xuất huyết được đưa lên ngay
+sau các ca có chỉ định khẩn; các ca còn lại giữ nguyên mức ưu tiên và thứ tự tương đối, và chỉ lùi vị trí
+khi có ca được đưa lên phía trước. Kết quả âm tính, chưa có kết quả hoặc không phân tích được không bao
+giờ làm giảm mức ưu tiên của một ca, vì một kết quả âm tính giả khi đó sẽ trực tiếp làm chậm việc đọc một
+ca xuất huyết.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_worklist.png}
+\caption[Sắp xếp worklist theo cờ ưu tiên của AI]{Sắp xếp worklist theo cờ ưu tiên của AI. Cờ AI chỉ nâng ca nghi xuất huyết lên;
+các ca còn lại giữ nguyên mức ưu tiên và thứ tự tương đối.}
+\label{fig:worklist}
+\end{figure}
+
 Bản hiệu chỉnh của bác sĩ luôn được lưu thành một đối tượng SEG mới, trong khi mặt nạ của AI được giữ
 nguyên. Do đó PACS lưu trữ đồng thời cả hai phiên bản, cho phép đối chiếu về sau giữa kết quả của AI và kết
 luận của bác sĩ. UID của mặt nạ AI được tính tất định từ chuỗi hình ảnh và phiên bản mô hình, vì vậy việc chạy lại
@@ -1375,7 +1429,16 @@ standard) của ca đó. Vì vậy, mỗi ca chụp xuất hiện đúng một l
 một bệnh nhân được xếp vào cùng một tập (huấn luyện, kiểm định hoặc kiểm tra) để tránh rò rỉ dữ liệu. Mỗi lần huấn luyện đóng băng một danh sách các cặp CT và
 nhãn đã duyệt, kèm phiên bản của quy tắc khử định danh, sau đó công bố mô hình lên registry ở trạng thái ứng
 viên. Chỉ phiên bản được bác sĩ và nhóm AI phê duyệt mới trở thành \texttt{hemorrhage\_\allowbreak approved}, và mỗi đối
-tượng SEG ghi lại phiên bản mô hình đã tạo ra nó.
+tượng SEG ghi lại phiên bản mô hình đã tạo ra nó. Hình~\ref{fig:lifecycle} tóm tắt vòng đời của nhãn và của mô
+hình.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_lifecycle.png}
+\caption[Vòng đời của nhãn và của mô hình]{Vòng đời của nhãn và của mô hình: chỉ nhãn đã phân xử được đưa vào bộ dữ liệu đóng băng, và chỉ mô hình đã được phê duyệt phục vụ suy luận.}
+\label{fig:lifecycle}
+\end{figure}
+
 
 \subsection{Vị trí và thời hạn lưu trữ dữ liệu}
 
@@ -1501,6 +1564,15 @@ của bệnh viện, nên cần được đo trên mô hình đã chọn trướ
       nội bộ và gửi cờ ưu tiên tới HIS/RIS (HL7 ORU hoặc FHIR) để ca được đưa lên đầu
       worklist. Ca không được gắn cờ giữ nguyên vị trí trong worklist.
 \end{description}
+
+Hình~\ref{fig:seq-triage} thể hiện thứ tự các lời gọi của Luồng 2 trong kịch bản này.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_seq_triage.png}
+\caption[Sơ đồ tuần tự của Luồng 2 trong Kịch bản 1]{Sơ đồ tuần tự của Luồng 2 trong Kịch bản 1: cờ ưu tiên được gửi trước, đối tượng SEG và SR được gửi sau, và lớp phủ không tự hiển thị trên viewer.}
+\label{fig:seq-triage}
+\end{figure}
 
 \textbf{Khi có sự cố.} Khi GPU, dịch vụ suy luận hoặc cổng ngừng hoạt động, ca chụp
 vẫn được lưu và đọc bình thường, chỉ thiếu cảnh báo và lớp phủ; viewer và worklist

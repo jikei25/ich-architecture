@@ -10,31 +10,34 @@ trữ và tới mô hình, kết quả phải được trả về đúng phần 
 nhân phải được bảo vệ theo quy định của pháp luật Việt Nam, và giải pháp phải thích ứng được với
 sự khác biệt về hạ tầng giữa các bệnh viện.
 
-Giai đoạn Đồ án chuyên ngành của đề tài trình bày cơ sở bệnh học của xuất huyết não và các chuẩn
-dữ liệu hình ảnh y khoa (DICOM, DICOMweb, HL7, FHIR); khảo sát các phương pháp phần mềm đưa kết quả AI vào quy trình chẩn đoán
-và lựa chọn phương pháp cho nền tảng; khảo sát các giải pháp phần mềm hiện có và phân tích
-ưu, nhược điểm của chúng; đặc tả các ngữ cảnh bệnh viện cùng khung pháp lý liên quan; và đề xuất
-kiến trúc phần mềm phù hợp với từng ngữ cảnh. Kiến trúc đề xuất gồm năm tầng được phân tách thành
-các vùng mạng độc lập (lâm sàng, suy luận AI, nghiên cứu AI, dữ liệu và đám mây) và hai kịch bản
-triển khai, phân biệt theo vị trí đặt GPU: trong mạng nội bộ bệnh viện, hoặc tại một cơ sở thứ hai
-chỉ tiếp nhận dữ liệu đã khử định danh. Trong kiến trúc này, PACS dcm4chee lưu giữ hồ sơ lâm sàng;
-cổng trung gian Orthanc tiếp nhận bản sao ca chụp do PACS chủ động gửi, kích hoạt quá trình suy luận
-và là điểm khử định danh duy nhất; MONAI Label được triển khai thành hai máy chủ từ cùng một ứng
-dụng, gồm một máy chủ suy luận phục vụ mọi ca chụp và một máy chủ nghiên cứu phục vụ gán nhãn và
-huấn luyện; 3D Slicer đóng vai trò trạm đọc của bác sĩ và công cụ của người gán nhãn.
+Đề tài hướng tới một nền tảng phần mềm đưa kết quả phân tích của AI vào quy trình chẩn đoán hình ảnh sẵn
+có của bệnh viện: mỗi ca CT sọ não được phân tích tự động ngay sau khi chụp, ca nghi xuất huyết được ưu tiên
+đọc trước, vùng nghi ngờ được hiển thị trên phần mềm đọc hình ảnh để bác sĩ xác nhận hoặc hiệu chỉnh, và các
+bản hiệu chỉnh được sử dụng để cải tiến mô hình. Giai đoạn Đồ án chuyên ngành tập trung vào khảo sát và thiết
+kế: trình bày cơ sở bệnh học và các chuẩn dữ liệu hình ảnh y khoa; khảo sát các phương pháp phần mềm tích hợp
+AI vào quy trình chẩn đoán cùng các giải pháp hiện có trên thế giới; phân tích các ngữ cảnh bệnh viện tại Việt
+Nam và khung pháp lý về bảo vệ dữ liệu; và đề xuất kiến trúc phần mềm phù hợp với từng ngữ cảnh.
 
-Các thành phần cốt lõi của kiến trúc đã được kiểm chứng sơ bộ trên môi trường staging triển khai
-bằng Docker với bộ dữ liệu công khai CT-ICH. Kết quả cho thấy ca chụp được luân chuyển từ PACS qua
-cổng trung gian tới máy chủ suy luận và trở về PACS dưới dạng DICOM SEG; mặt nạ trả về được bảo
-toàn trên lưới hình ảnh gốc; bản khử định danh của hình ảnh và mặt nạ tương ứng vẫn khớp nhau nhờ quy tắc
-thay thế UID bằng hàm băm có khoá; mỗi lần lưu nhãn tạo một phiên bản mới mà không ghi đè phiên bản
-trước; và chỉ phiên bản mô hình đã được phê duyệt mới được dùng cho suy luận, với khả năng thay thế
-mà không cần khởi động lại dịch vụ. Quá trình kiểm chứng đồng thời phát hiện một lỗ hổng trong thiết
-kế ban đầu: khi máy chủ gán nhãn truy xuất trực tiếp từ cổng trung gian, người gán nhãn có thể tải
-được hình ảnh còn định danh. Thiết kế vì vậy được điều chỉnh bằng cách tách một kho nhãn riêng chỉ chứa
-dữ liệu đã khử định danh. Do mô hình sử dụng trong thử nghiệm là một mạng nhỏ được huấn luyện trên
-CPU, kết quả chỉ chứng minh tính đúng đắn của luồng dữ liệu, chưa phản ánh chất lượng chẩn đoán; bố
-trí hai phòng máy, cân bằng tải và chuyển đổi dự phòng hiện vẫn ở mức thiết kế.
+Kiến trúc đề xuất dựa trên ba nguyên tắc. Thứ nhất, việc đọc hình ảnh lâm sàng không phụ thuộc vào AI: hệ
+thống lưu trữ và truyền hình ảnh (PACS) chủ động gửi một bản sao ca chụp sang khối AI, và kết quả AI được trả
+về PACS dưới dạng đối tượng DICOM chuẩn, do đó khi khối AI ngừng hoạt động, bác sĩ vẫn đọc hình ảnh bình
+thường. Thứ hai, dữ liệu còn định danh không rời khỏi bệnh viện và không đi vào vùng nghiên cứu: mọi dữ liệu
+phục vụ gán nhãn, huấn luyện hoặc xử lý bên ngoài bệnh viện đều đi qua một điểm khử định danh duy nhất. Thứ
+ba, cùng một tập thành phần được cấu hình cho các bệnh viện khác nhau: kiến trúc gồm năm tầng tách thành các
+vùng mạng riêng, với hai kịch bản triển khai theo vị trí đặt GPU, trong bệnh viện hoặc tại một cơ sở bên
+ngoài chỉ tiếp nhận dữ liệu đã khử định danh, và một cấu hình tối giản cho cơ sở tuyến huyện chưa có PACS.
+Các thành phần được hiện thực bằng phần mềm mã nguồn mở tuân theo chuẩn mở, gồm dcm4chee làm PACS, Orthanc làm
+cổng trung gian giữa PACS và khối AI, MONAI Label cho suy luận và gán nhãn, và 3D Slicer làm phần mềm đọc
+hình ảnh.
+
+Các thành phần cốt lõi đã được kiểm chứng sơ bộ trên một môi trường thử nghiệm với bộ dữ liệu công khai
+CT-ICH. Kết quả cho thấy ca chụp đi trọn vòng từ PACS tới khối AI và trở về PACS dưới dạng mặt nạ phân đoạn
+hiển thị đúng vị trí trên hình ảnh gốc; dữ liệu đã khử định danh vẫn liên kết đúng với nhãn tương ứng; mỗi
+lần hiệu chỉnh nhãn được lưu thành một phiên bản mới; và chỉ mô hình đã được phê duyệt mới được sử dụng cho
+suy luận. Kết quả kiểm chứng đồng thời xác lập yêu cầu vùng nghiên cứu chỉ được truy xuất một kho nhãn riêng
+chứa dữ liệu đã khử định danh. Do mô hình thử nghiệm là một mạng nhỏ được huấn luyện trên CPU, kết quả chỉ
+chứng minh tính đúng đắn của luồng dữ liệu, chưa phản ánh chất lượng chẩn đoán; các cơ chế sẵn sàng cao hiện
+vẫn ở mức thiết kế.
 
 \medskip
 \noindent\textbf{Từ khoá:} xuất huyết não, CT sọ não, PACS, DICOM, kiến trúc phần mềm, MONAI Label,

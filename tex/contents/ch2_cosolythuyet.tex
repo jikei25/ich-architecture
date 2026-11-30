@@ -436,4 +436,13 @@ phân đoạn mang mã thuật ngữ chuẩn (chẳng hạn mã SNOMED CT cho ``
 toán đã tạo ra nó, bao gồm tên, phiên bản và loại thuật toán (tự động hoặc thủ công). Thể tích của từng
 phân nhóm xuất huyết có thể được ghi vào một đối tượng \emph{Structured Report} (SR) theo mẫu TID 1500.
 Nhờ đó, kết quả AI là dữ liệu DICOM chuẩn, được PACS lưu trữ cùng ca chụp và được mọi viewer hỗ trợ
-SEG hiển thị mà không cần định dạng riêng.
+SEG hiển thị mà không cần định dạng riêng. Hình~\ref{fig:pipe-nifti} tóm tắt toàn bộ chuỗi
+chuyển đổi cùng các điểm kiểm tra.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_pipe_nifti.png}
+\caption[Chuyển đổi DICOM, NIfTI, mặt nạ và DICOM SEG]{Chuyển đổi từ chuỗi DICOM sang thể tích NIfTI, qua mô hình, và trở lại thành DICOM SEG, cùng các điểm kiểm tra.}
+\label{fig:pipe-nifti}
+\end{figure}
+

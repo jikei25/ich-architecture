@@ -4,8 +4,8 @@
 Chương này khảo sát các giải pháp phần mềm hiện có và các ngữ cảnh triển khai mà kiến trúc của đề tài phải đáp
 ứng. Mục~\ref{sec:solutions} đáp ứng yêu cầu Y4, khảo sát các hệ thống PACS thương mại và mã nguồn mở, các viewer,
 các thành phần mã nguồn mở chuyên biệt, các nền tảng hình ảnh y khoa trên đám mây, các phần mềm AI thương mại phát hiện
-xuất huyết não cùng bằng chứng đánh giá độc lập và hạn chế khi áp dụng tại Việt Nam, bối cảnh trong nước và đề tài
-liên quan BrainHem Assist. Mục~\ref{sec:solutions-analysis} đáp ứng yêu cầu Y5, phân tích điểm mạnh, điểm yếu
+xuất huyết não cùng bằng chứng đánh giá độc lập và hạn chế khi áp dụng tại Việt Nam, và bối cảnh trong
+nước. Mục~\ref{sec:solutions-analysis} đáp ứng yêu cầu Y5, phân tích điểm mạnh, điểm yếu
 của các nhóm giải pháp và khoảng trống mà đề tài hướng tới. Mục~\ref{sec:contexts} đáp ứng yêu cầu Y6, đặc tả
 cấu trúc hệ thống bệnh viện Việt Nam, các chiều phân biệt và ba mẫu bối cảnh điển hình, từ đó dẫn tới các kịch bản
 triển khai ở Chương~\ref{chap:architecture}. Mục~\ref{sec:legal} phân tích khung pháp lý về bảo vệ dữ liệu bệnh
@@ -425,26 +425,6 @@ phòng khám phần lớn vẫn gặp trở ngại về chi phí đầu tư và 
 là khoảng trống mà một giải pháp xây dựng trên nền tảng mã nguồn mở có thể lấp
 đầy.
 
-\subsection{Đề tài liên quan tại Trường Đại học Bách khoa}
-\label{sec:brainhem}
-
-Đồ án tốt nghiệp ``Phát triển giải pháp dự đoán xuất huyết não dựa trên dữ liệu ảnh y khoa'' của Lê Quang
-Nguyên, Dương Gia Lâm và Nguyễn Tuấn Kiệt, cùng giảng viên hướng dẫn, xây dựng nguyên mẫu BrainHem Assist
-\cite{brainhem2026}. Nguyên mẫu gồm một ứng dụng web để xem CT và chỉnh nhãn, một máy chủ quản lý ca chụp và tác
-vụ AI, mô hình phân đoạn BiGRU--DE-UNeXt, cùng chức năng quản lý phiên bản nhãn, bộ dữ liệu và mô hình. Mô hình
-đạt hệ số Dice macro 0,5239 trên 36 ca dương tính của CT-ICH, và đường trao đổi DICOM được kiểm tra với Orthanc
-trên một ca chụp. Theo chính báo cáo của đề tài, BrainHem Assist là một nguyên mẫu nghiên cứu, không được xem là
-hệ thống PACS và chưa được nghiệm thu với PACS của bệnh viện.
-
-Hai đề tài có chung bài toán nhưng khác nhau về trọng tâm. BrainHem Assist tập trung vào mô hình phân đoạn và một
-ứng dụng độc lập, trong đó AI được gọi khi người dùng yêu cầu mặt nạ gợi ý. Đề tài này tập trung vào việc tích hợp
-AI vào hạ tầng hình ảnh của bệnh viện: PACS chủ động đẩy bản sao ca chụp, AI chạy tự động trên mọi ca trước khi
-bác sĩ mở ca chụp, kết quả quay về PACS dưới dạng DICOM chuẩn, đồng thời kiến trúc xử lý khử định danh, sẵn sàng
-cao, khung pháp lý và sự khác biệt giữa các ngữ cảnh bệnh viện. Hai đề tài vì vậy bổ sung cho nhau: một mô hình
-như BiGRU--DE-UNeXt, vốn đã nhận đầu vào NIfTI, có thể được đóng gói theo hợp đồng ``thể tích NIfTI ở đầu vào,
-mặt nạ cùng lưới ở đầu ra'' (Mục~\ref{sec:aicontract}) để vận hành trong kiến trúc đề xuất mà không thay đổi các
-tầng khác.
-
 \section{Phân tích các giải pháp hiện có}
 \label{sec:solutions-analysis}
 
@@ -538,7 +518,6 @@ KHEOPS & Chia sẻ ca chụp bằng token phạm vi hẹp; DICOMweb; tích hợp
 Karnak & Khử định danh theo hồ sơ PS3.15, cấu hình qua giao diện & Chỉ giải quyết khâu khử định danh và định tuyến \\
 MONAI Label & Máy chủ gán nhãn có AI hỗ trợ; học chủ động và huấn luyện; tiếp nhận lời gọi suy luận từ chương trình khác; nguồn dữ liệu là DICOMweb & Không có hàng đợi, xử lý theo lô hay cơ chế sẵn sàng cao của máy chủ suy luận chuyên dụng; truy xuất được mọi chuỗi hình ảnh trên máy chủ DICOMweb được cấu hình \\
 Phần mềm AI phân loại ưu tiên xuất huyết não (Aidoc, RapidAI, Viz.ai, Qure.ai) & Đã được cấp phép và có bằng chứng đánh giá lâm sàng; tích hợp sẵn với PACS và danh sách đọc & Mô hình đóng, không cho phép huấn luyện lại tại chỗ; phần lớn chỉ đưa ra thông báo; thường xử lý trên hạ tầng đám mây của nhà cung cấp; chưa có bằng chứng đánh giá trên dữ liệu Việt Nam (Mục~\ref{sec:ai-products-vn}) \\
-BrainHem Assist (ĐATN, HCMUT) & Mô hình phân đoạn và ứng dụng xem, chỉnh nhãn tích hợp; quản lý phiên bản nhãn, bộ dữ liệu, mô hình & Nguyên mẫu nghiên cứu; AI chạy theo yêu cầu người dùng; chưa tích hợp với PACS bệnh viện \\
 MONAI Deploy Informatics Gateway & Tiếp nhận DIMSE, DICOMweb, FHIR; phát sự kiện; trả kết quả về PACS & Hướng tới quy trình AI; phụ thuộc hàng đợi thông điệp và kho đối tượng \\
 Dịch vụ đám mây (AWS HealthImaging, Google Cloud Healthcare API, Azure DICOM) & Không phải vận hành hạ tầng lưu trữ; tự mở rộng; DICOMweb & Dữ liệu rời khỏi bệnh viện; ràng buộc chuyển dữ liệu xuyên biên giới; phụ thuộc đường truyền và nhà cung cấp \\
 \end{longtable}
