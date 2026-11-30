@@ -10,7 +10,7 @@ window.SEQ.s1 = [
     title: "Scenario 1: scan to diagnosis with AI triage",
     summary: "From the order to the diagnosis, including what the radiologist sees in the viewer and the RIS worklist. Reading (red) and AI triage (violet) run <b>in parallel</b>: the radiologist never waits for the AI.",
     groups: {
-      clin: { label: "Clinical · VLAN 10–20", color: "blue" },
+      clin: { label: "Clinical · VLAN 10 · 15 · 20", color: "blue" },
       ai: { label: "AI inference · VLAN 30", color: "violet" },
       data: { label: "Data · VLAN 50 / 80", color: "emerald" }
     },

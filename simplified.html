@@ -176,7 +176,7 @@ footer{margin-top:56px;padding-top:16px;border-top:1px solid var(--border);font-
 <h2 class="sec" id="layers"><span class="n">2</span>The three layers</h2>
 <p>Each layer is a separate network zone (VLAN). Traffic between zones is blocked by default and allowed only for the connections drawn in the diagram.</p>
 <div class="grid">
-  <div class="card c-blue"><div class="v tc-blue">VLAN 10–20</div><h4>Clinical</h4><p>The scanner, the PACS (dcm4chee) and the radiologist viewer. The path from the scanner to the viewer stays inside this layer.</p></div>
+  <div class="card c-blue"><div class="v tc-blue">VLAN 10 · 15 · 20</div><h4>Clinical</h4><p>The scanner, the PACS (dcm4chee) and the radiologist viewer. The path from the scanner to the viewer stays inside this layer.</p></div>
   <div class="card c-violet"><div class="v tc-violet">VLAN 30</div><h4>AI inference</h4><p>The Orthanc gateway, with the AI worker running inside it as a plugin, and the MONAI Label server on the GPU. The gateway is the only receiver of PACS exports and the only AI-side system that talks to the PACS. The layer is best-effort: if it stops, doctors read in normal order.</p></div>
   <div class="card c-emerald"><div class="v tc-emerald">VLAN 50</div><h4>Data</h4><p>Two stores shared by the PACS and the gateway: SeaweedFS holds the image files and PostgreSQL holds the indexes, each in its own bucket or database.</p></div>
 </div>

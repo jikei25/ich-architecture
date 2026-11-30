@@ -26,7 +26,8 @@ khi khởi động.
 
 Các yêu cầu của nền tảng được rút ra từ quy trình lâm sàng (Mục~\ref{sec:clinical}), các phương pháp đã lựa
 chọn (Mục~\ref{sec:selection}), các ngữ cảnh bệnh viện (Mục~\ref{sec:contexts}) và khung pháp lý
-(Mục~\ref{sec:legal}). Bảng~\ref{tab:actors} liệt kê các tác nhân tương tác với nền tảng.
+(Mục~\ref{sec:legal}). Bảng~\ref{tab:actors} liệt kê các tác nhân tương tác với nền tảng; vị trí làm việc
+của từng tác nhân được thể hiện tại Hình~\ref{fig:physical}.
 
 \begin{table}[H]
 \centering
@@ -383,9 +384,55 @@ Dữ liệu & Lưu file hình ảnh, chỉ mục, cấu hình & Ảnh hưởng t
 \section{Phân vùng mạng và giao diện}
 \label{sec:network}
 
-Mỗi tầng là một vùng mạng riêng (VLAN). Lưu lượng giữa các vùng mặc định bị chặn bởi
-tường lửa nội bộ, và chỉ những kết nối trong Bảng~\ref{tab:interfaces} được mở, theo
-đúng chiều khởi tạo ghi trong bảng. Hai điểm đáng chú ý: cổng trung gian không có
+Năm tầng được ánh xạ vào tám vùng mạng (VLAN) theo Bảng~\ref{tab:vlans}. Tầng lâm sàng được tách thành ba
+VLAN và tầng nghiên cứu được tách thành hai VLAN, vì các thiết bị trong cùng một tầng mang mức rủi ro khác nhau:
+máy CT là thiết bị y tế do nhà sản xuất quản lý và thường không được cập nhật bản vá, máy trạm là thiết bị do người
+dùng trực tiếp sử dụng và có nguy cơ nhiễm mã độc qua thư điện tử hoặc thiết bị lưu trữ di động, còn máy chủ được
+quản trị tập trung. Việc tách theo mức rủi ro bảo đảm một máy trạm bị nhiễm mã độc không truy cập được trực tiếp
+máy CT, tầng AI hay tầng dữ liệu.
+
+\begin{table}[H]
+\centering
+\small
+\setstretch{1}
+\begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{3.2cm} Y@{}}
+\toprule
+\textbf{VLAN} & \textbf{Thành phần} & \textbf{Vị trí vật lý} & \textbf{Lý do tách} \\
+\midrule
+10 & Máy CT, máy điều khiển CT & Phòng chụp CT & Thiết bị y tế ít được cập nhật bản vá; chỉ được gửi DICOM tới PACS \\
+15 & Máy trạm đọc hình ảnh (3D Slicer) & Phòng đọc của khoa chẩn đoán hình ảnh & Máy do người dùng trực tiếp sử dụng; chỉ truy cập máy chủ qua reverse proxy sau khi đăng nhập \\
+20 & PACS, Keycloak, reverse proxy & Phòng máy chủ A, bản sao tại phòng B & Máy chủ nằm trên đường đọc hình ảnh \\
+30 & Cổng trung gian, AI worker, máy chủ suy luận GPU, kho khoá & Phòng máy chủ A, bản sao tại phòng B & Xử lý dữ liệu còn định danh bằng mã nguồn thay đổi thường xuyên; được cách ly để sự cố của tầng AI không ảnh hưởng tới PACS \\
+40 & Kho nhãn, registry & Phòng máy chủ A & Chỉ chứa dữ liệu đã khử định danh; kết nối VPN từ phòng thí nghiệm kết thúc tại vùng này \\
+45 & Máy trạm gán nhãn và duyệt nhãn & Phòng nghiên cứu trong bệnh viện & Chỉ truy cập vùng 40 và máy chủ nghiên cứu, không truy cập hệ thống lâm sàng \\
+50 & PostgreSQL, OpenLDAP, etcd, cổng sao lưu & Phòng máy chủ A và B; nút chứng kiến tại địa điểm thứ ba & Chỉ được truy cập bởi các máy chủ sở hữu dữ liệu \\
+80 & SeaweedFS & Phòng máy chủ A và B & Tách lưu lượng lưu trữ dung lượng lớn khỏi lưu lượng lâm sàng \\
+\bottomrule
+\end{tabularx}
+\caption{Các vùng mạng, vị trí vật lý và lý do tách.}
+\label{tab:vlans}
+\end{table}
+
+VLAN là phân vùng logic, không gắn với một phòng (Hình~\ref{fig:physical}). Hình này đồng thời thể hiện các lời gọi giữa
+các thành phần, qua đó cho thấy mỗi lời gọi đi qua những phòng và VLAN nào, và chức năng nào bị ảnh hưởng khi một phòng
+ngừng hoạt động. Máy trạm đọc và máy điều khiển CT cùng
+thuộc khoa chẩn đoán hình ảnh nhưng ở hai VLAN khác nhau, còn PACS và máy chủ GPU cùng đặt trong phòng máy chủ A nhưng
+thuộc hai VLAN khác nhau. Mọi kết nối giữa các VLAN mặc định bị từ chối, trừ các kết nối được liệt kê. Ngoài khuôn viên
+bệnh viện chỉ có nút chứng kiến tại địa điểm thứ ba, máy chủ nghiên cứu tại phòng thí nghiệm và các bản sao lưu trên
+đám mây.
+
+\begin{sidewaysfigure}
+\centering
+\includegraphics[width=\linewidth]{figures/fig_physical.png}
+\caption[Vị trí vật lý và các lời gọi giữa các thành phần]{Vị trí vật lý của thiết bị, máy chủ và người dùng theo Kịch bản 1, cùng các lời gọi giữa
+các thành phần. Mũi tên đánh số là các bước của Luồng 1 đến Luồng 4 (Mục~\ref{sec:flow}); nhãn trên mỗi khối là VLAN của
+thiết bị. Số VLAN và tên phòng là giá trị tham chiếu, cần được thay
+bằng quy hoạch của bệnh viện.}
+\label{fig:physical}
+\end{sidewaysfigure}
+
+Lưu lượng giữa các vùng mặc định bị chặn bởi tường lửa nội bộ, và chỉ những kết nối trong Bảng~\ref{tab:interfaces}
+được mở, theo đúng chiều khởi tạo ghi trong bảng; Hình~\ref{fig:vlan-matrix} tóm tắt các kết nối này theo cặp VLAN. Hai điểm đáng chú ý: cổng trung gian không có
 đường nào tới cổng DICOM chính hay giao diện web của PACS, chỉ tới một AE riêng nhận
 kết quả; và vùng nghiên cứu không có kết nối nào tới cổng: cổng chủ động ghi bản đã khử định danh sang
 kho nhãn thuộc vùng 40, và máy chủ nghiên cứu chỉ truy xuất kho nhãn.
@@ -423,6 +470,14 @@ PostgreSQL & Cổng sao lưu & pgBackRest, TLS & WAL và bản sao lưu đầy �
 Cổng sao lưu & Đám mây & HTTPS 443, chỉ chiều ra & Bản sao lưu đã mã hoá, nhật ký truy vết \\
 \end{longtable}
 }
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_vlan_matrix.png}
+\caption[Các kết nối được phép giữa các VLAN]{Các kết nối được phép giữa các VLAN. Hàng là phía khởi tạo kết nối, cột là đích; ô trống là kết nối bị
+tường lửa nội bộ chặn.}
+\label{fig:vlan-matrix}
+\end{figure}
 
 AE title của DICOM chỉ là \emph{định danh}, không phải \emph{xác thực}: bất kỳ máy nào
 cũng có thể tự xưng một AE title đã được chấp nhận. Nguyên mẫu xác nhận điều này và cho
@@ -1247,7 +1302,7 @@ tiếp và tác vụ huấn luyện \cite{monailabel}. Đề tài phát triển 
 này thành hai máy chủ, chỉ khác nhau về tham số cấu hình (Hình~\ref{fig:slicer-monai},
 Bảng~\ref{tab:two-servers}). Việc tách thành hai máy chủ không làm tăng dung lượng lưu trữ, vì không máy chủ
 nào lưu hình ảnh CT lâu dài; chi phí đánh đổi là một tiến trình bổ sung và một bản mô hình bổ sung trong bộ nhớ.
-Đổi lại, dữ liệu còn định danh (vùng mạng 30) và người gán nhãn (vùng mạng 40) không bao giờ cùng xuất hiện
+Đổi lại, dữ liệu còn định danh (vùng mạng 30) và người gán nhãn (vùng mạng 45) không bao giờ cùng xuất hiện
 trong một tiến trình, đồng thời một tác vụ huấn luyện hoặc một lần khởi động lại ở phía nghiên cứu không thể
 làm gián đoạn chức năng phân loại ưu tiên.
 

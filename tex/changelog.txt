@@ -11,3 +11,5 @@
 # 29/11/2026 (Vinh): Chương 3 khảo sát phương pháp phần mềm thay cho khảo sát mô hình; mục Lựa chọn thành phần có bảng so sánh cho PACS, cổng trung gian, kho đối tượng, chuyển đổi dự phòng, sao lưu, viewer và khối AI; quy tắc một nhãn cho mỗi ca (nhiễu nhãn, phân xử nhãn)
 
 # 30/11/2026 (Vinh): Yêu cầu chức năng, phi chức năng và truy vết tới thiết kế; cấu hình tối giản cho bối cảnh C; so sánh với BrainHem Assist; thống nhất ngân sách độ trễ; xoá vùng khuôn mặt khi dữ liệu rời bệnh viện; môi trường đo của nguyên mẫu; lịch trình và phân công công việc giai đoạn 2
+
+# 30/11/2026 (Vinh): Sơ đồ vị trí vật lý (phòng chụp CT, phòng đọc, phòng nghiên cứu, hai phòng máy chủ, địa điểm thứ ba, lab, cloud) kèm người dùng; tầng lâm sàng tách thành VLAN 10/15/20 và tầng nghiên cứu thành VLAN 40/45 theo mức rủi ro thiết bị; ma trận kết nối được phép giữa các VLAN

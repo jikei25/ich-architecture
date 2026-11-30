@@ -209,7 +209,7 @@ ol.flow>li.f-dec{--fc:var(--violet);--fp:""}
 <h2 class="sec" id="dicom"><span class="n">2</span>DICOM servers</h2>
 <p>The question is not "Orthanc or dcm4chee". The architecture needs a DICOM server in two places, and the requirements of the two places pull in opposite directions, so each place gets the product that fits it. Running two products costs little, because both use the same PostgreSQL cluster (separate databases) and the same SeaweedFS cluster (separate buckets).</p>
 <div class="grid">
-  <div class="card c-blue"><div class="v tc-blue">VLAN 10–20 · clinical critical path</div><h4>PACS → dcm4chee</h4><p>Must be durable and standards-complete: HL7 orders to a modality worklist, rule-based export with priors, a stateless cluster with persistent task queues, storage and retention for 10 years, IHE audit, single sign-on. Changes rarely; owned by hospital IT.</p></div>
+  <div class="card c-blue"><div class="v tc-blue">VLAN 10 · 15 · 20 · clinical critical path</div><h4>PACS → dcm4chee</h4><p>Must be durable and standards-complete: HL7 orders to a modality worklist, rule-based export with priors, a stateless cluster with persistent task queues, storage and retention for 10 years, IHE audit, single sign-on. Changes rarely; owned by hospital IT.</p></div>
   <div class="card c-violet"><div class="v tc-violet">VLAN 30 · best-effort</div><h4>Gateway → Orthanc</h4><p>Must be programmable and light: run code when a study is complete, de-identify fail-closed, crop and resample into a tensor and forward it (scenario 2), serve DICOMweb to annotation, scale to N+1 nodes cheaply. Changes often; owned by the AI team.</p></div>
 </div>
 
