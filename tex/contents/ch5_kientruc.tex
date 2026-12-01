@@ -244,8 +244,8 @@ P1).
       suy luận cho mỗi ca, gán hạn chót và độ ưu tiên (ca cấp cứu trước), và loại bỏ tác
       vụ trùng khi nhiều nút cổng cùng phát sự kiện cho một ca (khoá theo Study Instance
       UID). AI worker đọc chuỗi hình ảnh từ cổng, chuyển thành một volume NIfTI, gửi tới
-      mô hình \texttt{hemorrhage\_\allowbreak approved} trên máy chủ MONAI Label, rồi dựng DICOM SEG, SR và cờ ưu tiên từ mặt nạ trả
-      về. Thành phần này là mã nguồn riêng của đề tài; trong môi trường staging, thành phần này chạy dưới
+      mô hình \texttt{hemorrhage\_\allowbreak approved} trên máy chủ MONAI Label, rồi dựng SR và cờ ưu tiên từ mặt nạ trả
+      về, cùng DICOM SEG khi mặt nạ khác rỗng. Thành phần này là mã nguồn riêng của đề tài; trong môi trường staging, thành phần này chạy dưới
       dạng plugin Python bên trong Orthanc.
 \item[Dịch vụ suy luận AI] Một máy chủ MONAI Label \cite{monailabel} chỉ vận hành mô hình
       \texttt{hemorrhage\_\allowbreak approved}, là phiên bản đã được phê duyệt trong registry và được đóng gói dưới
@@ -1329,7 +1329,8 @@ trợ sẵn OIDC. Slicer thay thế viewer chứ không thay thế PACS, vì cơ
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.85\textwidth]{figures/fig_slicer_ws.png}
-\caption[3D Slicer và mô-đun ICH Triage trên máy trạm]{3D Slicer và mô-đun ICH Triage trên máy trạm của bác sĩ. Các khối màu tím là phần do nhóm phát
+\caption[3D Slicer và mô-đun ICH Triage trên máy trạm]{3D Slicer và mô-đun ICH Triage trên máy trạm của bác sĩ. Mô-đun ghép danh sách ca từ PACS với kết quả AI
+theo Study Instance UID, nên dịch vụ kết quả AI không truy cập PACS. Các khối màu tím là phần do nhóm phát
 triển.}
 \label{fig:slicer-ws}
 \end{figure}
@@ -1571,7 +1572,7 @@ của bệnh viện, nên cần được đo trên mô hình đã chọn trướ
       (Mục~\ref{sec:aicontract}); máy chủ tiền xử lý theo đúng quy trình đã dùng khi huấn luyện, chạy
       mô hình đã duyệt trên GPU và trả về mặt nạ vùng xuất huyết. Cờ ưu
       tiên được suy ra trước từ mặt nạ; báo cáo định lượng được tạo sau.
-\item[2.4] Mặt nạ (DICOM SEG) và báo cáo (DICOM SR) kèm đủ siêu dữ liệu bắt buộc
+\item[2.4] Báo cáo (DICOM SR), và mặt nạ (DICOM SEG) khi mặt nạ khác rỗng, kèm đủ siêu dữ liệu bắt buộc
       (Mục~\ref{sec:aicontract}) trở về cổng; cổng gửi chúng vào PACS bằng C-STORE tới AE
       \texttt{AI\_RESULTS}, vốn chỉ cho phép lưu. Kết quả nằm cùng ca chụp gốc trên PACS và
       bác sĩ thấy lớp phủ trên viewer như một kết quả chưa xác nhận.
@@ -1585,7 +1586,7 @@ Hình~\ref{fig:seq-triage} thể hiện thứ tự các lời gọi của Luồn
 \begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_seq_triage.png}
-\caption[Sơ đồ tuần tự của Luồng 2 trong Kịch bản 1]{Sơ đồ tuần tự của Luồng 2 trong Kịch bản 1: cờ ưu tiên được gửi trước, đối tượng SEG và SR được gửi sau, và lớp phủ không tự hiển thị trên viewer.}
+\caption[Sơ đồ tuần tự của Luồng 2 trong Kịch bản 1]{Sơ đồ tuần tự của Luồng 2 trong Kịch bản 1: cờ ưu tiên được gửi trước, SR (và SEG khi mặt nạ khác rỗng) được gửi sau, và lớp phủ không tự hiển thị trên viewer.}
 \label{fig:seq-triage}
 \end{figure}
 
