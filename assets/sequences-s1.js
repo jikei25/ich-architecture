@@ -60,7 +60,7 @@ window.SEQ.s1 = [
       { t: "msg", from: "wrk", to: "ai", style: "ai", label: "POST /infer/hemorrhage_approved · NIfTI", detail: "The worker turns the CT series into one NIfTI volume and uploads it to hemorrhage_approved on the MONAI Label server. The MONAI server holds no PACS credentials and keeps no copy of the images." },
       { t: "msg", from: "ai", to: "ai", style: "ai", label: "validated hemorrhage model (MONAI bundle)" },
       { t: "msg", from: "ai", to: "wrk", style: "ai", ret: true, label: "mask on the same grid, one label per subtype" },
-      { t: "msg", from: "wrk", to: "wrk", style: "ai", label: "build DICOM SEG + SR, derive priority flag", detail: "One SEG segment per hemorrhage subtype, and an SR with the volume of each. The priority flag comes from the mask by probability and minimum-volume thresholds. Each result carries the model version." },
+      { t: "msg", from: "wrk", to: "wrk", style: "ai", label: "build DICOM SEG + SR, derive priority flag", detail: "An SR with the volume of each subtype, always; a SEG with one segment per subtype present, only when the mask is not empty. The priority flag comes from the mask by probability and minimum-volume thresholds. Each result carries the model version." },
       { t: "msg", from: "wrk", to: "gw", style: "ai", label: "STOW-RS SEG + SR" },
       { t: "msg", from: "gw", to: "pacs", style: "ai", label: "C-STORE SEG + SR", detail: "Only the gateway talks to the PACS. Neither the AI worker nor MONAI holds PACS credentials, not even for writing results." },
       { t: "msg", from: "wrk", to: "his", style: "ai", label: "priority flag · HL7 ORU / FHIR" },
@@ -121,7 +121,7 @@ window.SEQ.s1 = [
       { t: "end" },
 
       { t: "sep", label: "Optional · a radiologist's fix" },
-      { t: "msg", from: "pacs", to: "gw", style: "ai", label: "export rule: corrected SEG of a research study", detail: "The radiologist saved the fix to the PACS from 3D Slicer while reading. A Confirm with no edit creates no label." },
+      { t: "msg", from: "pacs", to: "gw", style: "ai", label: "export rule: corrected SEG of a research study", detail: "The radiologist saved the fix to the PACS from 3D Slicer while reading. The rule matches only SEGs whose Manufacturer is the ICH Triage module, so AI SEGs never loop back. A Confirm with no edit creates no label." },
       { t: "msg", from: "gw", to: "gw", style: "res", label: "de-identify with the same UID rule" },
       { t: "msg", from: "gw", to: "s3", style: "res", label: "file as \"radiologist, not reviewed\"" },
 

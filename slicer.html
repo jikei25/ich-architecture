@@ -270,7 +270,7 @@ h3.subh{font-size:18px;margin:26px 0 8px}
 <h2 class="sec" id="module"><span class="n">3</span>Where Slicer sits and what we build</h2>
 <p>Slicer replaces the viewer, not the PACS: its DICOM database is one workstation's cache, with no worklist, export rules, retention or audit. It talks to the PACS over DICOMweb, to the AI results service and to Keycloak.</p>
 <div class="figure">
-<svg class="flowsvg" viewBox="0 0 680 400" role="img" aria-labelledby="sl-t sl-d"><title id="sl-t">3D Slicer and the ICH Triage module on the radiologist workstation</title><desc id="sl-d">The radiologist workstation runs 3D Slicer with the ICH Triage module. Slicer reads the PACS over QIDO-RS and WADO-RS and sends corrected masks over STOW-RS. The module calls REST and listens to SSE from the AI results service, and logs in with OIDC and PKCE. The AI results service reads the study list from the PACS.</desc>
+<svg class="flowsvg" viewBox="0 0 680 400" role="img" aria-labelledby="sl-t sl-d"><title id="sl-t">3D Slicer and the ICH Triage module on the radiologist workstation</title><desc id="sl-d">The radiologist workstation runs 3D Slicer with the ICH Triage module. Slicer reads the PACS over QIDO-RS and WADO-RS and sends corrected masks over STOW-RS. The module calls REST and listens to SSE from the AI results service, and logs in with OIDC and PKCE. The module merges the PACS study list with the AI results by Study Instance UID, so the AI results service never reads the PACS.</desc>
 <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
 <rect class="wk" x="20" y="30" width="282" height="350" rx="12"/><text class="wkt" x="36" y="54">Radiologist workstation (installed)</text>
 <rect class="bxc" x="45" y="75" width="230" height="70" rx="8"/><text class="tt" x="160" y="104" text-anchor="middle">3D Slicer 5.12</text><text class="ts" x="160" y="124" text-anchor="middle">DICOM, SEG/SR, Segment Editor</text>
@@ -288,20 +288,24 @@ h3.subh{font-size:18px;margin:26px 0 8px}
 <text class="ts" x="368" y="298" text-anchor="middle">events: result, AI status</text>
 <path class="ln" d="M200 305 L200 355 L456 355" marker-end="url(#ah)"/>
 <text class="ts" x="380" y="347" text-anchor="middle">OIDC + PKCE</text>
-<path class="ln" d="M560 210 L560 124" marker-end="url(#ah)"/>
-<text class="ts" x="570" y="172">QIDO-RS</text>
 </svg>
 <p class="figcap">Grey: clinical and login flows. Violet: AI results flow. Violet boxes are what the team builds.</p>
 </div>
 <p>The ICH Triage module, designed in <a href="https://github.com/LoveTechwCat/ich-triage">ich-triage</a>, adds:</p>
 <ul>
 <li><b>Priority list and alerts</b> from the AI results service's event stream; the Qt window is updated only from the main thread.</li>
-<li><b>Open a study</b> with <code>DICOMUtils.importFromDICOMWeb</code>, the AI mask hidden after loading.</li>
+<li><b>Open a study</b> with <code>DICOMUtils.importFromDICOMWeb</code>, the AI mask hidden after loading. AI segments are found by Segment Label, never by number, because a SEG holds only the subtypes present.</li>
 <li><b>AI panel</b>: the 4 AI states, volume, model version, Confirm and Reject.</li>
 <li><b>Late mask</b>: added to the open study when its event arrives.</li>
 <li><b>Correct and save</b> in Segment Editor as a new SEG over STOW-RS; the AI mask stays.</li>
 <li><b>Login</b> with OIDC and PKCE through the system browser; the first PoC can skip it.</li>
 <li><b>Open from a web list</b> through the <code>slicer://</code> URL scheme, so a web priority list can stay.</li>
+</ul>
+<p><b>The AI results service (Triage API)</b> is built with the AI worker and reads the job table it writes (proposed, not built yet). It carries UIDs, accession numbers and AI results, never patient names. The module builds the worklist from the PACS study list and joins the results by Study Instance UID, so the service needs no PACS access:</p>
+<ul>
+<li><code>GET /api/v1/studies</code> and <code>/studies/{uid}</code>: state (queued, running, done, failed, not analysable), finding, priority, volume per subtype, model version, preprocessing hash, the SEG and SR series UIDs, and the review.</li>
+<li><code>POST /api/v1/studies/{uid}/review</code>: confirmed, rejected, or corrected with the UID of the new SEG.</li>
+<li><code>GET /api/v1/events</code>: Server-Sent Events for a new result or state, and a heartbeat every 15 s; with no heartbeat for 45 s the module shows "AI paused".</li>
 </ul>
 
 <div class="partbar" id="part-ai"><span>Part B</span>MONAI for the AI blocks (D11)</div>
@@ -378,7 +382,7 @@ h3.subh{font-size:18px;margin:26px 0 8px}
 <tr><td class="k">AI inference</td><td>AI worker + MONAI Label inference server (<code>hemorrhage_approved</code>), one per server room</td></tr>
 <tr><td class="k">Annotation and training</td><td>MONAI Label research server (<code>hemorrhage_dev</code>) on the AI team's GPU at the HCMUT lab, reaching only VLAN 40 (<a href="decisions.html#d12">D12</a>), + 3D Slicer with the MONAILabel extension</td></tr>
 <tr><td class="k">Research Orthanc (new)</td><td>De-identified CT and every label version, in VLAN 40</td></tr>
-<tr><td class="k">PACS export rules</td><td>Also corrected SEGs of research studies</td></tr>
+<tr><td class="k">PACS export rules</td><td>Also SEGs written by the ICH Triage module (Manufacturer <code>ich-triage-slicer</code>), so AI SEGs never loop back; the gateway keeps those of research studies</td></tr>
 <tr><td class="k">Model registry</td><td>Versioned bundles with metrics and approval; only an approved one serves patients</td></tr>
 <tr><td class="k">Unchanged</td><td>PACS, gateway Orthanc, SeaweedFS, PostgreSQL, backup, Keycloak</td></tr>
 </table></div>
