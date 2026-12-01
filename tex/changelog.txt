@@ -17,3 +17,5 @@
 # 30/11/2026 (Vinh): Hình ảnh giữ tại chỗ một năm thay vì 90 ngày, sau đó lớp Archive trên đám mây là bản duy nhất (nêu rõ đánh đổi với quy tắc 3-2-1); CT của tập kiểm định và tập kiểm tra được giữ lâu dài trong kho nhãn, chỉ CT của tập huấn luyện bị xoá sau khi huấn luyện
 
 # 30/11/2026 (Vinh): Quy trình đọc có kiểm soát thiên lệch tự động hoá: lớp phủ AI không tự hiển thị, hỏi bác sĩ đã tự đọc ca chụp chưa trước khi hiển thị và ghi nhật ký; sơ đồ sắp xếp worklist (cờ AI chỉ nâng, không hạ mức ưu tiên ca nào); sơ đồ tuần tự Luồng 2, chuyển đổi DICOM sang SEG, khử định danh, trạng thái tác vụ và vòng đời nhãn, mô hình
+
+# 01/12/2026 (Huy): Hợp đồng giữa tầng lâm sàng và tầng suy luận AI: SR luôn có, SEG chỉ khi mặt nạ khác rỗng; viewer tìm segment theo nhãn; dịch vụ kết quả AI (Triage API) cho mô-đun ICH Triage; quy tắc xuất chỉ khớp SEG do mô-đun ICH Triage ghi

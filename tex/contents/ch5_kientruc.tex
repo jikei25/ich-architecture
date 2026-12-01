@@ -456,7 +456,8 @@ Máy chụp CT & PACS & DICOM, 11112 (TLS nếu thiết bị hỗ trợ) & Ca ch
 HIS/RIS & PACS & HL7 v2 qua MLLP, 2575 & Thông tin bệnh nhân, chỉ định (ADT, ORM) \\
 Viewer (3D Slicer) & PACS & HTTPS, qua reverse proxy & QIDO-RS, WADO-RS; STOW-RS cho mặt nạ đã sửa; token đăng nhập được kiểm tra tại proxy \\
 Viewer (3D Slicer) & Keycloak & HTTPS & Đăng nhập OpenID Connect qua trình duyệt hệ thống (Authorization Code + PKCE), do mô-đun ICH Triage thực hiện \\
-PACS & Cổng trung gian & DICOM, 4242 & Xuất chuỗi hình ảnh, và SEG bác sĩ đã sửa của ca nghiên cứu (C-STORE), do PACS khởi tạo \\
+Viewer (3D Slicer) & Dịch vụ kết quả AI & HTTPS (REST, SSE) & Trạng thái AI và cờ ưu tiên của từng ca; xác nhận, từ chối hoặc ghi nhận bản sửa; sự kiện kết quả mới và nhịp heartbeat \\
+PACS & Cổng trung gian & DICOM, 4242 & Xuất chuỗi hình ảnh, và SEG do mô-đun ICH Triage ghi (bản sửa của bác sĩ) (C-STORE), do PACS khởi tạo \\
 Cổng trung gian & PACS (AE \texttt{AI\_RESULTS}) & DICOM, 11113 & Chỉ C-STORE kết quả AI; AE này không nhận truy vấn \\
 AI worker & Cổng trung gian & HTTP nội bộ (DICOMweb) & Nhận sự kiện ca đủ hình ảnh, đọc chuỗi hình ảnh; ghi SEG, SR (STOW-RS) \\
 AI worker & Máy chủ MONAI Label suy luận & HTTP nội bộ, \texttt{POST /infer} & Gửi volume NIfTI, nhận mặt nạ (Mục~\ref{sec:aicontract}) \\
@@ -628,9 +629,10 @@ lát mỏng, mặt phẳng trục. Nếu ca chụp không có chuỗi như vậy
 
 \textbf{Đầu ra.} Một lần suy luận sinh ra ba sản phẩm. \emph{Cờ ưu tiên}: suy ra từ mặt
 nạ bằng ngưỡng xác suất và thể tích tối thiểu, gửi ngay khi có để không phải chờ phần định
-lượng. \emph{Mặt nạ phân đoạn} (DICOM SEG): dùng làm lớp phủ trên viewer.
+lượng. \emph{Mặt nạ phân đoạn} (DICOM SEG): dùng làm lớp phủ trên viewer; chỉ được tạo
+khi mặt nạ khác rỗng, vì một đối tượng SEG không thể có không segment nào.
 \emph{Báo cáo có cấu trúc} (DICOM SR theo mẫu TID 1500): ghi thể tích vùng xuất huyết và
-các số đo, được tạo sau cờ ưu tiên.
+các số đo, được tạo sau cờ ưu tiên và luôn có, kể cả khi ca âm tính; SR là kết quả, SEG là hình minh hoạ.
 
 \textbf{Siêu dữ liệu bắt buộc.} Mỗi kết quả phải mang phiên bản mô hình, mã băm của quy
 trình tiền xử lý, thời điểm chạy và trạng thái xác nhận. Thiếu bất kỳ trường nào thì kết
@@ -645,7 +647,8 @@ nơi AI phải tự chạy khi chuỗi CT đủ hình ảnh. Trong Luồng 2, AI
 \texttt{POST /infer/hemorrhage\_approved}, tải volume NIfTI lên (tham số
 \texttt{file}) và nhận lại đúng file mặt nạ (\texttt{output=image}), nên hợp đồng ``NIfTI
 vào, mặt nạ ra'' hiện có không đổi. Mặt nạ có một nhãn cho mỗi thể xuất huyết; AI worker
-dựng DICOM SEG với một segment cho mỗi thể, SR ghi thể tích từng thể, và cờ ưu tiên.
+dựng DICOM SEG với một segment cho mỗi thể có trong mặt nạ, SR ghi thể tích từng thể, và cờ ưu tiên.
+Vì số segment thay đổi theo ca, viewer tìm segment theo nhãn (Segment Label), không theo số thứ tự.
 Mặt nạ phải nằm trên đúng lưới của thể tích đã gửi; ứng dụng MONAI của đề tài đảo ngược các bước đổi
 hướng và lấy mẫu lại trước khi trả kết quả, đồng thời ghi phiên bản mô hình vào phần đầu file NIfTI để đối
 tượng SEG có thể ghi nhận. Kết quả của \texttt{hemorrhage\_\allowbreak approved} cho mỗi ca được khử định danh cùng CT và trở thành bản nháp
@@ -659,6 +662,18 @@ cổng AI hay lưu trữ dài hạn.
 thất bại hoặc quá hạn (``không có kết quả AI''); không phân tích được (thiếu chuỗi phù
 hợp); và AI đã có kết quả, chờ bác sĩ xác nhận. Không trạng thái nào được hiển thị giống
 một kết quả âm tính.
+
+\textbf{Dịch vụ kết quả AI.} Mô-đun ICH Triage lấy các trạng thái trên từ dịch vụ kết quả AI
+(Triage API, đề xuất, chưa hiện thực), chạy cùng AI worker và đọc bảng tác vụ mà worker ghi.
+Dịch vụ trả về danh sách ca với trạng thái, kết luận, cờ ưu tiên, thể tích từng thể, phiên bản mô
+hình, mã băm tiền xử lý và UID của SEG, SR; nhận quyết định xác nhận, từ chối hoặc bản sửa của bác
+sĩ; và đẩy sự kiện qua Server-Sent Events, kèm nhịp heartbeat 15~giây. Mất heartbeat quá 45~giây,
+mô-đun hiển thị ``AI tạm dừng''. Dịch vụ chỉ mang UID và số accession, không mang tên hay mã bệnh
+nhân; các thông tin này mô-đun lấy từ PACS.
+
+\textbf{Bản sửa của bác sĩ.} Mô-đun ICH Triage lưu mặt nạ đã sửa vào PACS thành một SEG mới
+với Manufacturer \texttt{ich-triage-slicer}; SEG của AI giữ nguyên. Quy tắc xuất thứ hai của
+PACS chỉ khớp các SEG này, nên SEG của AI không bao giờ quay vòng về cổng.
 
 % ---------------------------------------------------------------------------
 \section{Khử định danh tại cổng trung gian}
