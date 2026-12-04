@@ -29,10 +29,10 @@ s.box(270, 125, 250, 64, "PACS · dcm4chee", ["archives studies and", "serves th
 s.box(820, 125, 210, 64, "3D Slicer", ["the radiologist reads", "and confirms the result"], "blue")
 s.box(440, 306, 180, 64, "Orthanc gateway", ["receives the PACS export", "and returns the results"], "violet")
 s.box(665, 306, 155, 64, "AI worker", ["runs as an Orthanc plugin"], "violet")
-s.box(875, 306, 160, 64, "MONAI Label", ["inference server, runs", "hemorrhage_approved"], "violet")
+s.box(875, 306, 160, 64, "MONAI Label Server", ["inference, runs", "hemorrhage_approved"], "violet")
 s.box(445, 466, 140, 64, "Research Orthanc", ["stores de-identified", "CT and labels"], "pink")
-s.box(610, 466, 150, 64, "Annotation PC", ["annotators label in", "3D Slicer + MONAILabel"], "pink")
-s.box(875, 466, 165, 64, "MONAI Label", ["research server, runs", "hemorrhage_dev"], "pink")
+s.box(610, 466, 150, 64, "3D Slicer", ["annotators fix drafts", "with MONAILabel"], "pink")
+s.box(875, 466, 165, 64, "MONAI Label Server", ["research, runs", "hemorrhage_dev"], "pink")
 s.box(190, 630, 150, 60, "SeaweedFS", ["stores the image files"], "emerald")
 s.box(370, 630, 170, 60, "PostgreSQL", ["holds the indexes"], "emerald")
 

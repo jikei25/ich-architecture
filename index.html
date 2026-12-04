@@ -45,7 +45,7 @@
 <main>
 
 <h2 class="sec" id="overview"><span class="n">1</span>Overview</h2>
-<p>This view keeps only the parts on the path from the scanner to the doctor and to the AI result, plus annotation and training: the PACS and its viewer, the Orthanc gateway with the AI worker inside it, the two MONAI Label servers, the research Orthanc, the annotation workstation and the two data stores behind them. Identity, HIS/RIS, backup and the cloud layer are left out, because they do not change how a study reaches the doctor or the AI. The architecture diagram below shows the full design.</p>
+<p>This view keeps only the parts on the path from the scanner to the doctor and to the AI result, plus annotation and training: the PACS and its viewer, the Orthanc gateway with the AI worker inside it, the two MONAI Label servers, the research Orthanc, 3D Slicer for annotation and the two data stores behind them. Identity, HIS/RIS, backup and the cloud layer are left out, because they do not change how a study reaches the doctor or the AI. The architecture diagram below shows the full design.</p>
 <div class="figure"><div class="figscroll"><svg id="ctx" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 810" role="img" aria-labelledby="ctx-t ctx-d">
 <title id="ctx-t">Simplified architecture: from the scanner to the AI result, with the research server</title><desc id="ctx-d">Clinical layer: the CT scanner sends each study to the dcm4chee PACS, and the radiologist reads it in 3D Slicer over DICOMweb and may save a corrected SEG back to the PACS, which exports it to the gateway with the series. AI inference layer: the PACS exports selected series to the Orthanc gateway; the AI worker, an Orthanc plugin, sends a NIfTI volume to the MONAI Label inference server and turns the mask into a SEG and SR, which the gateway returns to the PACS. Data layer: SeaweedFS stores the image files and PostgreSQL holds the indexes of the PACS, the gateway and the research Orthanc. AI research layer: the gateway stores a de-identified copy on the research Orthanc; annotators label in 3D Slicer with the MONAILabel extension, served by the MONAI Label research server, which also trains models. Only approved bundles reach the inference server.</desc>
 <defs><marker id="ctx-a" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path d="M1.5 1L8.5 5L1.5 9" fill="none" stroke="context-stroke" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
@@ -82,20 +82,20 @@
 <text class="bt" x="742.5" y="329.0" text-anchor="middle" dominant-baseline="central">AI worker</text>
 <text class="bs" x="742.5" y="347.0" text-anchor="middle" dominant-baseline="central">runs as an Orthanc plugin</text>
 <rect class="bx s-violet" x="875" y="306" width="160" height="64" rx="6"/>
-<text class="bt" x="955.0" y="321.0" text-anchor="middle" dominant-baseline="central">MONAI Label</text>
-<text class="bs" x="955.0" y="339.0" text-anchor="middle" dominant-baseline="central">inference server, runs</text>
+<text class="bt" x="955.0" y="321.0" text-anchor="middle" dominant-baseline="central">MONAI Label Server</text>
+<text class="bs" x="955.0" y="339.0" text-anchor="middle" dominant-baseline="central">inference, runs</text>
 <text class="bs" x="955.0" y="355.0" text-anchor="middle" dominant-baseline="central">hemorrhage_approved</text>
 <rect class="bx s-pink" x="445" y="466" width="140" height="64" rx="6"/>
 <text class="bt" x="515.0" y="481.0" text-anchor="middle" dominant-baseline="central">Research Orthanc</text>
 <text class="bs" x="515.0" y="499.0" text-anchor="middle" dominant-baseline="central">stores de-identified</text>
 <text class="bs" x="515.0" y="515.0" text-anchor="middle" dominant-baseline="central">CT and labels</text>
 <rect class="bx s-pink" x="610" y="466" width="150" height="64" rx="6"/>
-<text class="bt" x="685.0" y="481.0" text-anchor="middle" dominant-baseline="central">Annotation PC</text>
-<text class="bs" x="685.0" y="499.0" text-anchor="middle" dominant-baseline="central">annotators label in</text>
-<text class="bs" x="685.0" y="515.0" text-anchor="middle" dominant-baseline="central">3D Slicer + MONAILabel</text>
+<text class="bt" x="685.0" y="481.0" text-anchor="middle" dominant-baseline="central">3D Slicer</text>
+<text class="bs" x="685.0" y="499.0" text-anchor="middle" dominant-baseline="central">annotators fix drafts</text>
+<text class="bs" x="685.0" y="515.0" text-anchor="middle" dominant-baseline="central">with MONAILabel</text>
 <rect class="bx s-pink" x="875" y="466" width="165" height="64" rx="6"/>
-<text class="bt" x="957.5" y="481.0" text-anchor="middle" dominant-baseline="central">MONAI Label</text>
-<text class="bs" x="957.5" y="499.0" text-anchor="middle" dominant-baseline="central">research server, runs</text>
+<text class="bt" x="957.5" y="481.0" text-anchor="middle" dominant-baseline="central">MONAI Label Server</text>
+<text class="bs" x="957.5" y="499.0" text-anchor="middle" dominant-baseline="central">research, runs</text>
 <text class="bs" x="957.5" y="515.0" text-anchor="middle" dominant-baseline="central">hemorrhage_dev</text>
 <rect class="bx s-emerald" x="190" y="630" width="150" height="60" rx="6"/>
 <text class="bt" x="265.0" y="651.0" text-anchor="middle" dominant-baseline="central">SeaweedFS</text>
@@ -243,7 +243,7 @@
 <text class="bs" x="758" y="344" text-anchor="middle" dominant-baseline="central">transforms the mask to SEG and SR</text>
 <text class="bs" x="758" y="360" text-anchor="middle" dominant-baseline="central">sends the flag, records the result</text></g>
 <g><rect class="bx s-violet" x="1010" y="280" width="350" height="98" rx="14"/>
-<text class="bt" x="1185" y="306" text-anchor="middle" dominant-baseline="central">MONAI Label · inference server</text>
+<text class="bt" x="1185" y="306" text-anchor="middle" dominant-baseline="central">MONAI Label · inference</text>
 <text class="bs" x="1185" y="328" text-anchor="middle" dominant-baseline="central">runs hemorrhage_approved on the hospital GPU</text>
 <text class="bs" x="1185" y="344" text-anchor="middle" dominant-baseline="central">loads only an approved, frozen bundle</text>
 <text class="bs" x="1185" y="360" text-anchor="middle" dominant-baseline="central">one server per server room</text></g>
