@@ -719,7 +719,7 @@
 <tr><td class="k">HIS / RIS</td><td><span class="pilltag tc-blue">Clinical</span></td><td>Hospital and Radiology Information Systems: orders, patient records, worklists</td><td>Sends orders to the PACS worklist and receives the AI priority flag</td></tr>
 <tr><td class="k">HL7 / FHIR</td><td>n/a</td><td>Standards for exchanging clinical messages and records</td><td>How orders reach the PACS and how the AI flag reaches HIS/RIS</td></tr>
 <tr><td class="k">Gateway (Orthanc)</td><td><span class="pilltag tc-violet">AI inference</span></td><td>A lightweight DICOM server, run as N+1 active-active nodes behind a load balancer that share one PostgreSQL index and keep their files in SeaweedFS. Each node also runs the AI worker as a plugin</td><td>The single receiver of PACS exports and the only AI-side system that talks to the PACS: it also returns AI results to the PACS by C-STORE. Keeps series close to the GPU so the AI can read them as often as it needs, and keeps de-identified copies of selected cases and serves them to annotation over DICOMweb; it also stores the labels annotators save and copies them to the label store (fail-closed: if it cannot de-identify a study, nothing is written; instances that may carry text burned into the pixels are rejected, and pixel redaction can be added later as a plugin step)</td></tr>
-<tr><td class="k">AI worker</td><td><span class="pilltag tc-violet">AI inference</span></td><td>Our code, running inside every Orthanc node as a Python plugin (<code>ai_bridge.py</code> in staging). Every node sees the stable-study event, so jobs are deduplicated by Study Instance UID</td><td>Turns a stable series into one NIfTI volume, sends it to <code>hemorrhage_approved</code>, and turns the returned mask (one label per subtype) into a DICOM SEG, an SR with the volume of each and a priority flag</td></tr>
+<tr><td class="k">AI worker</td><td><span class="pilltag tc-violet">AI inference</span></td><td>Our code, running inside every Orthanc node as a Python plugin (<code>ai_bridge.py</code> in staging). Every node sees the stable-study event, so jobs are deduplicated by Study Instance UID</td><td>Turns a stable series into one NIfTI volume, sends it to <code>hemorrhage_approved</code>, and turns the returned mask (one label per subtype) into an SR with the volume of each, a priority flag and, when the mask is not empty, a DICOM SEG</td></tr>
 <tr><td class="k">MONAI Label server</td><td><span class="pilltag tc-violet">AI inference</span></td><td>One app run as two servers (proposed, <a href="decisions.html#d11">D11</a>, <a href="#servers">details</a>): the inference server with <code>hemorrhage_approved</code>, a frozen approved bundle, on the inference GPU in VLAN 30; and the research server with <code>hemorrhage_dev</code>, which drafts and trains on its own GPU and reaches only VLAN 40</td><td>Returns the mask for every study; serves annotators and trains candidate bundles</td></tr>
 <tr><td class="k">Annotation</td><td><span class="pilltag tc-pink">AI research</span></td><td>3D Slicer with the MONAI Label extension, talking to the research MONAI Label server (<code>hemorrhage_dev</code>); its datastore is the research Orthanc and its drafts are the AI results (proposed, D11)</td><td>Clinicians label or correct hemorrhage regions, starting from AI-generated drafts, SAM clicks or scribbles</td></tr>
 <tr><td class="k">Label store</td><td><span class="pilltag tc-pink">AI research</span></td><td>A research Orthanc in VLAN 40 that holds de-identified data only. The gateway writes cases to it; the research server reads them and saves label versions</td><td>Keeps every saved label version (who, role, drafting model, time), radiologists' fixes marked "not reviewed", and the frozen datasets that training reads</td></tr>
@@ -747,7 +747,7 @@
 
 <h2 class="sec" id="viewer"><span class="n">8</span>Reading a study in 3D Slicer</h2>
 <p>Slicer replaces the viewer, not the PACS: its DICOM database is one workstation's cache, with no worklist, export rules, retention or audit. It talks to the PACS over DICOMweb, to the AI results service (Triage API) and to Keycloak. Its evaluation against the viewer requirements is in <a href="decisions.html#eval">Decisions</a>.</p>
-<div class="figure"><div class="figscroll"><svg class="flowsvg" viewBox="0 0 680 400" role="img" aria-labelledby="sl-t sl-d"><title id="sl-t">3D Slicer and the ICH Triage module on the radiologist workstation</title><desc id="sl-d">The radiologist workstation runs 3D Slicer with the ICH Triage module. Slicer reads the PACS over QIDO-RS and WADO-RS and sends corrected masks over STOW-RS. The module calls REST and listens to SSE from the AI results service, and logs in with OIDC and PKCE. The AI results service reads the study list from the PACS.</desc>
+<div class="figure"><div class="figscroll"><svg class="flowsvg" viewBox="0 0 680 400" role="img" aria-labelledby="sl-t sl-d"><title id="sl-t">3D Slicer and the ICH Triage module on the radiologist workstation</title><desc id="sl-d">The radiologist workstation runs 3D Slicer with the ICH Triage module. Slicer reads the PACS over QIDO-RS and WADO-RS and sends corrected masks over STOW-RS. The module calls REST and listens to SSE from the AI results service, and logs in with OIDC and PKCE. The module merges the PACS study list with the AI results by Study Instance UID, so the AI results service never reads the PACS.</desc>
 <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
 <rect class="wk" x="20" y="30" width="276" height="350" rx="12"/><text class="wkt" x="36" y="54">Radiologist workstation (installed)</text>
 <rect class="bxc" x="45" y="75" width="230" height="70" rx="8"/><text class="tt" x="160" y="104" text-anchor="middle">3D Slicer 5.12</text><text class="ts" x="160" y="124" text-anchor="middle">DICOM, SEG/SR, Segment Editor</text>
@@ -765,8 +765,6 @@
 <text class="ts" x="380" y="298" text-anchor="middle">events: result, AI status</text>
 <path class="ln" d="M200 305 L200 355 L456 355" marker-end="url(#ah)"/>
 <text class="ts" x="380" y="347" text-anchor="middle">OIDC + PKCE</text>
-<path class="ln" d="M560 210 L560 124" marker-end="url(#ah)"/>
-<text class="ts" x="570" y="172">QIDO-RS</text>
 </svg></div>
 <p class="figcap">The ICH Triage module on the radiologist workstation. Navy: AI results flow; grey: clinical and login flows.</p></div>
 <p>The AI result must not anchor the radiologist's own reading, so the mask is never drawn when the study opens, and the AI can only raise a study on the worklist, never lower one.</p>
@@ -879,7 +877,7 @@
 <p>The ICH Triage module (<a href="https://github.com/LoveTechwCat/ich-triage/tree/main/services/slicer-ich-triage">ich-triage</a>) adds:</p>
 <ul>
 <li><b>Priority list and alerts</b> from the AI results service's event stream; the Qt window is updated only from the main thread.</li>
-<li><b>Open a study</b> with <code>DICOMUtils.importFromDICOMWeb</code>; the AI mask is loaded hidden and never drawn while it loads.</li>
+<li><b>Open a study</b> with <code>DICOMUtils.importFromDICOMWeb</code>; the AI mask is loaded hidden and never drawn while it loads. AI segments are found by Segment Label, never by number, because a SEG holds only the subtypes present.</li>
 <li><b>Read first</b>: before the mask is shown for the first time, the module asks whether the radiologist has read the study and logs the answer.</li>
 <li><b>AI panel</b>: the 4 AI states, volume, model version, Confirm and Reject.</li>
 <li><b>Late mask</b>: added to the open study when its event arrives.</li>
@@ -887,13 +885,19 @@
 <li><b>Login</b> with OIDC and PKCE through the system browser; the first PoC can skip it.</li>
 <li><b>Open from a web list</b> through the <code>slicer://</code> URL scheme, so a web priority list can stay.</li>
 </ul>
+<p><b>The AI results service (Triage API)</b> is built with the AI worker and reads the job table it writes. It carries UIDs, accession numbers and AI results, never patient names. The module builds the worklist from the PACS study list and joins the results by Study Instance UID, so the service needs no PACS access:</p>
+<ul>
+<li><code>GET /api/v1/studies</code> and <code>/studies/{uid}</code>: state (queued, running, done, failed, not analysable), finding, priority, volume per subtype, model version, the SEG and SR series UIDs, and the latest review.</li>
+<li><code>POST /api/v1/studies/{uid}/review</code>: confirmed, rejected, or corrected with the UID of the new SEG.</li>
+<li><code>GET /api/v1/events</code>: Server-Sent Events for a new result or state, and a heartbeat every 15 s; with no heartbeat for 45 s the module shows "AI paused".</li>
+</ul>
 <p><b>Status.</b> Run end to end on one Linux machine with the local stack in ich-triage and a mock AI on public CT-ICH cases: the worklist puts unconfirmed positives first, the mask stays hidden on open, the read-first question is asked once, a correction is saved as a new SEG and reaches the research Orthanc as "not reviewed", and Confirm is recorded. Not yet tried with radiologists, the real model or OIDC login.</p>
 <h2 class="sec" id="flow-triage" data-flow="triage" data-seq="0"><span class="n">9</span>Flow 2 · AI triage (push model)</h2>
 <p>This is the path drawn in solid navy. The PACS decides what the AI receives and pushes it; the AI never reaches into the PACS.</p>
 <ol class="flow f-tri">
 <li><b class="t">The PACS pushes the relevant series</b>An export rule in dcm4chee selects the series the AI needs and sends them to the gateway. The same rule can also send earlier studies of the same patient from the archive, not only the newest one.<br><span class="pr">DICOM C-STORE export</span></li>
 <li><b class="t">The gateway keeps a working copy</b>Orthanc stores the series (index in PostgreSQL, files in SeaweedFS), and the AI worker plugin inside it picks up the study once it is stable. For cases selected for research, it also stores a de-identified copy on the research Orthanc (Flow 3), so the PACS exports each series only once.<br><span class="pr">DICOMweb WADO-RS · stable-study event</span></li>
-<li><b class="t">AI analyzes the scan</b>The AI worker converts the series to one NIfTI volume and sends it to <code>hemorrhage_approved</code> on the MONAI Label server, the current approved bundle, which returns a mask with one label per subtype. The worker turns the mask into a DICOM SEG (one segment per subtype), a structured report (SR) with the volume of each, and a priority flag.<br><span class="pr">HTTP POST /infer/hemorrhage_approved · NIfTI in, mask out</span></li>
+<li><b class="t">AI analyzes the scan</b>The AI worker converts the series to one NIfTI volume and sends it to <code>hemorrhage_approved</code> on the MONAI Label server, the current approved bundle, which returns a mask with one label per subtype. The worker turns the mask into a structured report (SR) with the volume of each subtype and a priority flag. It adds a DICOM SEG, one segment per subtype present, only when the mask is not empty, because a SEG cannot have zero segments; so every finished study has an SR, and a negative one has no SEG.<br><span class="pr">HTTP POST /infer/hemorrhage_approved · NIfTI in, mask out</span></li>
 <li><b class="t">Results go back</b>The mask (DICOM SEG) and report (SR) go back to the gateway by STOW-RS, which sends them to the PACS by C-STORE, so neither the AI worker nor MONAI ever connects to the PACS. The priority flag goes to HIS/RIS, and result details are saved in the AI results database.<br><span class="pr">STOW-RS · C-STORE · HL7 ORU / FHIR · PostgreSQL :5432</span></li>
 </ol>
 <div class="callout"><b>Why the PACS pushes instead of the AI pulling:</b><ul>
@@ -1072,7 +1076,7 @@
 <tr><td class="k">AI inference</td><td>AI worker + MONAI Label inference server (<code>hemorrhage_approved</code>), one per server room</td></tr>
 <tr><td class="k">Annotation and training</td><td>MONAI Label research server (<code>hemorrhage_dev</code>) on its own GPU, reaching only VLAN 40 (<a href="decisions.html#d12">D12</a>), + 3D Slicer with the MONAILabel extension</td></tr>
 <tr><td class="k">Research Orthanc (new)</td><td>De-identified CT and every label version, in VLAN 40</td></tr>
-<tr><td class="k">PACS export rules</td><td>Also corrected SEGs of research studies</td></tr>
+<tr><td class="k">PACS export rules</td><td>Also SEGs written by the ICH Triage module (Manufacturer <code>ich-triage-slicer</code>), so AI SEGs never loop back; the gateway keeps those of research studies</td></tr>
 <tr><td class="k">Model registry</td><td>Versioned bundles with metrics and approval; only an approved one serves patients</td></tr>
 <tr><td class="k">Unchanged</td><td>PACS, gateway Orthanc, SeaweedFS, PostgreSQL, backup, Keycloak</td></tr>
 </table></div>
