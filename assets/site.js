@@ -29,6 +29,28 @@
   function ready(fn) { if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", fn); else fn(); }
 
   ready(function () {
+    /* ---------- figure numbers, so a presenter can refer to "Figure 3" ---------- */
+    Array.prototype.forEach.call(document.querySelectorAll("main .figure"), function (f, i) {
+      var cap = f.querySelector(".figcap");
+      if (!cap) {
+        var t = f.querySelector("svg > title");
+        cap = document.createElement("p"); cap.className = "figcap"; cap.textContent = t ? t.textContent : "";
+        f.appendChild(cap);
+      }
+      var label = document.createElement("b"); label.className = "fignum"; label.textContent = "Figure " + (i + 1) + ". ";
+      cap.insertBefore(label, cap.firstChild);
+      if (f.querySelector("#arch") || !f.querySelector(".figscroll > svg:not(.flowsvg)")) return;
+      var bar = document.createElement("div"); bar.className = "figbar";
+      var btn = document.createElement("button"); btn.type = "button"; btn.textContent = "⤢ Expand"; btn.title = "Expand to full screen";
+      var toggle = function (on) {
+        f.classList.toggle("is-max", on); root.classList.toggle("no-scroll", on);
+        btn.textContent = on ? "✕ Close" : "⤢ Expand";
+      };
+      btn.addEventListener("click", function () { toggle(!f.classList.contains("is-max")); });
+      document.addEventListener("keydown", function (e) { if (e.key === "Escape" && f.classList.contains("is-max")) toggle(false); });
+      bar.appendChild(btn); f.insertBefore(bar, f.firstChild);
+    });
+
     /* ---------- theme ---------- */
     var themeBtn = document.querySelector(".theme-btn");
     var THEMES = ["auto", "light", "dark"], ICON = { auto: "◐", light: "☀", dark: "☾" }, NAME = { auto: "Auto", light: "Light", dark: "Dark" };
