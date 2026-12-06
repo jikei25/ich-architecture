@@ -161,11 +161,11 @@ tiếp độ sẵn sàng của tầng lâm sàng.
 
 \begin{sidewaysfigure}
 \centering
-\includegraphics[width=\linewidth]{figures/fig_arch_s1.png}
+\includegraphics[width=\linewidth]{figures/diagrams/fig_arch_s1.pdf}
 \caption[Kiến trúc năm tầng theo Kịch bản 1]{Kiến trúc năm tầng theo Kịch bản 1 (GPU trong mạng nội bộ). Chú giải
-về màu đường nối và ký hiệu được thể hiện ngay trên hình. Số trong vòng tròn có dạng
-\emph{luồng.bước}, ví dụ 2.3 là bước 3 của Luồng 2 (Mục~\ref{sec:flow}). Khung nét đứt biểu thị các
-khối AI được đề xuất hiện thực bằng MONAI.}
+về kiểu đường nối và ký hiệu được thể hiện ngay trên hình. Số trong vòng tròn có dạng
+\emph{luồng.bước}, ví dụ 2.3 là bước 3 của Luồng 2 (Mục~\ref{sec:flow}). Các khối viền đậm là thành
+phần do nhóm phát triển hoặc cấu hình.}
 \label{fig:arch-s1}
 \end{sidewaysfigure}
 
@@ -407,8 +407,8 @@ máy CT, tầng AI hay tầng dữ liệu.
 15 & Máy trạm đọc hình ảnh (3D Slicer) & Phòng đọc của khoa chẩn đoán hình ảnh & Máy do người dùng trực tiếp sử dụng; chỉ truy cập máy chủ qua reverse proxy sau khi đăng nhập \\
 20 & PACS, Keycloak, reverse proxy & Phòng máy chủ A, bản sao tại phòng B & Máy chủ nằm trên đường đọc hình ảnh \\
 30 & Cổng trung gian, AI worker, máy chủ suy luận GPU, kho khoá & Phòng máy chủ A, bản sao tại phòng B & Xử lý dữ liệu còn định danh bằng mã nguồn thay đổi thường xuyên; được cách ly để sự cố của tầng AI không ảnh hưởng tới PACS \\
-40 & Kho nhãn, registry & Phòng máy chủ A & Chỉ chứa dữ liệu đã khử định danh; kết nối VPN từ phòng thí nghiệm kết thúc tại vùng này \\
-45 & Máy trạm gán nhãn và duyệt nhãn & Phòng nghiên cứu trong bệnh viện & Chỉ truy cập vùng 40 và máy chủ nghiên cứu, không truy cập hệ thống lâm sàng \\
+40 & Kho nhãn, máy chủ nghiên cứu có GPU, registry & Phòng máy chủ A & Chỉ chứa dữ liệu đã khử định danh; không có đường tới vùng lâm sàng, vùng suy luận và vùng dữ liệu \\
+45 & Máy trạm gán nhãn và duyệt nhãn & Phòng nghiên cứu trong bệnh viện & Chỉ truy cập vùng 40, không truy cập hệ thống lâm sàng \\
 50 & PostgreSQL, OpenLDAP, etcd, cổng sao lưu & Phòng máy chủ A và B; nút chứng kiến tại địa điểm thứ ba & Chỉ được truy cập bởi các máy chủ sở hữu dữ liệu \\
 80 & SeaweedFS & Phòng máy chủ A và B & Tách lưu lượng lưu trữ dung lượng lớn khỏi lưu lượng lâm sàng \\
 \bottomrule
@@ -422,12 +422,11 @@ các thành phần, qua đó cho thấy mỗi lời gọi đi qua những phòng
 ngừng hoạt động. Máy trạm đọc và máy điều khiển CT cùng
 thuộc khoa chẩn đoán hình ảnh nhưng ở hai VLAN khác nhau, còn PACS và máy chủ GPU cùng đặt trong phòng máy chủ A nhưng
 thuộc hai VLAN khác nhau. Mọi kết nối giữa các VLAN mặc định bị từ chối, trừ các kết nối được liệt kê. Ngoài khuôn viên
-bệnh viện chỉ có nút chứng kiến tại địa điểm thứ ba, máy chủ nghiên cứu tại phòng thí nghiệm và các bản sao lưu trên
-đám mây.
+bệnh viện chỉ có nút chứng kiến tại địa điểm thứ ba và các bản sao lưu trên đám mây.
 
 \begin{sidewaysfigure}
 \centering
-\includegraphics[width=\linewidth]{figures/fig_physical.png}
+\includegraphics[width=\linewidth]{figures/diagrams/fig_physical.pdf}
 \caption[Vị trí vật lý và các lời gọi giữa các thành phần]{Vị trí vật lý của thiết bị, máy chủ và người dùng theo Kịch bản 1, cùng các lời gọi giữa
 các thành phần. Mũi tên đánh số là các bước của Luồng 1 đến Luồng 4 (Mục~\ref{sec:flow}); nhãn trên mỗi khối là VLAN của
 thiết bị. Số VLAN và tên phòng là giá trị tham chiếu, cần được thay
@@ -478,7 +477,7 @@ Cổng sao lưu & Đám mây & HTTPS 443, chỉ chiều ra & Bản sao lưu đã
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=\textwidth]{figures/fig_vlan_matrix.png}
+\includegraphics[width=\textwidth]{figures/diagrams/fig_vlan_matrix.pdf}
 \caption[Các kết nối được phép giữa các VLAN]{Các kết nối được phép giữa các VLAN. Hàng là phía khởi tạo kết nối, cột là đích; ô trống là kết nối bị
 tường lửa nội bộ chặn.}
 \label{fig:vlan-matrix}
@@ -721,9 +720,9 @@ trong plugin Python của Orthanc, cho mỗi ca được chọn:
 \item \textbf{Giữ hoặc từ chối.} Chỉ khi mọi bước trên thành công, bản đã khử định danh
       mới được giữ lại và đánh dấu cho tầng nghiên cứu; nếu không, không có gì được tạo ra
       và sự kiện được ghi vào nhật ký (fail-closed).
-\item \textbf{Xoá vùng khuôn mặt.} Khi bản đã khử định danh được lưu hoặc xử lý ngoài bệnh viện, gồm
-      máy chủ nghiên cứu đặt tại phòng thí nghiệm (D12) và dữ liệu huấn luyện gửi tới cơ sở bên ngoài trong
-      Kịch bản 2, vùng khuôn mặt được xoá khỏi thể tích trước khi dữ liệu rời bệnh viện, vì khuôn mặt có thể
+\item \textbf{Xoá vùng khuôn mặt.} Khi bản đã khử định danh được lưu hoặc xử lý ngoài bệnh viện, như
+      dữ liệu huấn luyện gửi tới cơ sở bên ngoài trong Kịch bản 2, vùng khuôn mặt được xoá khỏi thể tích
+      trước khi dữ liệu rời bệnh viện, vì khuôn mặt có thể
       được dựng lại từ hình ảnh CT sọ não (Mục~\ref{sec:deid}). Bước này chưa được hiện thực trong nguyên mẫu.
 \end{enumerate}
 
@@ -731,7 +730,7 @@ Hình~\ref{fig:deid-flow} thể hiện các bước trên cùng các nhánh từ
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=\textwidth]{figures/fig_deid_flow.png}
+\includegraphics[width=\textwidth]{figures/diagrams/fig_deid_flow.pdf}
 \caption[Khử định danh tại cổng trung gian]{Khử định danh tại cổng trung gian theo cơ chế fail-closed: bất kỳ bước nào không thành công, toàn bộ ca bị từ chối.}
 \label{fig:deid-flow}
 \end{figure}
@@ -1002,7 +1001,7 @@ Hình~\ref{fig:job-states} thể hiện các trạng thái của một tác vụ
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.95\textwidth]{figures/fig_job_states.png}
+\includegraphics[width=0.95\textwidth]{figures/diagrams/fig_job_states.pdf}
 \caption[Trạng thái của một tác vụ AI]{Trạng thái của một tác vụ AI khi cổng trung gian chạy nhiều nút.}
 \label{fig:job-states}
 \end{figure}
@@ -1057,7 +1056,7 @@ D8 & Sao chép file lên đám mây & rclone copy & Không xoá dữ liệu ở 
 D9 & Định danh người dùng & Keycloak (đại diện) & Đại diện cho một hệ thống định danh OIDC tại chỗ có xác thực đa yếu tố \\
 D10 & Viewer của bác sĩ & 3D Slicer (đề xuất) & Hiệu chỉnh mặt nạ đầy đủ, hiển thị SEG và SR, là client chính của MONAI Label \\
 D11 & Suy luận, gán nhãn, huấn luyện & MONAI Label, hai máy chủ (đề xuất) & Một ứng dụng phục vụ cả suy luận tự động lẫn vòng gán nhãn, với hai vùng mạng tách biệt \\
-D12 & Vị trí máy chủ nghiên cứu & Phòng thí nghiệm HCMUT (đề xuất) & Tận dụng GPU của nhóm AI, trong khi kho nhãn và quy trình phê duyệt ở lại bệnh viện \\
+D12 & Vị trí máy chủ nghiên cứu & Trong bệnh viện, VLAN~40 (đề xuất) & Không có dữ liệu bệnh nhân rời bệnh viện; nhãn, bộ dữ liệu và việc phê duyệt mô hình do bệnh viện kiểm soát \\
 \bottomrule
 \end{tabularx}
 \caption{Tóm tắt các quyết định lựa chọn thành phần.}
@@ -1345,13 +1344,15 @@ hưởng tới các tầng khác nhờ hợp đồng dữ liệu tại Mục~\re
 
 \subsection{Vị trí máy chủ nghiên cứu (D12)}
 
-Nhóm AI và GPU huấn luyện của nhóm đặt tại phòng thí nghiệm của Trường Đại học Bách khoa. Ba phương án được xem xét:
-đặt toàn bộ tầng nghiên cứu tại bệnh viện, kể cả GPU huấn luyện; đặt toàn bộ tầng nghiên cứu tại phòng thí nghiệm; và
-chỉ đặt máy chủ nghiên cứu tại phòng thí nghiệm trong khi kho nhãn, registry và quy trình phê duyệt ở lại bệnh viện.
-Phương án thứ hai bị loại vì nhãn và bộ dữ liệu rời khỏi bệnh viện vĩnh viễn. Phương án thứ ba được đề xuất vì bệnh viện
-không phải đầu tư GPU huấn luyện và vẫn kiểm soát nhãn, bộ dữ liệu và việc phê duyệt mô hình; phòng thí nghiệm chỉ truy
-cập vùng mạng 40 qua một kết nối VPN do bệnh viện thiết lập. Điều kiện tiên quyết của phương án này được trình bày tại
-Mục~\ref{sec:slicer-monai}; nếu các điều kiện đó không được đáp ứng, phương án thứ nhất được áp dụng.
+Nhóm phát triển và nhóm AI làm việc ngoài bệnh viện, và môi trường staging chạy ở đó với dữ liệu thử. Ba phương án được
+xem xét cho máy chủ nghiên cứu: đặt máy chủ nghiên cứu có GPU riêng trong bệnh viện; đặt máy chủ nghiên cứu tại cơ sở của
+nhóm AI; và đặt toàn bộ vùng nghiên cứu ngoài bệnh viện. Phương án thứ ba bị loại vì nhãn và bộ dữ liệu rời khỏi bệnh
+viện vĩnh viễn và cổng trung gian phải đẩy dữ liệu qua Internet. Phương án thứ hai giúp bệnh viện không phải đầu tư GPU
+huấn luyện, nhưng đòi hỏi một kết nối VPN vào vùng mạng 40, bộ đệm CT đã khử định danh nằm ngoài bệnh viện, bước xoá vùng
+khuôn mặt và thoả thuận chia sẻ dữ liệu. Phương án thứ nhất được đề xuất vì không có dữ liệu bệnh nhân rời bệnh viện, không
+cần kết nối từ bên ngoài vào, và quá trình huấn luyện chạy trên GPU riêng nên không làm chậm việc phân loại ưu tiên. Máy
+chủ nghiên cứu chỉ truy cập Research Orthanc và registry trong vùng mạng 40. Phương án thứ hai được xem xét lại nếu bệnh
+viện không thể bố trí GPU huấn luyện; các điều kiện tiên quyết khi đó được trình bày tại Mục~\ref{sec:slicer-monai}.
 
 % ---------------------------------------------------------------------------
 \section{3D Slicer và MONAI: trạm đọc, gán nhãn và vòng cải tiến mô hình}
@@ -1376,10 +1377,9 @@ trợ sẵn OIDC. Slicer thay thế viewer chứ không thay thế PACS, vì cơ
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.85\textwidth]{figures/fig_slicer_ws.png}
+\includegraphics[width=0.85\textwidth]{figures/diagrams/fig_slicer_ws.pdf}
 \caption[3D Slicer và mô-đun ICH Triage trên máy trạm]{3D Slicer và mô-đun ICH Triage trên máy trạm của bác sĩ. Mô-đun ghép danh sách ca từ PACS với kết quả AI
-theo Study Instance UID, nên dịch vụ kết quả AI không truy cập PACS. Các khối màu tím là phần do nhóm phát
-triển.}
+theo Study Instance UID, nên dịch vụ kết quả AI không truy cập PACS. Các khối viền đậm là phần do nhóm phát triển.}
 \label{fig:slicer-ws}
 \end{figure}
 
@@ -1397,7 +1397,7 @@ phép đo tỷ lệ bác sĩ xem kết quả AI trước khi tự đọc và ph�
 
 \begin{sidewaysfigure}
 \centering
-\includegraphics[width=\linewidth]{figures/fig_reading_flow.png}
+\includegraphics[width=\linewidth]{figures/diagrams/fig_reading_flow.pdf}
 \caption[Quy trình đọc một ca chụp có kết quả AI]{Quy trình đọc một ca chụp có kết quả AI. Lớp phủ AI không tự hiển thị; trước khi hiển
 thị, mô-đun hỏi bác sĩ đã tự đọc ca chụp hay chưa và ghi câu trả lời vào nhật ký.}
 \label{fig:reading-flow}
@@ -1414,7 +1414,7 @@ huyết'' với ca âm tính, để quyết định của bác sĩ có nghĩa r�
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=\textwidth]{figures/fig_worklist.png}
+\includegraphics[width=\textwidth]{figures/diagrams/fig_worklist.pdf}
 \caption[Sắp xếp worklist theo cờ ưu tiên của AI]{Sắp xếp worklist theo cờ ưu tiên của AI. Cờ AI chỉ nâng ca nghi xuất huyết lên;
 các ca còn lại giữ nguyên mức ưu tiên và thứ tự tương đối.}
 \label{fig:worklist}
@@ -1440,7 +1440,7 @@ làm gián đoạn chức năng phân loại ưu tiên.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=\textwidth]{figures/fig_slicer_monai.png}
+\includegraphics[width=\textwidth]{figures/diagrams/fig_slicer_monai.pdf}
 \caption[3D Slicer và MONAI trong kiến trúc]{3D Slicer và MONAI trong kiến trúc: máy chủ suy luận vận hành \texttt{hemorrhage\_\allowbreak approved} cho mọi
 ca chụp; máy chủ nghiên cứu vận hành \texttt{hemorrhage\_dev}, truy xuất ca chụp và bản nháp từ kho nhãn; registry là điểm bàn giao duy nhất giữa hai phía.}
 \label{fig:slicer-monai}
@@ -1504,7 +1504,7 @@ hình.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=\textwidth]{figures/fig_lifecycle.png}
+\includegraphics[width=\textwidth]{figures/diagrams/fig_lifecycle.pdf}
 \caption[Vòng đời của nhãn và của mô hình]{Vòng đời của nhãn và của mô hình: chỉ nhãn đã phân xử được đưa vào bộ dữ liệu đóng băng, và chỉ mô hình đã được phê duyệt phục vụ suy luận.}
 \label{fig:lifecycle}
 \end{figure}
@@ -1546,11 +1546,11 @@ Bộ đệm của máy chủ nghiên cứu và máy trạm & Tuỳ máy & Đĩa 
 \label{tab:data-location}
 \end{table}
 
-Theo quyết định D12 (đề xuất), máy chủ nghiên cứu có thể được đặt trên GPU của phòng thí nghiệm tại Trường Đại
-học Bách khoa, nơi nhóm AI làm việc, trong khi kho nhãn, registry và quy trình phê duyệt mô hình vẫn được đặt
-tại bệnh viện. Phòng thí nghiệm chỉ truy cập được vùng mạng 40 thông qua kết nối VPN do bệnh viện thiết lập.
-Trước khi áp dụng phương án này với dữ liệu thực, cần có thoả thuận chia sẻ dữ liệu theo Nghị định
-356/2025/NĐ-CP và bổ sung bước xoá vùng khuôn mặt trên hình ảnh CT (Mục~\ref{sec:deid}).
+Theo quyết định D12 (đề xuất), máy chủ nghiên cứu, kho nhãn, registry và quy trình phê duyệt mô hình đều được
+đặt tại bệnh viện, trong vùng mạng 40. Nếu sau này máy chủ nghiên cứu phải được chuyển tới cơ sở của nhóm AI do
+bệnh viện không thể bố trí GPU huấn luyện, thì trước khi áp dụng với dữ liệu thực cần có thoả thuận chia sẻ dữ liệu
+theo Nghị định 356/2025/NĐ-CP, một kết nối VPN chỉ mở vùng mạng 40, và bước xoá vùng khuôn mặt trên hình ảnh CT
+(Mục~\ref{sec:deid}).
 
 % ---------------------------------------------------------------------------
 \section{Kịch bản triển khai}
@@ -1577,7 +1577,7 @@ Chức năng của cổng trung gian & Lưu bản làm việc, khử định dan
 Bảo vệ đường truyền & Mạng nội bộ phân vùng & Kênh riêng, TLS hai chiều (mTLS) \\
 Tối ưu độ trễ & Không cần cơ chế đặc biệt & Gửi một tensor mỗi ca thay vì từng lát cắt \\
 Khi mất GPU & Ca được đọc theo thứ tự thông thường & Quá hạn chót thì huỷ tác vụ, hiển thị ``không có kết quả AI'' \\
-Vị trí huấn luyện & Mạng nội bộ, hoặc phòng thí nghiệm theo D12 & Cơ sở bên ngoài, chỉ dữ liệu đã khử định danh \\
+Vị trí huấn luyện & Mạng nội bộ, vùng mạng 40 (D12) & Cơ sở bên ngoài, chỉ dữ liệu đã khử định danh \\
 \bottomrule
 \end{tabularx}
 \caption{Các điểm biến thiên giữa các kịch bản triển khai.}
@@ -1590,9 +1590,8 @@ Vị trí huấn luyện & Mạng nội bộ, hoặc phòng thí nghiệm theo D
 \textbf{Bối cảnh áp dụng.} Bệnh viện đã có hạ tầng đầy đủ, kể cả GPU đặt tại chỗ, và
 có đội ngũ công nghệ thông tin vận hành được một cụm máy chủ. Mọi xử lý trên dữ liệu còn
 định danh, kể cả suy luận AI, diễn ra trong mạng nội bộ; đám mây chỉ dùng để sao lưu và lưu
-trữ dài hạn. Gán nhãn và huấn luyện mặc định cũng diễn ra trong mạng nội bộ; theo phương án
-D12, máy chủ nghiên cứu có thể được đặt tại phòng thí nghiệm và chỉ truy cập dữ liệu đã khử
-định danh. Kiến trúc của kịch bản này là Hình~\ref{fig:arch-s1}.
+trữ dài hạn. Gán nhãn và huấn luyện cũng diễn ra trong mạng nội bộ: theo D12, máy chủ nghiên cứu có GPU
+riêng đặt trong vùng mạng 40 và chỉ truy cập dữ liệu đã khử định danh. Kiến trúc của kịch bản này là Hình~\ref{fig:arch-s1}.
 
 \textbf{Điểm khác biệt.} Không có điểm biến thiên nào được bật: dữ liệu không rời
 bệnh viện cho mục đích AI, nên luồng suy luận không cần khử định danh hay mã hoá riêng
@@ -1639,7 +1638,7 @@ Hình~\ref{fig:seq-triage} thể hiện thứ tự các lời gọi của Luồn
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=\textwidth]{figures/fig_seq_triage.png}
+\includegraphics[width=\textwidth]{figures/diagrams/fig_seq_triage.pdf}
 \caption[Sơ đồ tuần tự của Luồng 2 trong Kịch bản 1]{Sơ đồ tuần tự của Luồng 2 trong Kịch bản 1: cờ ưu tiên được gửi trước, SR (và SEG khi mặt nạ khác rỗng) được gửi sau, và lớp phủ không tự hiển thị trên viewer.}
 \label{fig:seq-triage}
 \end{figure}
@@ -1727,7 +1726,7 @@ cho truy cập này cần được đặc tả riêng.
 
 \begin{sidewaysfigure}
 \centering
-\includegraphics[width=\linewidth]{figures/fig_arch_s2.png}
+\includegraphics[width=\linewidth]{figures/diagrams/fig_arch_s2.pdf}
 \caption[Kiến trúc theo Kịch bản 2]{Kịch bản 2: GPU suy luận và huấn luyện đặt ở cơ sở bên ngoài (khung nét đứt),
 kết nối với bệnh viện qua kênh riêng có TLS hai chiều. Cổng trung gian khử định danh, cắt
 và chuẩn hoá hình ảnh, mã hoá rồi gửi một tensor cho mỗi ca. Các tầng còn lại và Luồng 1, 3,
@@ -1974,10 +1973,9 @@ cân nhắc:
 \begin{itemize}
 \item \emph{Dữ liệu cho huấn luyện:} cho phép bác sĩ vẽ mặt nạ ngay với ca bỏ sót xuất huyết, do bác sĩ
       đang mở đúng ca đó; duyệt nhãn hai cấp với bác sĩ có kinh nghiệm và đo mức đồng thuận giữa người đọc.
-\item \emph{Đưa mô hình mới vào sử dụng an toàn:} chạy mô hình ứng viên song song trên ca thật mà không
-      hiển thị cho bác sĩ (shadow mode) và so sánh với quyết định của bác sĩ trước khi phê duyệt; giám sát sự
-      dịch chuyển phân bố dữ liệu theo hãng máy CT, độ dày lát cắt và điện áp ống phát tia, đối chiếu với tỷ
-      lệ từ chối.
+\item \emph{Giám sát mô hình sau triển khai:} theo dõi sự dịch chuyển phân bố dữ liệu theo hãng máy CT, độ
+      dày lát cắt và điện áp ống phát tia, đối chiếu với tỷ lệ từ chối; khi chạy ẩn (Hình~\ref{fig:lifecycle}),
+      so sánh kết quả của mô hình ứng viên với quyết định thực tế của bác sĩ.
 \item \emph{Giá trị lâm sàng:} so thể tích khối máu tụ với lần chụp trước của cùng bệnh nhân để cảnh báo
       khối máu tụ lan rộng, một yếu tố tiên lượng xấu; điền sẵn thể tích và vị trí từ SR vào mẫu báo cáo.
 \item \emph{Điều kiện trước khi triển khai thực tế:} xác thực mọi lời gọi tới dịch vụ kết quả AI qua

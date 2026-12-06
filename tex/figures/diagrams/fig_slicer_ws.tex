@@ -1,0 +1,20 @@
+% 3D Slicer and the ICH Triage module on the radiologist workstation. Built by build.sh into fig_slicer_ws.pdf.
+\documentclass[border=4pt]{standalone}
+\input{preamble.tex}
+\begin{document}
+\begin{tikzpicture}[w/.style={box, minimum width=52mm, minimum height=14mm}]
+\node[w] (slicer) at (0,0) {\twol{3D Slicer 5.12}{DICOM, SEG/SR, Segment Editor}};
+\node[w, line width=1.1pt] (module) at (0,-36mm) {\twol{Mô-đun ICH Triage}{Python; worklist và bảng kết quả AI}};
+\node[draw, dashed, rounded corners=3pt, line width=0.6pt, fit=(slicer)(module), inner xsep=6mm, inner ysep=9mm,
+      label={[font=\sffamily\bfseries\small, anchor=north west, xshift=2mm, yshift=-1.5mm]north west:Máy trạm của bác sĩ (cài đặt cục bộ)}] (ws) {};
+\node[w] (pacs) at (110mm,0) {\twol{PACS (dcm4chee)}{DICOMweb}};
+\node[w, line width=1.1pt] (ai) at (110mm,-36mm) {\twol{Dịch vụ kết quả AI}{REST và luồng sự kiện}};
+\node[w] (kc) at (110mm,-62mm) {\twol{Keycloak}{xác thực OIDC}};
+
+\draw[<->, line width=0.8pt] (slicer.east) -- node[lbl, above=0.5mm] {QIDO-RS, WADO-RS} node[lbl, below=0.5mm] {STOW-RS: SEG đã hiệu chỉnh} (pacs.west);
+\draw[flow] (module) -- node[lbl, right, align=left] {mở ca theo UID;\\tải SEG ở trạng thái ẩn} (slicer);
+\draw[flow] ([yshift=3mm]module.east) -- node[lbl, above=0.5mm] {REST: danh sách ca, quyết định đọc} ([yshift=3mm]ai.west);
+\draw[flow] ([yshift=-3mm]ai.west) -- node[lbl, below=0.5mm] {sự kiện: kết quả, trạng thái AI} ([yshift=-3mm]module.east);
+\draw[internal] ([xshift=12mm]module.south) |- node[lbl, pos=0.75, above] {OIDC + PKCE} (kc.west);
+\end{tikzpicture}
+\end{document}

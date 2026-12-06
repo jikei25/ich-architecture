@@ -1,0 +1,41 @@
+% Reading a study with an AI result: the overlay is never shown first. Built by build.sh into fig_reading_flow.pdf.
+\documentclass[border=4pt]{standalone}
+\input{preamble.tex}
+\begin{document}
+\begin{tikzpicture}[w/.style={box, minimum width=40mm, minimum height=12mm}]
+% swimlanes
+\def\lanew{288mm}
+\foreach \y/\h/\name/\shade in {0/34mm/Bác sĩ chẩn đoán\\hình ảnh/6, -34mm/42mm/Mô-đun\\ICH Triage/12, -76mm/30mm/{PACS và\\HIS/RIS}/6} {
+  \fill[black!\shade] (0,\y) rectangle ++(\lanew,-\h);
+  \draw[black!40] (0,\y) rectangle ++(\lanew,-\h);
+  \draw[black!40] (24mm,\y) -- ++(0,-\h);
+  \node[font=\sffamily\bfseries\small, align=center] at ($(12mm,\y)+(0,-\h/2)$) {\name};
+}
+% lane centres: doctor -17mm, module -55mm, systems -91mm
+\node[w] (read) at (52mm,-17mm) {\twol{Đọc độc lập}{chưa thấy kết quả AI}};
+\node[w] (ask)  at (104mm,-17mm) {\twol{Chọn hiển thị}{kết quả AI}};
+\node[w] (decide) at (208mm,-17mm) {\twol{Xác nhận, hiệu chỉnh\\hoặc bác bỏ}{bác bỏ nêu rõ: không có xuất huyết\\hoặc bỏ sót xuất huyết}};
+\node[w] (sign) at (260mm,-17mm) {\twol{Ký kết luận}{chỉ kết luận của bác sĩ\\được đưa vào hồ sơ}};
+\node[w] (open) at (52mm,-55mm) {\twol{Mở ca từ worklist}{lớp phủ AI được ẩn}};
+\node[decision] (self) at (104mm,-55mm) {Đã tự đọc\\ca này chưa?};
+\node[w] (log) at (156mm,-55mm) {\twol{Ghi câu trả lời}{kèm thời điểm vào nhật ký}};
+\node[w] (show) at (208mm,-55mm) {\twol{Hiển thị lớp phủ}{chưa xác nhận, kèm tên\\và phiên bản mô hình}};
+\node[w] (save) at (260mm,-55mm) {\twol{Lưu bản hiệu chỉnh}{SEG mới; SEG của AI\\được giữ nguyên}};
+\node[w] (pacs) at (52mm,-91mm) {\twol{PACS}{hình ảnh, SEG và SR của AI}};
+\node[w] (out)  at (260mm,-91mm) {\twol{PACS, HIS/RIS}{SEG hiệu chỉnh và kết quả đọc}};
+
+\draw[internal] (pacs) -- node[lbl, right, align=left] {tải hình ảnh; SEG chỉ được tải,\\chưa được hiển thị} (open);
+\draw[flow] (open) -- (read);
+\draw[flow] (read) -- (ask);
+\draw[flow] (ask) -- (self);
+\draw[flow] (self) -- node[lbl, below=1.5mm, pos=0.55, align=center, font=\sffamily\scriptsize] {đã đọc, hoặc\\chưa đọc nhưng vẫn mở} (log);
+\draw[flow] (log) -- (show);
+\draw[flow] (show) -- (decide);
+\draw[flow] (decide) -- (sign);
+\draw[flow] ([xshift=12mm]decide.south) -- ++(0,-8mm) -| node[lbl, pos=0.25, above] {nếu hiệu chỉnh} (save.north);
+\draw[flow] (save) -- (out);
+\draw[flow] (sign.east) -- ++(5mm,0) |- (out.east);
+
+\node[note, anchor=north west] at (0,-109mm) {Câu trả lời không chặn việc hiển thị lớp phủ, nhưng được ghi lại để đo tỷ lệ bác sĩ xem kết quả AI trước khi tự đọc, phục vụ giám sát thiên lệch tự động hoá.};
+\end{tikzpicture}
+\end{document}

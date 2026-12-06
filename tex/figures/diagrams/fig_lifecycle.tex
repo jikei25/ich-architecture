@@ -1,0 +1,33 @@
+% Life cycle of a label and of a model. Built by build.sh into fig_lifecycle.pdf.
+\documentclass[border=4pt]{standalone}
+\input{preamble.tex}
+\begin{document}
+\begin{tikzpicture}[node distance=6mm and 30mm]
+\node[box, minimum width=46mm] (draft) {\twol{Bản nháp}{mặt nạ của mô hình đã phê duyệt,\\có thể kèm xác nhận của bác sĩ}};
+\node[box, minimum width=46mm, below=of draft] (fix) {\twol{Bản sửa của bác sĩ}{từ PACS, đã khử định danh}};
+\node[box, minimum width=46mm, below=of fix] (neg) {\twol{Ca không có xuất huyết}{bác sĩ bác bỏ kết quả dương tính}};
+\node[stop, minimum width=40mm, right=of fix] (unrev) {\twol{Chưa duyệt}{người lưu, vai trò, thời điểm}};
+\node[stop, minimum width=40mm, right=of unrev] (rev) {\twol{Đã duyệt}{chuẩn tham chiếu của ca}};
+\node[stop, minimum width=40mm, right=of rev, line width=1.1pt] (frozen) {\twol{Bộ dữ liệu đóng băng}{danh sách UID và phiên bản}};
+\node[stop, minimum width=40mm, below=26mm of frozen] (cand) {\twol{Ứng viên}{đăng ký vào registry}};
+\node[stop, minimum width=40mm] (shadow) at (rev |- cand) {\twol{Chạy ẩn}{có kết quả, không hiển thị}};
+\node[stop, minimum width=40mm, line width=1.1pt] (appr) at (unrev |- cand) {\twol{Đã phê duyệt}{\texttt{hemorrhage\_approved}}};
+\node[stop, fill=black!10, minimum width=40mm, below=14mm of appr] (drop) {\twol{Bị loại}{giữ hồ sơ đánh giá}};
+
+\coordinate (bus) at ($(unrev.west)+(-8mm,0)$);
+\draw[flow] (draft.east) -| node[lbl, above, pos=0.25] {lưu nhãn} (bus) -- (unrev.west);
+\draw[flow] (fix) -- (unrev);
+\draw[flow] (neg.east) -| (bus);
+\draw[flow] (unrev) -- node[lbl, above] {phân xử} (rev);
+\draw[flow] (rev) -- node[lbl, above] {đóng băng} (frozen);
+\draw[flow] (frozen) -- node[lbl, right] {huấn luyện} (cand);
+\draw[flow] (cand) -- node[lbl, above] {đạt tập kiểm tra} (shadow);
+\draw[flow] (shadow) -- node[lbl, above] {phê duyệt} (appr);
+\draw[internal] (cand.south) |- node[lbl, pos=0.75, below] {không đạt tập kiểm tra hoặc không được phê duyệt} (drop.east);
+\coordinate (left) at ($(draft.west)+(-7mm,0)$);
+\draw[research] (appr.west) -- node[lbl, below] {tạo bản nháp cho ca mới} (appr.west -| left) -- (left) -- (draft.west);
+
+\node[note, anchor=north west] at ([yshift=-4mm]neg.west |- drop.south) {Tập kiểm định và tập kiểm tra được gán nhãn mù với AI; mô hình đang huấn luyện không tạo bản nháp cho chính nó.\\
+Quyết định xác nhận của bác sĩ không biến bản nháp thành nhãn, vì mô hình không được học lại đầu ra đã được chấp nhận của chính nó.};
+\end{tikzpicture}
+\end{document}

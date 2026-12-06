@@ -1,0 +1,21 @@
+% States of one AI job when the gateway runs several nodes. Built by build.sh into fig_job_states.pdf.
+\documentclass[border=4pt]{standalone}
+\input{preamble.tex}
+\begin{document}
+\begin{tikzpicture}[node distance=10mm and 25mm]
+\node[stop, minimum width=38mm] (rx) {\twol{Đang tiếp nhận}{từ lát cắt đầu tiên}};
+\node[stop, minimum width=38mm, right=of rx] (ready) {\twol{Sẵn sàng}{chờ một worker nhận}};
+\node[stop, minimum width=38mm, right=of ready] (run) {\twol{Đang xử lý}{worker giữ tác vụ trong thời hạn}};
+\node[stop, minimum width=38mm, right=of run, line width=1.1pt] (done) {\twol{Hoàn tất}{SEG và SR đã được lưu vào PACS}};
+\node[stop, fill=black!10, minimum width=38mm, below=18mm of run] (late) {\twol{Quá hạn}{viewer hiển thị ``không có kết quả AI''}};
+
+\draw[flow] (rx) -- node[lbl, above=1mm] {đủ ảnh hoặc} node[lbl, below=1mm] {quét định kỳ} (ready);
+\draw[flow] (ready) -- node[lbl, above=1mm] {nhận bằng} node[lbl, below=1mm] {SKIP LOCKED} (run);
+\draw[flow] (run) -- node[lbl, above=1mm] {lưu kết quả} node[lbl, below=1mm] {thành công} (done);
+\draw[flow] ([xshift=-8mm]run.south) -- ++(0,-6mm) -| node[lbl, pos=0.25, below] {hết thời hạn giữ: worker khác thực hiện lại} (ready.south);
+\draw[flow] ([xshift=8mm]run.south) -- node[lbl, right] {quá hạn chót} ([xshift=8mm]late.north);
+
+\node[note, anchor=north west] at ([yshift=-3mm]rx.south west |- late.south) {Bảng tác vụ nằm trong PostgreSQL dùng chung; khoá là Series Instance UID kết hợp với phiên bản mô hình.\\
+Việc thực hiện lại là an toàn vì UID của SEG chỉ phụ thuộc vào chuỗi hình ảnh và phiên bản mô hình, nên một kết quả không bị ghi hai lần.};
+\end{tikzpicture}
+\end{document}

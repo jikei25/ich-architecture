@@ -1,0 +1,43 @@
+% Which VLAN may open a connection to which. Built by build.sh into fig_vlan_matrix.pdf.
+\documentclass[border=4pt]{standalone}
+\input{preamble.tex}
+\begin{document}
+\begin{tikzpicture}[x=17mm, y=-10mm,
+  cell/.style={draw=black!25, line width=0.4pt, minimum width=16.4mm, minimum height=9.4mm, inner sep=0.5pt},
+  ok/.style={cell, draw=black, line width=0.7pt, fill=white, align=center, font=\sffamily\scriptsize},
+  self/.style={cell, fill=black!15},
+  head/.style={font=\sffamily\scriptsize\bfseries, align=center}]
+\foreach \n [count=\k from 0] in {10 · CT, 15 · Đọc hình ảnh, 20 · Lâm sàng, 30 · AI, 40 · Nghiên cứu, 45 · Gán nhãn,
+                                    50 · Dữ liệu, 80 · Lưu trữ, HIS/RIS, Đám mây} {
+  \node[head, anchor=east] at (-0.55, \k) {\n};
+  \node[head, rotate=90, anchor=west] at (\k, -0.7) {\n};
+}
+\foreach \i in {0,...,9} \foreach \j in {0,...,9} {
+  \ifnum\i=\j \node[self] at (\j,\i) {}; \else \node[cell] at (\j,\i) {}; \fi
+}
+\node[head, anchor=south east] at (-0.55,-0.75) {từ $\downarrow$ \quad tới $\rightarrow$};
+% allowed connections: (destination column, source row)
+\foreach \c/\r/\t in {
+  2/0/{lưu DICOM,\\worklist},
+  2/1/{HTTPS\\qua proxy},
+  3/1/{dịch vụ kết\\quả AI (REST)},
+  3/2/{xuất DICOM},
+  6/2/{PostgreSQL,\\LDAP},
+  7/2/{S3},
+  2/3/{SEG/SR tới\\AI\_RESULTS},
+  4/3/{bản sao đã\\khử định danh},
+  6/3/{PostgreSQL},
+  7/3/{S3},
+  8/3/{cờ ưu tiên\\HL7 ORU/FHIR},
+  6/4/{PostgreSQL},
+  7/4/{S3},
+  4/5/{REST của\\MONAI Label},
+  7/6/{đọc S3 để\\sao lưu},
+  9/6/{sao lưu,\\HTTPS 443},
+  2/8/{đơn chỉ định\\HL7}} {
+  \node[ok] at (\c,\r) {\t};
+}
+\node[note, anchor=north west] at (-2.1, 9.75) {Hàng là phía khởi tạo kết nối, cột là đích; ô trống nghĩa là kết nối bị chặn, ô xám là lưu lượng trong cùng một VLAN.\\
+Vùng AI không bao giờ truy cập cổng chính của PACS, và các vùng nghiên cứu không bao giờ truy cập dữ liệu còn định danh.};
+\end{tikzpicture}
+\end{document}

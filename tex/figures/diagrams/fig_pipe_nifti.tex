@@ -1,0 +1,33 @@
+% DICOM -> NIfTI -> mask -> DICOM SEG, with the checks of each step. Built by build.sh into fig_pipe_nifti.pdf.
+\documentclass[border=4pt]{standalone}
+\input{preamble.tex}
+\begin{document}
+\begin{tikzpicture}[node distance=9mm and 7mm]
+\node[box, minimum width=34mm] (dcm) {\twol{Chuỗi lát cắt DICOM}{hệ toạ độ LPS}};
+\node[box, minimum width=34mm, right=of dcm] (sort) {\twol{Sắp xếp lát cắt}{theo pháp tuyến $\vec r \times \vec c$}};
+\node[box, minimum width=34mm, right=of sort] (geo) {\twol{Kiểm tra hình học}{cùng hướng, khoảng cách đều}};
+\node[box, minimum width=34mm, right=of geo] (hu) {\twol{Chuyển sang đơn vị HU}{slope $\cdot$ p + intercept}};
+\node[box, minimum width=34mm, right=of hu] (vol) {\twol{Thể tích NIfTI}{ma trận affine, đổi LPS sang RAS}};
+\node[decision, below=8mm of geo] (bad) {Không đạt?};
+\node[fail, minimum width=34mm] (rej) at (hu |- bad) {\twol{Từ chối chuỗi hình ảnh}{trạng thái ``không phân tích được''}};
+\node[box, minimum width=34mm, below=30mm of vol] (model) {\twol{Mô hình}{tiền xử lý, suy luận,\\đảo ngược phép biến đổi}};
+\node[box, minimum width=34mm] (mask) at (hu |- model) {\twol{Mặt nạ NIfTI}{nhãn 0--5 và phiên bản mô hình}};
+\node[box, minimum width=34mm] (grid) at (geo |- model) {\twol{Kiểm tra lưới}{cùng kích thước, cùng affine}};
+\node[boxem, minimum width=34mm] (seg) at (sort |- model) {\twol{DICOM SEG và SR}{tham chiếu các lát cắt nguồn}};
+
+\draw[flow] (dcm) -- (sort);
+\draw[flow] (sort) -- (geo);
+\draw[flow] (geo) -- (hu);
+\draw[flow] (hu) -- (vol);
+\draw[internal] (geo) -- (bad);
+\draw[internal] (bad) -- node[lbl, above] {có} (rej);
+\draw[flow] (vol) -- node[lbl, right] {thể tích} (model);
+\draw[flow] (model) -- (mask);
+\draw[flow] (mask) -- (grid);
+\draw[flow] (grid) -- (seg);
+
+\node[note, anchor=north west] at ([yshift=-5mm]dcm.west |- seg.south) {Mỗi bước có điều kiện kiểm tra; chuỗi hình ảnh không đạt bị từ chối thay vì được nội suy ngầm định.\\
+Mặt nạ có lưới khác với thể tích đầu vào bị từ chối. Đối tượng SEG mang mã thuật ngữ, tên và phiên bản của thuật toán;\\
+SR ghi thể tích của từng phân nhóm xuất huyết.};
+\end{tikzpicture}
+\end{document}

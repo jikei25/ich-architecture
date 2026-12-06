@@ -1,0 +1,25 @@
+% Shared greyscale style of the report diagrams: readable when printed in black and white.
+% Flows are told apart by line style, never by colour.
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,shapes.misc,calc,fit,backgrounds}
+\tikzset{
+  font=\sffamily\small,
+  >={Stealth[length=2.2mm,width=1.6mm]},
+  box/.style={draw, rounded corners=2pt, line width=0.6pt, fill=white, align=center,
+              minimum height=11mm, inner xsep=2.5mm, inner ysep=1.5mm},
+  boxem/.style={box, line width=1.1pt},
+  stop/.style={box, rounded corners=5.5mm},
+  decision/.style={draw, diamond, aspect=2.4, line width=0.6pt, fill=white, align=center, inner sep=1pt},
+  fail/.style={box, fill=black!10},
+  note/.style={font=\sffamily\footnotesize\itshape, text=black!75, align=left},
+  sub/.style={font=\sffamily\footnotesize, text=black!70},
+  lbl/.style={font=\sffamily\footnotesize, fill=white, inner sep=1.2pt},
+  flow/.style={->, line width=0.8pt},
+  crit/.style={->, line width=1.6pt},
+  research/.style={->, line width=0.8pt, dash pattern=on 4pt off 2.5pt},
+  internal/.style={->, line width=0.5pt, black!60},
+  backup/.style={->, line width=1pt, dash pattern=on 6pt off 2pt on 1.5pt off 2pt},
+  restore/.style={->, line width=0.8pt, densely dotted},
+  stepb/.style={circle, fill=black, text=white, font=\sffamily\scriptsize\bfseries, inner sep=1.2pt,
+               minimum size=4.6mm},
+}
+\newcommand{\twol}[2]{{\bfseries\begin{tabular}{@{}c@{}}#1\end{tabular}}\\[-1pt]{\footnotesize\color{black!70}\begin{tabular}{@{}c@{}}#2\end{tabular}}}

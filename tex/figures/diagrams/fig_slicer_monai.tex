@@ -1,0 +1,52 @@
+% 3D Slicer and MONAI in the architecture: one MONAI Label app run as two servers. Built by build.sh into fig_slicer_monai.pdf.
+\documentclass[border=4pt]{standalone}
+\input{preamble.tex}
+\begin{document}
+\begin{tikzpicture}[w/.style={box, minimum width=44mm, minimum height=13mm},
+  store/.style={draw, cylinder, shape border rotate=90, aspect=0.18, line width=0.6pt, fill=white, align=center,
+                minimum width=44mm, minimum height=17mm},
+  band/.style={draw=black!35, fill=black!4, rounded corners=3pt},
+  bandt/.style={font=\sffamily\bfseries\footnotesize, anchor=north west}]
+% layers
+\foreach \y/\h/\t in {0/38mm/{Lâm sàng · VLAN 10, 15, 20 · dữ liệu bệnh nhân thật},
+                      -42mm/44mm/{Suy luận AI · VLAN 30},
+                      -90mm/66mm/{Nghiên cứu AI · VLAN 40, 45 · chỉ dữ liệu đã khử định danh}} {
+  \draw[band] (0,\y) rectangle ++(232mm,-\h);
+  \node[bandt] at ($(2mm,\y)+(0,-1.5mm)$) {\t};
+}
+% clinical
+\node[w, minimum width=34mm] (ct) at (24mm,-20mm) {\twol{Máy CT}{thiết bị chụp}};
+\node[w] (pacs) at (88mm,-20mm) {\twol{PACS (dcm4chee)}{lưu trữ và DICOMweb}};
+\node[w, minimum width=50mm] (slicer) at (196mm,-20mm) {\twol{3D Slicer và ICH Triage}{bác sĩ đọc, xác nhận, hiệu chỉnh}};
+% inference
+\node[w, line width=1.1pt] (gw) at (88mm,-66mm) {\twol{Orthanc và AI worker}{khử định danh theo quy tắc UID cố định;\\dựng SEG và SR từ mặt nạ}};
+\node[w, line width=1.1pt] (inf) at (190mm,-66mm) {\twol{\texttt{hemorrhage\_approved}}{máy chủ suy luận MONAI Label;\\mô hình đã phê duyệt, không huấn luyện lại}};
+% research
+\node[store] (ro) at (30mm,-116mm) {\twol{Research Orthanc}{kho nhãn: CT đã khử định danh,\\mọi phiên bản nhãn}};
+\node[w, line width=1.1pt] (dev) at (136mm,-112mm) {\twol{\texttt{hemorrhage\_dev}}{máy chủ nghiên cứu có GPU riêng;\\bản nháp, học chủ động, huấn luyện}};
+\node[store, minimum width=34mm] (reg) at (212mm,-112mm) {\twol{Registry mô hình}{các bundle có phiên bản}};
+\node[w] (ann) at (136mm,-143mm) {\twol{3D Slicer và MONAILabel}{người gán nhãn mở ca và hiệu chỉnh bản nháp}};
+
+% clinical path
+\draw[crit] (ct) -- node[lbl, above=0.5mm] {C-STORE} (pacs);
+\draw[crit, <->] (pacs) -- node[lbl, above=0.5mm] {đọc ca} (slicer);
+\draw[restore] ([yshift=-4mm]slicer.west) -- node[lbl, below=0.3mm] {5 · bác sĩ lưu bản hiệu chỉnh} ([yshift=-4mm]pacs.east);
+% triage
+\draw[flow] ([xshift=-10mm]pacs.south) -- node[lbl, left] {1 · chuỗi CT, gửi một lần} ([xshift=-10mm]gw.north);
+\draw[flow] ([xshift=2mm]gw.north) -- node[lbl, right, pos=0.72] {3 · SEG và SR} ([xshift=2mm]pacs.south);
+\draw[restore] ([xshift=18mm]pacs.south) -- node[lbl, right, pos=0.7] {5 · chuyển tiếp bản hiệu chỉnh} ([xshift=18mm]gw.north);
+\draw[flow] ([yshift=3mm]gw.east) -- node[lbl, above=0.5mm] {2 · thể tích NIfTI} ([yshift=3mm]inf.west);
+\draw[flow] ([yshift=-3mm]inf.west) -- node[lbl, below=0.5mm] {mặt nạ} ([yshift=-3mm]gw.east);
+% research
+\draw[research] (gw.south) -- ++(0,-7mm) -| node[lbl, pos=0.25, above] {4 · CT đã khử định danh và bản nháp AI} (ro.north);
+\draw[research] ([yshift=3mm]ro.east) -- node[lbl, above=0.5mm] {ca, bản nháp; 6 · nhãn đã duyệt} ([yshift=3mm]dev.west);
+\draw[research] ([yshift=-3mm]dev.west) -- node[lbl, below=0.5mm] {phiên bản nhãn mới} ([yshift=-3mm]ro.east);
+\draw[research, <->] (dev) -- node[lbl, right] {ca kế tiếp, lưu nhãn} (ann);
+\draw[research] (dev) -- node[lbl, above=0.5mm] {6 · bundle mới} (reg);
+\draw[flow] (reg.north) -- node[lbl, left] {chỉ bundle đã phê duyệt} (inf.south -| reg.north);
+
+\node[note, anchor=north west] at (0,-160mm) {Nét liền: tự động cho mọi ca (bước 1 đến 3). Nét đứt: nghiên cứu, gán nhãn, duyệt và huấn luyện (bước 4, 6).
+Nét chấm: chỉ khi bác sĩ hiệu chỉnh mặt nạ (bước 5).\\
+Một ứng dụng MONAI Label vận hành thành hai máy chủ; máy chủ nghiên cứu đặt trong bệnh viện ở VLAN~40, chỉ truy cập Research Orthanc và registry.};
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,33 @@
+% Worklist order with the AI priority flag. Built by build.sh into fig_worklist.pdf.
+\documentclass[border=4pt]{standalone}
+\input{preamble.tex}
+\begin{document}
+\begin{tikzpicture}[row/.style={box, minimum width=58mm, minimum height=10mm}, rowpos/.style={row, line width=1.1pt}, rowcrit/.style={rowpos, fill=black!10}]
+\def\gap{12.5mm}
+\node[font=\sffamily\bfseries, anchor=south west] at (-29mm, 7mm) {Trước: theo chỉ định và thời gian chụp};
+\node[font=\sffamily\bfseries, anchor=south west] at (61mm, 7mm) {Sau: ca có cờ AI được đưa lên};
+\foreach \id/\time/\what/\st [count=\i] in {
+  A/10:02/chỉ định khẩn/row,
+  B/10:05/AI: không phát hiện/row,
+  C/10:07/AI: nghi xuất huyết/rowpos,
+  D/10:10/AI: chưa có kết quả/row,
+  E/10:12/AI: không phân tích được/row,
+  F/10:15/{AI: nghi xuất huyết, nguy kịch}/rowcrit} {
+  \node[\st] (L\id) at (0, {-(\i-1)*\gap}) {\twol{Ca \id{} $\cdot$ \time}{\what}};
+}
+\foreach \id/\time/\what/\st [count=\i] in {
+  A/10:02/chỉ định khẩn/row,
+  F/10:15/{AI: nghi xuất huyết, nguy kịch}/rowcrit,
+  C/10:07/AI: nghi xuất huyết/rowpos,
+  B/10:05/AI: không phát hiện/row,
+  D/10:10/AI: chưa có kết quả/row,
+  E/10:12/AI: không phân tích được/row} {
+  \node[\st] (R\id) at (90mm, {-(\i-1)*\gap}) {\twol{Ca \id{} $\cdot$ \time}{\what}};
+}
+\foreach \id in {A, B, D, E} \draw[internal] (L\id.east) -- (R\id.west);
+\foreach \id in {C, F} \draw[flow, line width=1.1pt] (L\id.east) -- (R\id.west);
+\node[note, anchor=north west] at ([yshift=-5mm]LF.south west) {Ca A giữ vị trí đầu do có chỉ định khẩn; ca F (nguy kịch) và ca C (nghi xuất huyết) được đưa lên ngay sau nhóm khẩn.\\
+Các ca B, D, E giữ nguyên mức ưu tiên và thứ tự tương đối, chỉ lùi vị trí do có ca được đưa lên phía trước.\\
+Kết quả ``không phát hiện'', ``chưa có kết quả'' hoặc ``không phân tích được'' không bao giờ làm giảm mức ưu tiên của một ca.};
+\end{tikzpicture}
+\end{document}

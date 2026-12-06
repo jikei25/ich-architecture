@@ -1,0 +1,30 @@
+% De-identification at the gateway, fail-closed. Built by build.sh into fig_deid_flow.pdf.
+\documentclass[border=4pt]{standalone}
+\input{preamble.tex}
+\begin{document}
+\begin{tikzpicture}[node distance=7mm and 8mm]
+\node[box, minimum width=40mm] (pick) {\twol{Ca được chọn}{cho nghiên cứu hoặc Kịch bản 2}};
+\node[box, minimum width=40mm, right=of pick] (filter) {\twol{Loại ảnh có thể chứa chữ}{LOCALIZER, Secondary Capture,\\Burned In Annotation = YES}};
+\node[box, minimum width=40mm, right=of filter] (tags) {\twol{Khử định danh các thẻ DICOM}{theo PS3.15; UID và mã bệnh nhân\\thay bằng HMAC có khoá}};
+\node[box, minimum width=40mm, right=of tags] (leak) {\twol{Kiểm tra rò rỉ định danh}{đối chiếu với tên, mã bệnh nhân\\và ngày sinh gốc}};
+\node[decision, below=10mm of leak] (match) {Còn thông tin\\định danh?};
+\node[decision] (out) at (tags |- match) {Dữ liệu được chuyển\\ra ngoài bệnh viện?};
+\node[fail, minimum width=40mm, below=10mm of match] (reject) {\twol{Từ chối toàn bộ ca}{ghi sự kiện vào nhật ký kiểm toán}};
+\node[box, minimum width=40mm] (face) at (out |- reject) {\twol{Xoá vùng khuôn mặt}{trước khi dữ liệu tới cơ sở bên ngoài}};
+\node[boxem, minimum width=40mm] (keep) at (pick |- reject) {\twol{Lưu bản đã khử định danh}{vào kho nhãn hoặc gửi tới cơ sở 2}};
+
+\draw[flow] (pick) -- (filter);
+\draw[flow] (filter) -- (tags);
+\draw[flow] (tags) -- (leak);
+\draw[flow] (leak) -- (match);
+\draw[flow] (match) -- node[lbl, above] {không} (out);
+\draw[flow] (match) -- node[lbl, right] {có} (reject);
+\draw[flow] (out) -- node[lbl, right] {có} (face);
+\draw[flow] (out) -| node[lbl, above, pos=0.25] {không} (keep);
+\draw[flow] (face) -- (keep);
+
+\node[note, anchor=north west] at ([yshift=-5mm]keep.south west) {Nếu bất kỳ bước nào thất bại, toàn bộ ca bị từ chối và hệ thống không tạo ra dữ liệu nào.\\
+Khoá HMAC chỉ được lưu trong VLAN~30; do cùng một khoá luôn sinh ra cùng một UID mới, CT và các mặt nạ được tạo về sau vẫn tham chiếu đúng đến nhau.\\
+Bước xoá vùng khuôn mặt chưa được hiện thực trong nguyên mẫu.};
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,26 @@
+% Helpers shared by fig_arch_s1 and fig_arch_s2: place parts by the pixel coordinates of the site's SVG
+% (x to the right, y downwards, 1 px = 0.15 mm), so the report and the site keep one layout.
+\tikzset{x=0.15mm, y=-0.15mm,
+  lane/.style={draw=black!35, fill=black!4, line width=0.4pt},
+  laneh/.style={draw=black!35, fill=black!12, line width=0.4pt},
+  part/.style={draw, rounded corners=2pt, line width=0.6pt, fill=white, align=center, font=\sffamily\scriptsize,
+               inner sep=1pt},
+  cyl/.style={draw, cylinder, shape border rotate=90, aspect=0.16, line width=0.6pt, fill=white, align=center,
+              font=\sffamily\scriptsize, inner sep=1pt},
+  tagx/.style={font=\sffamily\tiny\bfseries, fill=white, draw=black!55, rounded corners=1pt, inner sep=1.2pt},
+  alb/.style={font=\sffamily\tiny, fill=white, inner sep=0.8pt, align=center},
+  sb/.style={circle, fill=black, text=white, font=\sffamily\tiny\bfseries, inner sep=0.6pt, minimum size=3.4mm},
+  life/.style={->, line width=0.6pt, densely dotted, black!70},
+}
+% \apart[opts]{name}{x}{y}{w}{h}{title}{subtitle lines}
+\newcommand{\apart}[8][]{\node[part, minimum width=#5*0.15mm, minimum height=#6*0.15mm, #1] (#2) at ({#3+#5/2},{#4+#6/2})
+  {{\scriptsize\bfseries #7}\\[-1pt]{\tiny\color{black!70}\begin{tabular}{@{}c@{}}#8\end{tabular}}};}
+% \acyl[opts]{name}{x}{y}{w}{h}{title}{subtitle lines}
+\newcommand{\acyl}[8][]{\node[cyl, minimum width=#5*0.15mm, minimum height=#6*0.15mm, #1] (#2) at ({#3+#5/2},{#4+#6/2})
+  {{\scriptsize\bfseries #7}\\[-1pt]{\tiny\color{black!70}\begin{tabular}{@{}c@{}}#8\end{tabular}}};}
+\newcommand{\astep}[3]{\node[sb] at (#1,#2) {#3};}
+\newcommand{\albl}[3]{\node[alb] at (#1,#2) {#3};}
+\newcommand{\atag}[3]{\node[tagx] at (#1,#2) {#3};}
+% \alane{y}{h}{title}{subtitle}
+\newcommand{\alane}[4]{\draw[lane] (20,#1) rectangle ++(1800,#2); \draw[laneh] (20,#1) rectangle ++(150,#2);
+  \node[font=\sffamily\bfseries\scriptsize, align=left, anchor=west] at (30,{#1+#2/2}) {#3\\[-1pt]{\tiny\mdseries #4}};}
