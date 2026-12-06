@@ -23,7 +23,7 @@ h3.dec{font-size:20px;line-height:1.35;margin:40px 0 8px;scroll-margin-top:72px;
 .idx a{font-weight:700;text-decoration:none}
 ol.flow>li.f-dec{--fc:var(--violet);--fp:""}
 </style>
-<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/site.css?v=20261206">
 <script>try{var t=localStorage.getItem("ich-theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 </head><body>
 <header class="topbar"><div class="topbar-in">
@@ -133,7 +133,7 @@ ol.flow>li.f-dec{--fc:var(--violet);--fp:""}
 <div class="adr">
   <div class="card c-emerald"><div class="v tc-emerald">Decision</div><h4>Orthanc as the gateway</h4><p>It provides storage, de-identification, DICOMweb and in-process scripting out of the box, which is exactly the gateway's job in both scenarios.</p></div>
   <div class="card c-amber"><div class="v tc-amber">Costs accepted</div><h4>Tags only, per-node events</h4><p>De-identification edits tags only, so instances that may carry burned-in text are rejected. In active-active, each node detects stable studies on its own, so the job dispatcher must ignore duplicates per Study Instance UID.</p></div>
-  <div class="card c-slate"><div class="v tc-slate">Revisit when</div><h4>Annotation load hurts inference</h4><p>Add a separate research Orthanc storing into the research bucket. The PACS export rule does not change.</p></div>
+  <div class="card c-slate"><div class="v tc-slate">Revisit when</div><h4>The gateway falls behind in bursts</h4><p>Add gateway nodes; they share the PostgreSQL index and SeaweedFS storage, so the PACS export rule does not change. The research Orthanc stays separate: it is split from the gateway to keep identified studies away from annotation, not because of load.</p></div>
 </div>
 
 <h2 class="sec" id="data"><span class="n">3</span>Data layer</h2>
@@ -478,5 +478,5 @@ ol.flow>li.f-dec{--fc:var(--violet);--fp:""}
 
 <footer>Intracerebral hemorrhage AI system · Design decisions · <a href="index.html">Scenario 1</a> · <a href="scenario2.html">Scenario 2</a>. Product capabilities and project status reflect the cited sources as of October 2026; confirm versions against current release notes before deployment.</footer>
 </div>
-<script src="assets/site.js"></script>
+<script src="assets/site.js?v=20261206"></script>
 </body></html>
