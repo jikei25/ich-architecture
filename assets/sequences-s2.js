@@ -94,6 +94,7 @@ window.SEQ.s2 = [
       { t: "msg", from: "pacs", to: "gw", style: "ai", label: "C-STORE export (the same single push as triage)" },
       { t: "msg", from: "gw", to: "gw", style: "res", label: "de-identify the CT and its AI SEG with one UID rule (fail-closed)" },
       { t: "msg", from: "gw", to: "ro", style: "res", label: "store de-identified CT + AI SEG as a draft", detail: "The research Orthanc stays at the main site and holds de-identified data only." },
+      { t: "msg", from: "gw", to: "ro", style: "res", label: "radiologist's review: confirmed draft, no-hemorrhage, needs-annotation", detail: "As in scenario 1: a Confirm never becomes a label by itself; a missed hemorrhage is served first by the annotation queue." },
 
       { t: "sep", label: "Annotate at the main site" },
       { t: "loop", label: "each case in the queue" },

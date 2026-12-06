@@ -111,7 +111,7 @@ window.SEQ.s1 = [
       { t: "sep", label: "Annotate" },
       { t: "loop", label: "each case in the queue" },
       { t: "msg", from: "ann", to: "aui", style: "ui", label: "Next Sample" },
-      { t: "msg", from: "aui", to: "dev", style: "res", label: "next case (active learning)", detail: "The research server runs hemorrhage_dev on its own GPU in VLAN 40. It reaches only the research Orthanc and the model registry, so it never sees identified data." },
+      { t: "msg", from: "aui", to: "dev", style: "res", label: "next case (missed hemorrhages first)", detail: "Studies a radiologist marked as a missed hemorrhage come first. The research server runs hemorrhage_dev on its own GPU in VLAN 40. It reaches only the research Orthanc and the model registry, so it never sees identified data." },
       { t: "msg", from: "dev", to: "s3", style: "res", label: "QIDO / WADO-RS: de-identified CT + AI SEG" },
       { t: "msg", from: "s3", to: "dev", style: "res", ret: true, label: "case and its draft" },
       { t: "msg", from: "dev", to: "aui", style: "res", ret: true, label: "CT + AI draft (training cases only)", detail: "Validation and test cases come without a draft and are labelled blind." },
@@ -121,9 +121,14 @@ window.SEQ.s1 = [
       { t: "end" },
 
       { t: "sep", label: "Optional · a radiologist's fix" },
-      { t: "msg", from: "pacs", to: "gw", style: "ai", label: "export rule: corrected SEG of a research study", detail: "The radiologist saved the fix to the PACS from 3D Slicer while reading. The rule matches only SEGs whose Manufacturer is the ICH Triage module, so AI SEGs never loop back. A Confirm with no edit creates no label." },
+      { t: "msg", from: "pacs", to: "gw", style: "ai", label: "export rule: corrected SEG of a research study", detail: "The radiologist saved the fix to the PACS from 3D Slicer while reading. The rule matches only SEGs whose Manufacturer is the ICH Triage module, so AI SEGs never loop back. A Confirm creates no label." },
       { t: "msg", from: "gw", to: "gw", style: "res", label: "de-identify with the same UID rule" },
       { t: "msg", from: "gw", to: "s3", style: "res", label: "file as \"radiologist, not reviewed\"" },
+
+      { t: "sep", label: "Optional · the radiologist's Confirm or Reject" },
+      { t: "msg", from: "gw", to: "gw", style: "res", label: "AI worker reads the review from the AI results service", detail: "Each Confirm and Reject is filed once; a failed copy is tried again." },
+      { t: "msg", from: "gw", to: "s3", style: "res", label: "Confirm: AI SEG as a confirmed draft", detail: "A confirmed AI result is never a training label by itself, so the model does not learn its own accepted output." },
+      { t: "msg", from: "gw", to: "s3", style: "res", label: "Reject: CT as no-hemorrhage, or needs-annotation", detail: "No hemorrhage: a negative case to review. Hemorrhage missed: served first by the annotation queue." },
 
       { t: "sep", label: "Review, train, release" },
       { t: "msg", from: "ann", to: "s3", style: "ui", label: "reviewer picks one version per case" },

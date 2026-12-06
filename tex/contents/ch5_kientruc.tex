@@ -272,6 +272,7 @@ thường. Khi cổng không nhận được dữ liệu, PACS giữ tác vụ x
 thử lại.
 
 \subsection{Tầng nghiên cứu AI (AI Research)}
+\label{sec:research-layer}
 
 \textbf{Vai trò.} Tầng này nâng cấp khả năng dự đoán của mô hình theo thời gian. Người
 gán nhãn vẽ hoặc chỉnh vùng xuất huyết, dữ liệu được đóng băng thành các phiên bản
@@ -301,7 +302,9 @@ chấp nhận, vì như vậy mô hình sẽ học lại chính đầu ra của 
 kiểm tra và các ca bác sĩ bất đồng phải được gán nhãn mù hoàn toàn với AI, đọc đôi và
 có người phân xử. Mô hình đang huấn luyện không được dùng để tạo bản nháp cho chính nó.
 Bản sửa của bác sĩ khi đọc ca được lưu vào PACS, rồi qua cổng (khử định danh) vào kho
-nhãn với trạng thái chưa duyệt; một lần xác nhận không sửa thì không tạo nhãn.
+nhãn với trạng thái chưa duyệt. Quyết định xác nhận của bác sĩ không tạo nhãn mà chỉ đánh dấu bản nháp
+tương ứng là đã được xác nhận, vì nếu dùng trực tiếp làm nhãn thì mô hình sẽ học lại đầu ra đã được chấp
+nhận của chính nó.
 
 \textbf{Khi có sự cố.} Không ảnh hưởng tới khám chữa bệnh. Kho nhãn lưu file trên bucket \texttt{research}
 được nhân bản và sao lưu, do đó nhãn không bị mất khi một máy chủ gặp sự cố.
@@ -629,7 +632,10 @@ lát mỏng, mặt phẳng trục. Nếu ca chụp không có chuỗi như vậy
 
 \textbf{Đầu ra.} Một lần suy luận sinh ra ba sản phẩm. \emph{Cờ ưu tiên}: suy ra từ mặt
 nạ bằng ngưỡng xác suất và thể tích tối thiểu, gửi ngay khi có để không phải chờ phần định
-lượng. \emph{Mặt nạ phân đoạn} (DICOM SEG): dùng làm lớp phủ trên viewer; chỉ được tạo
+lượng. Cờ có ba mức: \emph{nguy kịch} khi ca dương tính có tổng thể tích từ 30~mL trở lên,
+là ngưỡng thể tích của thang điểm ICH \cite{hemphill2001ich}, hoặc có xuất huyết ngoài màng cứng, thể
+thường cần can thiệp phẫu thuật khẩn; \emph{khẩn} với các ca dương tính còn lại; và \emph{thường quy}
+với ca âm tính. Hai ngưỡng này là tham số cấu hình và cần được thống nhất với bác sĩ trước khi triển khai. \emph{Mặt nạ phân đoạn} (DICOM SEG): dùng làm lớp phủ trên viewer; chỉ được tạo
 khi mặt nạ khác rỗng, vì một đối tượng SEG không thể có không segment nào.
 \emph{Báo cáo có cấu trúc} (DICOM SR theo mẫu TID 1500): ghi thể tích vùng xuất huyết và
 các số đo, được tạo sau cờ ưu tiên và luôn có, kể cả khi ca âm tính; SR là kết quả, SEG là hình minh hoạ.
@@ -664,16 +670,29 @@ hợp); và AI đã có kết quả, chờ bác sĩ xác nhận. Không trạng 
 một kết quả âm tính.
 
 \textbf{Dịch vụ kết quả AI.} Mô-đun ICH Triage lấy các trạng thái trên từ dịch vụ kết quả AI
-(Triage API, đề xuất, chưa hiện thực), chạy cùng AI worker và đọc bảng tác vụ mà worker ghi.
+(Triage API, đã hiện thực trong kho mã nguồn ich-triage), chạy cùng AI worker và đọc bảng tác vụ mà worker ghi.
 Dịch vụ trả về danh sách ca với trạng thái, kết luận, cờ ưu tiên, thể tích từng thể, phiên bản mô
-hình, mã băm tiền xử lý và UID của SEG, SR; nhận quyết định xác nhận, từ chối hoặc bản sửa của bác
-sĩ; và đẩy sự kiện qua Server-Sent Events, kèm nhịp heartbeat 15~giây. Mất heartbeat quá 45~giây,
+hình, mã băm tiền xử lý và UID của SEG, SR; nhận quyết định xác nhận, bản sửa, hoặc từ chối kèm lý do của bác
+sĩ; và đẩy sự kiện qua Server-Sent Events, kèm nhịp heartbeat 15~giây. Lý do từ chối chỉ có hai giá
+trị tương ứng với kết luận của AI: \emph{không có xuất huyết} cho ca dương tính và \emph{bỏ sót xuất
+huyết} cho ca âm tính. Dịch vụ cũng cung cấp số liệu vận hành: số ca theo kết luận và theo phân nhóm,
+số ca nguy kịch, tỷ lệ xác nhận, hiệu chỉnh và từ chối, độ trễ của AI, và thời gian từ khi nhận ca tới
+khi bác sĩ đưa ra quyết định, tách riêng cho ca dương tính và ca âm tính. Các số liệu này là thước đo
+hiệu năng của hệ thống trên dữ liệu thực tế của bệnh viện, bổ sung cho đánh giá trên tập kiểm tra. Mất heartbeat quá 45~giây,
 mô-đun hiển thị ``AI tạm dừng''. Dịch vụ chỉ mang UID và số accession, không mang tên hay mã bệnh
 nhân; các thông tin này mô-đun lấy từ PACS.
 
 \textbf{Bản sửa của bác sĩ.} Mô-đun ICH Triage lưu mặt nạ đã sửa vào PACS thành một SEG mới
 với Manufacturer \texttt{ich-triage-slicer}; SEG của AI giữ nguyên. Quy tắc xuất thứ hai của
 PACS chỉ khớp các SEG này, nên SEG của AI không bao giờ quay vòng về cổng.
+
+\textbf{Phản hồi của bác sĩ cho vùng nghiên cứu.} AI worker chuyển mỗi quyết định xác nhận và từ chối
+sang kho nhãn cùng bản CT đã khử định danh, với vai trò \texttt{radiologist} và tác giả là bút danh có khoá
+của bác sĩ. Ca được xác nhận trở thành bản nháp có đánh dấu xác nhận, không phải nhãn, theo quy tắc ở
+Mục~\ref{sec:research-layer}. Ca bác sĩ kết luận không có xuất huyết trái với AI được lưu như một ca âm
+tính chờ duyệt, dùng được cho huấn luyện mà không cần vẽ thêm mặt nạ. Ca bỏ sót xuất huyết được gắn
+nhãn \texttt{needs-annotation} và được đưa lên đầu hàng đợi gán nhãn, vì âm tính giả là lỗi nguy hiểm
+nhất của bài toán phân loại ưu tiên và là dữ liệu có giá trị nhất để cải thiện mô hình.
 
 % ---------------------------------------------------------------------------
 \section{Khử định danh tại cổng trung gian}
@@ -724,6 +743,35 @@ giá trị định danh hệ thống đã biết; nó không thay thế được
 hình ảnh. Khi tầng nghiên cứu cần thêm các loại hình ảnh khác (X-quang, hình ảnh chụp màn hình), việc
 che chữ trên điểm ảnh bằng nhận dạng ký tự quang học được bổ sung dưới dạng một bước mới
 trong plugin của cổng.
+
+% ---------------------------------------------------------------------------
+\section{Kiến trúc an toàn thông tin}
+\label{sec:security}
+
+Bảng~\ref{tab:security} đối chiếu các yêu cầu ở Mục~\ref{sec:legal} với cơ chế hiện
+thực trong kiến trúc. Cấu hình cho phép truy cập ẩn danh và truyền dữ liệu ở dạng rõ
+trong nguyên mẫu là tiện lợi phục vụ phát triển và bị cấm khi triển khai thật.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}p{3.2cm} Y@{}}
+\toprule
+\textbf{Yêu cầu} & \textbf{Cơ chế} \\
+\midrule
+L1 Nơi lưu trú dữ liệu & Dữ liệu định danh chỉ nằm tại bệnh viện; đám mây đặt tại Việt Nam và chỉ nhận dữ liệu đã mã hoá bằng khoá của bệnh viện \\
+L2 Tối thiểu hoá & PACS đẩy đúng các chuỗi cần thiết; tầng AI không có quyền truy cập PACS; ở Kịch bản 2 chỉ tensor đã khử định danh rời bệnh viện \\
+L3 Kiểm soát truy cập & Keycloak với OpenID Connect và xác thực đa yếu tố; phân quyền theo vai trò giữa bác sĩ, người gán nhãn, kỹ sư AI và quản trị viên; reverse proxy kiểm tra token trước mọi truy cập DICOMweb; kết quả AI vào PACS qua một AE chỉ cho phép lưu trên cổng riêng \\
+L4 Truy vết & Nhật ký truy cập chỉ ghi thêm cho mọi lượt xem và tiết lộ dữ liệu, ghi đồng bộ trước khi trả kết quả, lưu 10 năm trên đám mây ở chế độ ghi một lần \\
+L5 Mã hoá & TLS cho DICOMweb và HTTPS; DICOM TLS hoặc phân vùng mạng riêng cho DICOM cổ điển \cite{iheiti}; TLS hai chiều cho kênh tới cơ sở GPU bên ngoài; mã hoá khi lưu cho mọi bản sao trên đám mây \\
+L6 Thời hạn lưu trữ & Quy tắc vòng đời theo Bảng~\ref{tab:tiers}; xoá có căn cứ, ghi nhật ký, trừ ca bị giữ \\
+L7 Giới hạn mục đích & Tầng nghiên cứu là vùng mạng riêng, chỉ thấy bản đã khử định danh qua một điểm duy nhất có cơ chế fail-closed; bảng ánh xạ giả danh chỉ người quản lý dữ liệu truy cập \\
+L8 Khả năng phục hồi & Cơ chế độ bền D1--D7 (Mục~\ref{sec:durability}) và diễn tập khôi phục định kỳ \\
+\bottomrule
+\end{tabularx}
+\caption{Đối chiếu yêu cầu pháp lý với cơ chế an toàn thông tin.}
+\label{tab:security}
+\end{table}
 
 % ---------------------------------------------------------------------------
 \section{Lưu trữ và độ bền}
@@ -1359,7 +1407,10 @@ Cờ ưu tiên của AI chỉ có tác dụng nâng (Hình~\ref{fig:worklist}). 
 sau các ca có chỉ định khẩn; các ca còn lại giữ nguyên mức ưu tiên và thứ tự tương đối, và chỉ lùi vị trí
 khi có ca được đưa lên phía trước. Kết quả âm tính, chưa có kết quả hoặc không phân tích được không bao
 giờ làm giảm mức ưu tiên của một ca, vì một kết quả âm tính giả khi đó sẽ trực tiếp làm chậm việc đọc một
-ca xuất huyết.
+ca xuất huyết. Trong nhóm ca được nâng, ca nguy kịch đứng trước các ca dương tính khác; khi có kết quả nguy
+kịch mới, mô-đun hiển thị một dải cảnh báo, thông báo trên thanh trạng thái và phát âm báo, mỗi ca một lần.
+Nút từ chối được đặt tên theo điều AI đã sai: ``Không có xuất huyết'' với ca dương tính và ``Bỏ sót xuất
+huyết'' với ca âm tính, để quyết định của bác sĩ có nghĩa rõ ràng khi được dùng cho vùng nghiên cứu.
 
 \begin{figure}[H]
 \centering
@@ -1430,7 +1481,10 @@ do hai bản đồng thời có thể giao trùng một ca cho hai người gán
 Kho nhãn là một máy chủ Orthanc riêng thuộc vùng nghiên cứu, chỉ chứa dữ liệu đã khử định
 danh. Mỗi lần lưu nhãn tạo một đối tượng SEG mới mà không ghi đè phiên bản trước; trạng thái của mỗi phiên
 bản (\texttt{draft}, \texttt{unreviewed}, \texttt{reviewed}) được biểu diễn bằng nhãn (label) của Orthanc,
-còn thông tin người hiệu chỉnh, vai trò và mô hình tạo bản nháp được lưu dưới dạng siêu dữ liệu. Kiến trúc
+còn thông tin người hiệu chỉnh, vai trò, mô hình tạo bản nháp và quyết định của bác sĩ được lưu dưới dạng
+siêu dữ liệu. Chuỗi CT không kèm mặt nạ mang nhãn \texttt{no-hemorrhage} (ca âm tính) hoặc
+\texttt{needs-annotation} (ca bỏ sót xuất huyết); chiến lược chọn ca kế tiếp của MONAI Label phục vụ các
+ca \texttt{needs-annotation} trước, và ca âm tính đã duyệt được đưa vào bộ dữ liệu với nhãn rỗng. Kiến trúc
 không cần bổ sung một hệ thống lưu nhãn riêng, do Orthanc đã cung cấp DICOMweb, khả năng tìm kiếm theo UID,
 nhãn và siêu dữ liệu. Nhãn phục vụ nghiên cứu cũng không được lưu vào PACS, vì khi đó các ca giả danh sẽ xuất
 hiện lẫn trong danh sách bệnh nhân thật, chịu quy tắc lưu trữ của hồ sơ bệnh án, và người gán nhãn sẽ phải
@@ -1726,87 +1780,6 @@ này được giảm thiểu bằng cách giám sát độ trễ đồng bộ t�
 Cấu hình này mới dừng ở mức thiết kế và chưa được kiểm chứng.
 
 % ---------------------------------------------------------------------------
-\section{Kiến trúc an toàn thông tin}
-\label{sec:security}
-
-Bảng~\ref{tab:security} đối chiếu các yêu cầu ở Mục~\ref{sec:legal} với cơ chế hiện
-thực trong kiến trúc. Cấu hình cho phép truy cập ẩn danh và truyền dữ liệu ở dạng rõ
-trong nguyên mẫu là tiện lợi phục vụ phát triển và bị cấm khi triển khai thật.
-
-\begin{table}[H]
-\centering
-\small
-\begin{tabularx}{\textwidth}{@{}p{3.2cm} Y@{}}
-\toprule
-\textbf{Yêu cầu} & \textbf{Cơ chế} \\
-\midrule
-L1 Nơi lưu trú dữ liệu & Dữ liệu định danh chỉ nằm tại bệnh viện; đám mây đặt tại Việt Nam và chỉ nhận dữ liệu đã mã hoá bằng khoá của bệnh viện \\
-L2 Tối thiểu hoá & PACS đẩy đúng các chuỗi cần thiết; tầng AI không có quyền truy cập PACS; ở Kịch bản 2 chỉ tensor đã khử định danh rời bệnh viện \\
-L3 Kiểm soát truy cập & Keycloak với OpenID Connect và xác thực đa yếu tố; phân quyền theo vai trò giữa bác sĩ, người gán nhãn, kỹ sư AI và quản trị viên; reverse proxy kiểm tra token trước mọi truy cập DICOMweb; kết quả AI vào PACS qua một AE chỉ cho phép lưu trên cổng riêng \\
-L4 Truy vết & Nhật ký truy cập chỉ ghi thêm cho mọi lượt xem và tiết lộ dữ liệu, ghi đồng bộ trước khi trả kết quả, lưu 10 năm trên đám mây ở chế độ ghi một lần \\
-L5 Mã hoá & TLS cho DICOMweb và HTTPS; DICOM TLS hoặc phân vùng mạng riêng cho DICOM cổ điển \cite{iheiti}; TLS hai chiều cho kênh tới cơ sở GPU bên ngoài; mã hoá khi lưu cho mọi bản sao trên đám mây \\
-L6 Thời hạn lưu trữ & Quy tắc vòng đời theo Bảng~\ref{tab:tiers}; xoá có căn cứ, ghi nhật ký, trừ ca bị giữ \\
-L7 Giới hạn mục đích & Tầng nghiên cứu là vùng mạng riêng, chỉ thấy bản đã khử định danh qua một điểm duy nhất có cơ chế fail-closed; bảng ánh xạ giả danh chỉ người quản lý dữ liệu truy cập \\
-L8 Khả năng phục hồi & Cơ chế độ bền D1--D7 (Mục~\ref{sec:durability}) và diễn tập khôi phục định kỳ \\
-\bottomrule
-\end{tabularx}
-\caption{Đối chiếu yêu cầu pháp lý với cơ chế an toàn thông tin.}
-\label{tab:security}
-\end{table}
-
-% ---------------------------------------------------------------------------
-\section{Hướng mở rộng}
-\label{sec:hub}
-
-Khung kịch bản ở Mục~\ref{sec:scenarios} cho phép bổ sung các cấu hình khác mà không
-đổi các tầng. Hai hướng đang được cân nhắc là: (i) bệnh viện không có GPU, thuê GPU
-trên đám mây đặt tại Việt Nam, về bản chất là Kịch bản 2 với cơ sở bên ngoài là nhà
-cung cấp đám mây, cần thêm đánh giá về hợp đồng xử lý dữ liệu; và (ii) mô hình trục--nan
-(hub-and-spoke) cho nhiều cơ sở tuyến dưới chưa có PACS (bối cảnh C), là cơ sở của cấu hình tối giản tại
-Mục~\ref{sec:context-c}, tương tự kiến
-trúc PACS lai mà AWS đề xuất cho mạng lưới nhiều bệnh viện \cite{awspacs2026}: mỗi cơ sở
-giữ kho cục bộ và phục vụ đọc tại chỗ ở tốc độ mạng nội bộ, còn trung tâm nhận bản sao
-bất đồng bộ đã mã hoá hoặc đã khử định danh và giữ một chỉ mục chung chỉ chứa siêu dữ liệu
-(Hình~\ref{fig:hubspoke}).
-
-\begin{figure}[H]
-\centering
-\begin{tikzpicture}[
-    site/.style={draw, rounded corners=2pt, align=center, font=\small,
-                 minimum width=3.0cm, minimum height=1.1cm, fill=black!4},
-    hubbox/.style={draw, rounded corners=3pt, align=left, font=\small,
-                   fill=white, text width=6.6cm, inner sep=6pt},
-    arr/.style={->, >=stealth, thick},
-    sync/.style={->, >=stealth, thick, dashed}
-]
-\node[hubbox] (hub) {\textbf{Trung tâm}: bệnh viện tuyến tỉnh hoặc trung tâm dữ liệu trong nước\\[2pt]
-  \scriptsize $\bullet$ chỉ mục vị trí ca chụp (chỉ siêu dữ liệu)\\
-  \scriptsize $\bullet$ kho sao lưu mã hoá của các cơ sở\\
-  \scriptsize $\bullet$ kho ca chụp đã khử định danh chờ đọc từ xa\\
-  \scriptsize $\bullet$ viewer cho bác sĩ đọc từ xa};
-\node[site, above=1.1cm of hub] (a) {Bệnh viện tuyến trung ương\\\scriptsize hội chẩn khi cần};
-\node[site, below left=1.5cm and 0.6cm of hub] (c1) {Cơ sở C$_1$};
-\node[site, below=1.5cm of hub] (c2) {Cơ sở C$_2$};
-\node[site, below right=1.5cm and 0.6cm of hub] (c3) {Cơ sở C$_3$};
-\foreach \c in {c1, c2, c3} {
-  \draw[sync] (\c) to[bend left=12] (hub);
-  \draw[arr] (hub) to[bend left=12] (\c);
-}
-\draw[sync] (hub) -- node[right,font=\scriptsize] {ca cần hội chẩn} (a);
-\end{tikzpicture}
-\caption[Mô hình trục--nan, một hướng mở rộng]{Mô hình trục--nan, một hướng mở rộng. Nét đứt: dữ liệu đi lên, bất đồng bộ
-(bản sao lưu mã hoá và bản đã khử định danh). Nét liền: kết quả đọc trả về cơ sở dưới
-dạng DICOM SR và được gắn lại định danh tại chỗ.}
-\label{fig:hubspoke}
-\end{figure}
-
-Khác với kiến trúc tham chiếu của AWS, trung tâm đặt tại hạ tầng trong nước theo L1,
-kết nối từ cơ sở là đường Internet không ổn định nên mọi tương tác đều bất đồng bộ và cơ
-sở không bao giờ phải chờ trung tâm, và trung tâm chưa có chỉ mục bệnh nhân chung liên
-kết các ca của cùng một người ở nhiều cơ sở; việc liên kết đó cần xử lý dữ liệu định
-danh ở trung tâm, do đó cần căn cứ pháp lý riêng và là câu hỏi mở cho các giai đoạn sau.
-
-% ---------------------------------------------------------------------------
 \section{Kiểm chứng sơ bộ}
 \label{sec:poc}
 
@@ -1943,3 +1916,74 @@ cập được các bản đã đánh dấu) được giải quyết bằng cấ
 Nguyên mẫu không nhằm đánh giá chất lượng mô hình: mô hình huấn luyện trên CPU chỉ đạt hệ số Dice khoảng 0,01
 trên tập kiểm định và ước lượng 34,5~mL xuất huyết ở một ca không có xuất huyết. Bố trí hai phòng máy, cân bằng
 tải, chuyển đổi dự phòng và giao diện Slicer chưa được kiểm chứng thực nghiệm.
+
+% ---------------------------------------------------------------------------
+\section{Hướng mở rộng}
+\label{sec:hub}
+
+Khung kịch bản ở Mục~\ref{sec:scenarios} cho phép bổ sung các cấu hình khác mà không
+đổi các tầng. Hai hướng đang được cân nhắc là: (i) bệnh viện không có GPU, thuê GPU
+trên đám mây đặt tại Việt Nam, về bản chất là Kịch bản 2 với cơ sở bên ngoài là nhà
+cung cấp đám mây, cần thêm đánh giá về hợp đồng xử lý dữ liệu; và (ii) mô hình trục--nan
+(hub-and-spoke) cho nhiều cơ sở tuyến dưới chưa có PACS (bối cảnh C), là cơ sở của cấu hình tối giản tại
+Mục~\ref{sec:context-c}, tương tự kiến
+trúc PACS lai mà AWS đề xuất cho mạng lưới nhiều bệnh viện \cite{awspacs2026}: mỗi cơ sở
+giữ kho cục bộ và phục vụ đọc tại chỗ ở tốc độ mạng nội bộ, còn trung tâm nhận bản sao
+bất đồng bộ đã mã hoá hoặc đã khử định danh và giữ một chỉ mục chung chỉ chứa siêu dữ liệu
+(Hình~\ref{fig:hubspoke}).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    site/.style={draw, rounded corners=2pt, align=center, font=\small,
+                 minimum width=3.0cm, minimum height=1.1cm, fill=black!4},
+    hubbox/.style={draw, rounded corners=3pt, align=left, font=\small,
+                   fill=white, text width=6.6cm, inner sep=6pt},
+    arr/.style={->, >=stealth, thick},
+    sync/.style={->, >=stealth, thick, dashed}
+]
+\node[hubbox] (hub) {\textbf{Trung tâm}: bệnh viện tuyến tỉnh hoặc trung tâm dữ liệu trong nước\\[2pt]
+  \scriptsize $\bullet$ chỉ mục vị trí ca chụp (chỉ siêu dữ liệu)\\
+  \scriptsize $\bullet$ kho sao lưu mã hoá của các cơ sở\\
+  \scriptsize $\bullet$ kho ca chụp đã khử định danh chờ đọc từ xa\\
+  \scriptsize $\bullet$ viewer cho bác sĩ đọc từ xa};
+\node[site, above=1.1cm of hub] (a) {Bệnh viện tuyến trung ương\\\scriptsize hội chẩn khi cần};
+\node[site, below left=1.5cm and 0.6cm of hub] (c1) {Cơ sở C$_1$};
+\node[site, below=1.5cm of hub] (c2) {Cơ sở C$_2$};
+\node[site, below right=1.5cm and 0.6cm of hub] (c3) {Cơ sở C$_3$};
+\foreach \c in {c1, c2, c3} {
+  \draw[sync] (\c) to[bend left=12] (hub);
+  \draw[arr] (hub) to[bend left=12] (\c);
+}
+\draw[sync] (hub) -- node[right,font=\scriptsize] {ca cần hội chẩn} (a);
+\end{tikzpicture}
+\caption[Mô hình trục--nan, một hướng mở rộng]{Mô hình trục--nan, một hướng mở rộng. Nét đứt: dữ liệu đi lên, bất đồng bộ
+(bản sao lưu mã hoá và bản đã khử định danh). Nét liền: kết quả đọc trả về cơ sở dưới
+dạng DICOM SR và được gắn lại định danh tại chỗ.}
+\label{fig:hubspoke}
+\end{figure}
+
+Khác với kiến trúc tham chiếu của AWS, trung tâm đặt tại hạ tầng trong nước theo L1,
+kết nối từ cơ sở là đường Internet không ổn định nên mọi tương tác đều bất đồng bộ và cơ
+sở không bao giờ phải chờ trung tâm, và trung tâm chưa có chỉ mục bệnh nhân chung liên
+kết các ca của cùng một người ở nhiều cơ sở; việc liên kết đó cần xử lý dữ liệu định
+danh ở trung tâm, do đó cần căn cứ pháp lý riêng và là câu hỏi mở cho các giai đoạn sau.
+
+\textbf{Mở rộng về chức năng.} Ngoài các đề xuất cải tiến ở Mục~\ref{sec:phase2}, các hướng sau đang được
+cân nhắc:
+\begin{itemize}
+\item \emph{Dữ liệu cho huấn luyện:} cho phép bác sĩ vẽ mặt nạ ngay với ca bỏ sót xuất huyết, do bác sĩ
+      đang mở đúng ca đó; duyệt nhãn hai cấp với bác sĩ có kinh nghiệm và đo mức đồng thuận giữa người đọc.
+\item \emph{Đưa mô hình mới vào sử dụng an toàn:} chạy mô hình ứng viên song song trên ca thật mà không
+      hiển thị cho bác sĩ (shadow mode) và so sánh với quyết định của bác sĩ trước khi phê duyệt; giám sát sự
+      dịch chuyển phân bố dữ liệu theo hãng máy CT, độ dày lát cắt và điện áp ống phát tia, đối chiếu với tỷ
+      lệ từ chối.
+\item \emph{Giá trị lâm sàng:} so thể tích khối máu tụ với lần chụp trước của cùng bệnh nhân để cảnh báo
+      khối máu tụ lan rộng, một yếu tố tiên lượng xấu; điền sẵn thể tích và vị trí từ SR vào mẫu báo cáo.
+\item \emph{Điều kiện trước khi triển khai thực tế:} xác thực mọi lời gọi tới dịch vụ kết quả AI qua
+      Keycloak; gửi cờ ưu tiên tới HIS/RIS; lưu câu trả lời ``đã tự đọc ca chụp'' ở phía máy chủ để có thể
+      kiểm toán; báo ``AI trễ'' khi quá thời hạn; làm mờ khuôn mặt trên CT trước khi sang vùng nghiên cứu;
+      xoá định kỳ bộ đệm DICOM trên máy trạm Slicer; và khảo sát khả năng máy CT gửi MPPS để rút ngắn thời
+      gian chờ chuỗi hình ảnh hoàn chỉnh.
+\end{itemize}
+

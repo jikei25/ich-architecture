@@ -876,10 +876,10 @@
 <p class="figcap">Worklist order: flagged studies move up behind the urgent requests; a negative, missing or failed AI result never lowers a study.</p></div>
 <p>The ICH Triage module (<a href="https://github.com/LoveTechwCat/ich-triage/tree/main/services/slicer-ich-triage">ich-triage</a>) adds:</p>
 <ul>
-<li><b>Priority list and alerts</b> from the AI results service's event stream; the Qt window is updated only from the main thread.</li>
+<li><b>Priority list and alerts</b> from the AI results service's event stream; the Qt window is updated only from the main thread. A CRITICAL result (total volume from 30 mL, the ICH score's volume criterion, or an epidural hemorrhage) goes to the top and raises a banner and a beep once.</li>
 <li><b>Open a study</b> with <code>DICOMUtils.importFromDICOMWeb</code>; the AI mask is loaded hidden and never drawn while it loads. AI segments are found by Segment Label, never by number, because a SEG holds only the subtypes present.</li>
 <li><b>Read first</b>: before the mask is shown for the first time, the module asks whether the radiologist has read the study and logs the answer.</li>
-<li><b>AI panel</b>: the 4 AI states, volume, model version, Confirm and Reject.</li>
+<li><b>AI panel</b>: the 4 AI states, volume per subtype, model version, Confirm, and Reject named by what the AI got wrong: "No hemorrhage" on a positive, "Hemorrhage missed" on a negative.</li>
 <li><b>Late mask</b>: added to the open study when its event arrives.</li>
 <li><b>Correct and save</b> in Segment Editor as a new SEG over STOW-RS; the AI mask stays.</li>
 <li><b>Login</b> with OIDC and PKCE through the system browser; the first PoC can skip it.</li>
@@ -887,8 +887,9 @@
 </ul>
 <p><b>The AI results service (Triage API)</b> is built with the AI worker and reads the job table it writes. It carries UIDs, accession numbers and AI results, never patient names. The module builds the worklist from the PACS study list and joins the results by Study Instance UID, so the service needs no PACS access:</p>
 <ul>
-<li><code>GET /api/v1/studies</code> and <code>/studies/{uid}</code>: state (queued, running, done, failed, not analysable), finding, priority, volume per subtype, model version, the SEG and SR series UIDs, and the latest review.</li>
-<li><code>POST /api/v1/studies/{uid}/review</code>: confirmed, rejected, or corrected with the UID of the new SEG.</li>
+<li><code>GET /api/v1/studies</code> and <code>/studies/{uid}</code>: state (queued, running, done, failed, not analysable), finding, priority (critical, urgent, routine), volume per subtype, model version, the SEG and SR series UIDs, and the latest review.</li>
+<li><code>POST /api/v1/studies/{uid}/review</code>: confirmed, rejected with its reason (no hemorrhage, hemorrhage missed), or corrected with the UID of the new SEG.</li>
+<li><code>GET /api/v1/metrics</code>: findings, critical studies, studies per subtype, the share of Confirm, Correct and Reject, AI latency, and time from arrival to review. These are the measures of how the system performs in practice.</li>
 <li><code>GET /api/v1/events</code>: Server-Sent Events for a new result or state, and a heartbeat every 15 s; with no heartbeat for 45 s the module shows "AI paused".</li>
 </ul>
 <p><b>Status.</b> Run end to end on one Linux machine with the local stack in ich-triage and a mock AI on public CT-ICH cases: the worklist puts unconfirmed positives first, the mask stays hidden on open, the read-first question is asked once, a correction is saved as a new SEG and reaches the research Orthanc as "not reviewed", and Confirm is recorded. Not yet tried with radiologists, the real model or OIDC login.</p>
@@ -948,6 +949,7 @@
 <ol class="flow f-ai">
 <li><b class="t">De-identified data is prepared</b>For the selected cases, the gateway de-identifies the CT and its AI SEG from Flow 2 with one keyed-hash UID rule, so each mask still lines up with its CT. Annotators never see patient identity and never reach the PACS.<br><span class="pr">de-identified CT + AI SEG on the research Orthanc</span></li>
 <li><b class="t">Clinicians fix the AI result</b>Annotators use 3D Slicer with the MONAI Label extension, served by <code>hemorrhage_dev</code> on the research server. Each training case opens with its AI result as the draft; validation and test cases come without one. Every save is a new SEG version on the research Orthanc, with who made it, their role, the drafting model and the time. A radiologist's fix, saved to the PACS while reading, reaches the same store through the gateway, marked "not reviewed".<br><span class="pr">MONAI Label API · SEG versions on the research Orthanc</span></li>
+<li><b class="t">The radiologist's review feeds the queue</b>The AI worker files each Confirm and Reject from the AI results service on the research Orthanc. A Confirm marks the AI result as a confirmed draft, never a label by itself, because a model must not learn its own accepted output. "No hemorrhage" (a positive the radiologist overruled) files the CT as a negative case to review. "Hemorrhage missed" files it as <code>needs-annotation</code>, which the annotation queue serves first.<br><span class="pr">reviews table · labels draft, no-hemorrhage, needs-annotation</span></li>
 <li><b class="t">A reviewed dataset is frozen</b>A reviewer picks one label version per case. Training freezes a list of the reviewed labels, with the de-identification rule version, so every model can be traced to the exact data it learned from.</li>
 <li><b class="t">The model is trained and evaluated</b>The trainer of <code>hemorrhage_dev</code> produces a candidate bundle with its metrics and publishes it to the model registry. It runs on the research server's own GPU, so it never uses the inference GPU or slows triage.</li>
 <li><b class="t">The model is validated</b>Clinicians and the AI team review the candidate on a held-out test set. Only an approved version is marked validated.</li>
