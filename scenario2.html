@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ICH Architecture Overview · Scenario 2</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css?v=20261206">
+<link rel="stylesheet" href="assets/site.css?v=20261209">
 <script>try{var t=localStorage.getItem("ich-theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 </head><body>
 <header class="topbar"><div class="topbar-in">
@@ -369,197 +369,158 @@
 
 <h2 class="sec" id="physical"><span class="n">2</span>Where things sit: two sites</h2>
 <p>The main site keeps every room, person and server of scenario 1 except the GPUs. Site 2 holds the GPUs, which run the MONAI Label inference and research servers, and the model registry; it is reached only over N8. The gateway is the only main-site component that calls site 2 for triage, and what crosses is one encrypted, de-identified tensor per study.</p>
-<div class="figure"><div class="figscroll"><svg id="phys2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-labelledby="phys2-t phys2-d">
-<title id="phys2-t">Physical placement and the calls between components (scenario 2)</title><desc id="phys2-d">Rooms where people work at the main site on the left, every main-site server in server room A grouped by layer, and site 2 and the cloud on the right. The gateway sends one encrypted, de-identified tensor per study to the GPU inference server at site 2 over the N8 link and gets a mask back. The research server and the model registry at site 2 serve annotators and read cases and labels from the research Orthanc over N8; only approved bundles reach inference. Numbered arrows are steps of Flows 1 to 4.</desc>
+<div class="figure"><div class="figscroll"><svg id="phys2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 920" role="img" aria-labelledby="phys2-t phys2-d">
+<title id="phys2-t">Overview of scenario 2: where every part runs and how a study flows</title><desc id="phys2-d">Rooms where people work on the left, the main-site server room A in the middle, site 2 with the GPU servers, and the cloud and server room B on the right. The AI Gateway sends one encrypted, de-identified tensor per study to the inference server at site 2 over the N8 link and returns the SEG and SR to the PACS. The PACS keeps the clinical copy for reading; the research store keeps the de-identified copy for training, which the training server at site 2 reads over N8.</desc>
 <defs><marker id="p2a" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path d="M1.5 1L8.5 5L1.5 9" fill="none" stroke="context-stroke" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
-<rect class="bg" x="0" y="0" width="1600" height="900"/>
-<text class="h1" x="20" y="34" dominant-baseline="central">Where things sit and who calls whom (scenario 2)</text>
-<text class="h2" x="20" y="58" dominant-baseline="central">Tag = VLAN · thick arrows cross the N8 link to site 2 · numbered arrows are steps in the architecture diagram</text>
+<rect class="bg" x="0" y="0" width="1920" height="920"/>
+<text class="h1" x="20" y="34" dominant-baseline="central">Overview (scenario 2): where every part runs and how a study flows</text>
+<text class="h2" x="20" y="58" dominant-baseline="central">Grouped by room and site · thick arrows cross the N8 link to site 2 · numbers give the call order</text>
 <rect class="room" x="30" y="100" width="330" height="140" rx="8"/>
 <text class="rt" x="44" y="118" dominant-baseline="central">CT room</text>
 <rect class="bx s-blue" x="50" y="140" width="200" height="64" rx="6"/>
-<rect class="tagbg h-blue" x="181" y="131" width="61" height="18" rx="4"/>
-<text class="tagt t-blue" x="211.5" y="140" text-anchor="middle" dominant-baseline="central">VLAN 10</text>
-<text class="bt" x="150.0" y="155.0" text-anchor="middle" dominant-baseline="central">CT scanner and console</text>
-<text class="bs" x="150.0" y="173.0" text-anchor="middle" dominant-baseline="central">sends each study</text>
-<text class="bs" x="150.0" y="189.0" text-anchor="middle" dominant-baseline="central">to the PACS</text>
+<text class="bt" x="150.0" y="163.0" text-anchor="middle" dominant-baseline="central">CT scanner</text>
+<text class="bs" x="150.0" y="181.0" text-anchor="middle" dominant-baseline="central">sends each study to the PACS</text>
 <g class="act"><circle cx="62" cy="213" r="6"/><path d="M51 234 Q51 221 62 221 Q73 221 73 234 Z"/></g>
 <text class="at" x="80" y="224" dominant-baseline="central">Radiographer</text>
-<rect class="room" x="30" y="260" width="330" height="140" rx="8"/>
+<rect class="room" x="30" y="260" width="330" height="200" rx="8"/>
 <text class="rt" x="44" y="278" dominant-baseline="central">Reading room</text>
-<rect class="bx s-blue" x="50" y="300" width="200" height="64" rx="6"/>
-<rect class="tagbg h-blue" x="181" y="291" width="61" height="18" rx="4"/>
-<text class="tagt t-blue" x="211.5" y="300" text-anchor="middle" dominant-baseline="central">VLAN 15</text>
-<text class="bt" x="150.0" y="315.0" text-anchor="middle" dominant-baseline="central">Reading PC</text>
-<text class="bs" x="150.0" y="333.0" text-anchor="middle" dominant-baseline="central">runs 3D Slicer with</text>
-<text class="bs" x="150.0" y="349.0" text-anchor="middle" dominant-baseline="central">the ICH Triage module</text>
-<g class="act"><circle cx="62" cy="373" r="6"/><path d="M51 394 Q51 381 62 381 Q73 381 73 394 Z"/></g>
-<text class="at" x="80" y="384" dominant-baseline="central">Radiologist</text>
-<rect class="room" x="30" y="420" width="330" height="140" rx="8"/>
-<text class="rt" x="44" y="438" dominant-baseline="central">Research room</text>
-<rect class="bx s-pink" x="50" y="460" width="200" height="64" rx="6"/>
-<rect class="tagbg h-pink" x="181" y="451" width="61" height="18" rx="4"/>
-<text class="tagt t-pink" x="211.5" y="460" text-anchor="middle" dominant-baseline="central">VLAN 45</text>
-<text class="bt" x="150.0" y="475.0" text-anchor="middle" dominant-baseline="central">Annotation PC</text>
-<text class="bs" x="150.0" y="493.0" text-anchor="middle" dominant-baseline="central">runs 3D Slicer with</text>
-<text class="bs" x="150.0" y="509.0" text-anchor="middle" dominant-baseline="central">the MONAILabel extension</text>
-<g class="act"><circle cx="62" cy="533" r="6"/><path d="M51 554 Q51 541 62 541 Q73 541 73 554 Z"/></g>
-<text class="at" x="80" y="544" dominant-baseline="central">Annotators</text>
-<rect class="room" x="30" y="580" width="330" height="140" rx="8"/>
-<text class="rt" x="44" y="598" dominant-baseline="central">Wards and ED</text>
-<rect class="bx s-slate" x="50" y="620" width="200" height="64" rx="6"/>
-<rect class="tagbg h-slate" x="174" y="611" width="68" height="18" rx="4"/>
-<text class="tagt t-slate" x="208.0" y="620" text-anchor="middle" dominant-baseline="central">hospital</text>
-<text class="bt" x="150.0" y="643.0" text-anchor="middle" dominant-baseline="central">Ward PCs</text>
-<text class="bs" x="150.0" y="661.0" text-anchor="middle" dominant-baseline="central">open the HIS client</text>
-<g class="act"><circle cx="62" cy="693" r="6"/><path d="M51 714 Q51 701 62 701 Q73 701 73 714 Z"/></g>
-<text class="at" x="80" y="704" dominant-baseline="central">Clinicians</text>
-<rect class="room" x="420" y="100" width="840" height="790" rx="8"/>
-<text class="rt" x="434" y="118" dominant-baseline="central">Main site · server room A</text>
-<rect class="rack s-blue" x="435" y="130" width="810" height="100" rx="6"/>
-<text class="rkt t-blue" x="445" y="143" dominant-baseline="central">Clinical</text>
-<rect class="bx s-blue" x="460" y="160" width="280" height="64" rx="6"/>
-<rect class="tagbg h-blue" x="671" y="151" width="61" height="18" rx="4"/>
-<text class="tagt t-blue" x="701.5" y="160" text-anchor="middle" dominant-baseline="central">VLAN 20</text>
-<text class="bt" x="600.0" y="175.0" text-anchor="middle" dominant-baseline="central">PACS · dcm4chee</text>
-<text class="bs" x="600.0" y="193.0" text-anchor="middle" dominant-baseline="central">archives studies behind a proxy</text>
-<text class="bs" x="600.0" y="209.0" text-anchor="middle" dominant-baseline="central">and signs users in with Keycloak</text>
-<rect class="rack s-violet" x="435" y="266" width="810" height="100" rx="6"/>
-<text class="rkt t-violet" x="445" y="279" dominant-baseline="central">AI inference</text>
-<rect class="bx s-violet" x="460" y="296" width="300" height="64" rx="6"/>
-<rect class="tagbg h-violet" x="691" y="287" width="61" height="18" rx="4"/>
-<text class="tagt t-violet" x="721.5" y="296" text-anchor="middle" dominant-baseline="central">VLAN 30</text>
-<text class="bt" x="610.0" y="311.0" text-anchor="middle" dominant-baseline="central">Gateway + AI worker</text>
-<text class="bs" x="610.0" y="329.0" text-anchor="middle" dominant-baseline="central">de-identifies, crops and encrypts;</text>
-<text class="bs" x="610.0" y="345.0" text-anchor="middle" dominant-baseline="central">stores and forwards one tensor</text>
-<rect class="bx s-violet" x="960" y="296" width="270" height="64" rx="6"/>
-<rect class="tagbg h-violet" x="1161" y="287" width="61" height="18" rx="4"/>
-<text class="tagt t-violet" x="1191.5" y="296" text-anchor="middle" dominant-baseline="central">VLAN 30</text>
-<text class="bt" x="1095.0" y="311.0" text-anchor="middle" dominant-baseline="central">Fallback inference server</text>
-<text class="bs" x="1095.0" y="329.0" text-anchor="middle" dominant-baseline="central">runs hemorrhage_approved</text>
-<text class="bs" x="1095.0" y="345.0" text-anchor="middle" dominant-baseline="central">when N8 is down (optional)</text>
-<rect class="rack s-pink" x="435" y="402" width="810" height="100" rx="6"/>
-<text class="rkt t-pink" x="445" y="415" dominant-baseline="central">AI research</text>
-<rect class="bx s-pink" x="660" y="432" width="240" height="64" rx="6"/>
-<rect class="tagbg h-pink" x="831" y="423" width="61" height="18" rx="4"/>
-<text class="tagt t-pink" x="861.5" y="432" text-anchor="middle" dominant-baseline="central">VLAN 40</text>
-<text class="bt" x="780.0" y="447.0" text-anchor="middle" dominant-baseline="central">Research Orthanc</text>
-<text class="bs" x="780.0" y="465.0" text-anchor="middle" dominant-baseline="central">stores de-identified CT</text>
-<text class="bs" x="780.0" y="481.0" text-anchor="middle" dominant-baseline="central">and every label version</text>
-<rect class="rack s-slate" x="435" y="538" width="810" height="100" rx="6"/>
-<text class="rkt t-slate" x="445" y="551" dominant-baseline="central">Hospital IT (existing)</text>
-<rect class="bx s-slate" x="460" y="568" width="280" height="64" rx="6"/>
-<rect class="tagbg h-slate" x="664" y="559" width="68" height="18" rx="4"/>
-<text class="tagt t-slate" x="698.0" y="568" text-anchor="middle" dominant-baseline="central">hospital</text>
-<text class="bt" x="600.0" y="583.0" text-anchor="middle" dominant-baseline="central">HIS / RIS</text>
-<text class="bs" x="600.0" y="601.0" text-anchor="middle" dominant-baseline="central">sends orders, receives reports</text>
-<text class="bs" x="600.0" y="617.0" text-anchor="middle" dominant-baseline="central">and the AI priority flag</text>
-<rect class="rack s-emerald" x="435" y="674" width="810" height="110" rx="6"/>
-<text class="rkt t-emerald" x="445" y="687" dominant-baseline="central">Data</text>
-<rect class="bx s-emerald" x="460" y="704" width="280" height="64" rx="6"/>
-<rect class="tagbg h-emerald" x="650" y="695" width="82" height="18" rx="4"/>
-<text class="tagt t-emerald" x="691.0" y="704" text-anchor="middle" dominant-baseline="central">VLAN 50/80</text>
-<text class="bt" x="600.0" y="719.0" text-anchor="middle" dominant-baseline="central">PostgreSQL, SeaweedFS</text>
-<text class="bs" x="600.0" y="737.0" text-anchor="middle" dominant-baseline="central">hold the indexes</text>
-<text class="bs" x="600.0" y="753.0" text-anchor="middle" dominant-baseline="central">and the image files</text>
-<rect class="bx s-amber" x="960" y="704" width="270" height="64" rx="6"/>
-<rect class="tagbg h-amber" x="1161" y="695" width="61" height="18" rx="4"/>
-<text class="tagt t-amber" x="1191.5" y="704" text-anchor="middle" dominant-baseline="central">VLAN 50</text>
-<text class="bt" x="1095.0" y="719.0" text-anchor="middle" dominant-baseline="central">Backup gateway</text>
-<text class="bs" x="1095.0" y="737.0" text-anchor="middle" dominant-baseline="central">sends encrypted backups</text>
-<text class="bs" x="1095.0" y="753.0" text-anchor="middle" dominant-baseline="central">to the cloud</text>
-<g class="act"><circle cx="450" cy="836" r="6"/><path d="M439 857 Q439 844 450 844 Q461 844 461 857 Z"/></g>
-<text class="at" x="468" y="847" dominant-baseline="central">IT administrator</text>
-<g class="act"><circle cx="760" cy="836" r="6"/><path d="M749 857 Q749 844 760 844 Q771 844 771 857 Z"/></g>
-<text class="at" x="778" y="843" dominant-baseline="central">Data steward</text>
-<text class="bs" x="778" y="859" dominant-baseline="central">holds the de-identification key</text>
-<rect class="room" x="1300" y="100" width="280" height="380" rx="8"/>
-<text class="rt" x="1314" y="118" dominant-baseline="central">Site 2 · second campus</text>
-<text class="bs" x="1314" y="136" dominant-baseline="central">GPUs only, de-identified data only</text>
-<rect class="bx s-pink" x="1320" y="150" width="240" height="64" rx="6"/>
-<rect class="tagbg h-pink" x="1498" y="141" width="54" height="18" rx="4"/>
-<text class="tagt t-pink" x="1525.0" y="150" text-anchor="middle" dominant-baseline="central">site 2</text>
-<text class="bt" x="1440.0" y="165.0" text-anchor="middle" dominant-baseline="central">Research server · GPU</text>
-<text class="bs" x="1440.0" y="183.0" text-anchor="middle" dominant-baseline="central">MONAI Label with hemorrhage_dev:</text>
-<text class="bs" x="1440.0" y="199.0" text-anchor="middle" dominant-baseline="central">drafts and training</text>
-<rect class="bx s-violet" x="1320" y="250" width="240" height="64" rx="6"/>
-<rect class="tagbg h-violet" x="1498" y="241" width="54" height="18" rx="4"/>
-<text class="tagt t-violet" x="1525.0" y="250" text-anchor="middle" dominant-baseline="central">site 2</text>
-<text class="bt" x="1440.0" y="265.0" text-anchor="middle" dominant-baseline="central">GPU inference server</text>
-<text class="bs" x="1440.0" y="283.0" text-anchor="middle" dominant-baseline="central">MONAI Label with</text>
-<text class="bs" x="1440.0" y="299.0" text-anchor="middle" dominant-baseline="central">hemorrhage_approved</text>
-<rect class="bx s-pink" x="1320" y="350" width="240" height="64" rx="6"/>
-<rect class="tagbg h-pink" x="1498" y="341" width="54" height="18" rx="4"/>
-<text class="tagt t-pink" x="1525.0" y="350" text-anchor="middle" dominant-baseline="central">site 2</text>
-<text class="bt" x="1440.0" y="365.0" text-anchor="middle" dominant-baseline="central">Model registry</text>
-<text class="bs" x="1440.0" y="383.0" text-anchor="middle" dominant-baseline="central">stores MONAI bundles</text>
-<text class="bs" x="1440.0" y="399.0" text-anchor="middle" dominant-baseline="central">and their approval status</text>
-<g class="act"><circle cx="1332" cy="432" r="6"/><path d="M1321 453 Q1321 440 1332 440 Q1343 440 1343 453 Z"/></g>
-<text class="at" x="1350" y="443" dominant-baseline="central">AI engineer</text>
-<rect class="room" x="1300" y="500" width="280" height="120" rx="8"/>
-<text class="rt" x="1314" y="518" dominant-baseline="central">Cloud</text>
-<text class="bs" x="1314" y="536" dominant-baseline="central">backups only</text>
-<rect class="bx s-cyan" x="1320" y="545" width="240" height="56" rx="6"/>
-<rect class="tagbg h-cyan" x="1505" y="536" width="47" height="18" rx="4"/>
-<text class="tagt t-cyan" x="1528.5" y="545" text-anchor="middle" dominant-baseline="central">cloud</text>
-<text class="bt" x="1440.0" y="564.0" text-anchor="middle" dominant-baseline="central">Encrypted buckets</text>
-<text class="bs" x="1440.0" y="582.0" text-anchor="middle" dominant-baseline="central">hold the archive and backups</text>
-<path class="c clin" d="M250 172 L460 172" marker-end="url(#p2a)"/>
-<g class="stepb sb-clin"><circle cx="290" cy="172" r="11"/><text x="290" y="172" text-anchor="middle" dominant-baseline="central">1.1</text></g>
-<text class="cl cl-clin" x="262" y="154" dominant-baseline="central">DICOM C-STORE</text>
-<path class="c clin" d="M250 332 L385 332 L385 212 L460 212" marker-end="url(#p2a)" marker-start="url(#p2a)"/>
-<g class="stepb sb-clin"><circle cx="385" cy="280" r="11"/><text x="385" y="280" text-anchor="middle" dominant-baseline="central">1.3</text></g>
-<text class="cl cl-clin" x="262" y="318" dominant-baseline="central">DICOMweb</text>
-<path class="c clin" d="M460 584 L408 584 L408 182 L460 182" marker-end="url(#p2a)"/>
-<g class="stepb sb-clin"><circle cx="408" cy="470" r="11"/><text x="408" y="470" text-anchor="middle" dominant-baseline="central">1.4</text></g>
-<text class="cl cl-clin" x="416" y="530" dominant-baseline="central">HL7 orders</text>
-<path class="c tri" d="M560 224 L560 296" marker-end="url(#p2a)"/>
-<g class="stepb sb-tri"><circle cx="560" cy="248" r="11"/><text x="560" y="248" text-anchor="middle" dominant-baseline="central">2.1</text></g>
-<text class="cl cl-tri" x="544" y="248" text-anchor="end" dominant-baseline="central">C-STORE export</text>
-<path class="c tri" d="M660 296 L660 224" marker-end="url(#p2a)"/>
-<g class="stepb sb-tri"><circle cx="660" cy="248" r="11"/><text x="660" y="248" text-anchor="middle" dominant-baseline="central">2.6</text></g>
-<text class="cl cl-tri" x="676" y="248" dominant-baseline="central">SEG and SR</text>
-<path class="c tri n8" d="M760 310 L780 310 L780 88 L1594 88 L1594 282 L1564 282" marker-end="url(#p2a)" marker-start="url(#p2a)"/>
-<g class="stepb sb-tri"><circle cx="780" cy="200" r="11"/><text x="780" y="200" text-anchor="middle" dominant-baseline="central">2.4</text></g>
-<text class="cl cl-tri" x="1180" y="74" text-anchor="middle" dominant-baseline="central">N8, mTLS: one encrypted tensor out, mask back</text>
-<path class="c tri" d="M760 336 L956 336" marker-end="url(#p2a)" marker-start="url(#p2a)"/>
-<text class="cl cl-tri" x="858" y="322" text-anchor="middle" dominant-baseline="central">if N8 is down</text>
-<path class="c tri" d="M600 360 L600 564" marker-end="url(#p2a)"/>
-<g class="stepb sb-tri"><circle cx="600" cy="384" r="11"/><text x="600" y="384" text-anchor="middle" dominant-baseline="central">2.6</text></g>
-<text class="cl cl-tri" x="616" y="384" dominant-baseline="central">priority flag</text>
-<path class="c ai" d="M720 360 L720 428" marker-end="url(#p2a)"/>
-<g class="stepb sb-ai"><circle cx="720" cy="384" r="11"/><text x="720" y="384" text-anchor="middle" dominant-baseline="central">3.1</text></g>
-<text class="cl cl-ai" x="736" y="384" dominant-baseline="central">de-identified copies</text>
-<path class="c ai n8" d="M250 512 L1285 512 L1285 206 L1316 206" marker-end="url(#p2a)" marker-start="url(#p2a)"/>
-<g class="stepb sb-ai"><circle cx="300" cy="512" r="11"/><text x="300" y="512" text-anchor="middle" dominant-baseline="central">3.2</text></g>
-<text class="cl cl-ai" x="1100" y="526" text-anchor="middle" dominant-baseline="central">MONAI Label API over N8</text>
-<path class="c ai n8" d="M790 432 L790 398 L1275 398 L1275 190 L1316 190" marker-end="url(#p2a)" marker-start="url(#p2a)"/>
-<g class="stepb sb-ai"><circle cx="1060" cy="398" r="11"/><text x="1060" y="398" text-anchor="middle" dominant-baseline="central">3.3</text></g>
-<text class="cl cl-ai" x="1160" y="386" text-anchor="middle" dominant-baseline="central">cases and labels</text>
-<path class="c ai" d="M1560 182 L1572 182 L1572 382 L1564 382" marker-end="url(#p2a)"/>
-<g class="stepb sb-ai"><circle cx="1572" cy="282" r="11"/><text x="1572" y="282" text-anchor="middle" dominant-baseline="central">3.4</text></g>
-<path class="c ai" d="M1440 350 L1440 318" marker-end="url(#p2a)"/>
-<g class="stepb sb-ai"><circle cx="1470" cy="334" r="11"/><text x="1470" y="334" text-anchor="middle" dominant-baseline="central">3.6</text></g>
-<text class="cl cl-ai" x="1486" y="334" dominant-baseline="central">approved only</text>
-<path class="c slate" d="M250 652 L400 652 L400 616 L460 616" marker-end="url(#p2a)"/>
-<text class="cl cl-slate" x="262" y="638" dominant-baseline="central">reports and flag</text>
-<path class="c bak" d="M1230 736 L1252 736 L1252 573 L1316 573" marker-end="url(#p2a)"/>
-<g class="stepb sb-bak"><circle cx="1252" cy="650" r="11"/><text x="1252" y="650" text-anchor="middle" dominant-baseline="central">4.4</text></g>
-<text class="cl cl-bak" x="1238" y="656" text-anchor="end" dominant-baseline="central">encrypted backups</text>
-<path class="c clin" d="M40 760 L74 760" marker-end="url(#p2a)"/>
-<text class="bs" x="82" y="760" dominant-baseline="central">clinical path</text>
-<path class="c tri" d="M40 786 L74 786" marker-end="url(#p2a)"/>
-<text class="bs" x="82" y="786" dominant-baseline="central">AI triage</text>
-<path class="c ai" d="M40 812 L74 812" marker-end="url(#p2a)"/>
-<text class="bs" x="82" y="812" dominant-baseline="central">annotation, training</text>
-<path class="c bak" d="M40 838 L74 838" marker-end="url(#p2a)"/>
-<text class="bs" x="82" y="838" dominant-baseline="central">backup</text>
-<path class="c slate" d="M40 864 L74 864" marker-end="url(#p2a)"/>
-<text class="bs" x="82" y="864" dominant-baseline="central">reports to the HIS</text>
-<path class="c tri n8" d="M40 890 L74 890" marker-end="url(#p2a)"/>
-<text class="bs" x="82" y="890" dominant-baseline="central">crosses the N8 link</text>
+<rect class="bx s-blue" x="50" y="300" width="200" height="124" rx="6"/>
+<text class="bt" x="150.0" y="353.0" text-anchor="middle" dominant-baseline="central">Reading Workstation</text>
+<text class="bs" x="150.0" y="371.0" text-anchor="middle" dominant-baseline="central">3D Slicer + ICH Triage</text>
+<g class="act"><circle cx="62" cy="433" r="6"/><path d="M51 454 Q51 441 62 441 Q73 441 73 454 Z"/></g>
+<text class="at" x="80" y="444" dominant-baseline="central">Radiologist</text>
+<rect class="room" x="30" y="480" width="330" height="140" rx="8"/>
+<text class="rt" x="44" y="498" dominant-baseline="central">Research room</text>
+<rect class="bx s-pink" x="50" y="520" width="200" height="64" rx="6"/>
+<text class="bt" x="150.0" y="543.0" text-anchor="middle" dominant-baseline="central">Annotation Workstation</text>
+<text class="bs" x="150.0" y="561.0" text-anchor="middle" dominant-baseline="central">3D Slicer + MONAILabel</text>
+<g class="act"><circle cx="62" cy="593" r="6"/><path d="M51 614 Q51 601 62 601 Q73 601 73 614 Z"/></g>
+<text class="at" x="80" y="604" dominant-baseline="central">Annotators</text>
+<rect class="room" x="400" y="100" width="850" height="800" rx="8"/>
+<text class="rt" x="414" y="118" dominant-baseline="central">Main site · server room A</text>
+<rect class="bx s-blue" x="430" y="150" width="360" height="96" rx="6"/>
+<text class="bt" x="610.0" y="189.0" text-anchor="middle" dominant-baseline="central">Picture Archiving and Communication System</text>
+<text class="bs" x="610.0" y="207.0" text-anchor="middle" dominant-baseline="central">dcm4chee · clinical copy, identified</text>
+<rect class="bx s-violet" x="430" y="320" width="360" height="100" rx="6"/>
+<text class="bt" x="610.0" y="353.0" text-anchor="middle" dominant-baseline="central">AI Gateway</text>
+<text class="bs" x="610.0" y="371.0" text-anchor="middle" dominant-baseline="central">Orthanc + plugin + Triage API</text>
+<text class="bs" x="610.0" y="387.0" text-anchor="middle" dominant-baseline="central">de-identifies, encrypts, maps the mask</text>
+<rect class="bx s-pink" x="430" y="530" width="360" height="80" rx="6"/>
+<text class="bt" x="610.0" y="561.0" text-anchor="middle" dominant-baseline="central">Research Store</text>
+<text class="bs" x="610.0" y="579.0" text-anchor="middle" dominant-baseline="central">Orthanc · training copy, de-identified</text>
+<rect class="room" x="415" y="684" width="520" height="114" rx="8"/>
+<text class="bs" x="430" y="700" dominant-baseline="central">Data: files and indexes of the PACS, AI Gateway and Research Store</text>
+<rect class="bx s-emerald" x="430" y="720" width="220" height="64" rx="6"/>
+<text class="bt" x="540.0" y="743.0" text-anchor="middle" dominant-baseline="central">Database</text>
+<text class="bs" x="540.0" y="761.0" text-anchor="middle" dominant-baseline="central">PostgreSQL</text>
+<rect class="bx s-emerald" x="680" y="720" width="240" height="64" rx="6"/>
+<text class="bt" x="800.0" y="743.0" text-anchor="middle" dominant-baseline="central">Object Storage</text>
+<text class="bs" x="800.0" y="761.0" text-anchor="middle" dominant-baseline="central">SeaweedFS</text>
+<rect class="room" x="1290" y="270" width="290" height="360" rx="8"/>
+<text class="rt" x="1304" y="288" dominant-baseline="central">Site 2 · second campus</text>
+<text class="bs" x="1304" y="306" dominant-baseline="central">GPUs and de-identified data only</text>
+<rect class="bx s-violet" x="980" y="320" width="240" height="80" rx="6"/>
+<text class="bt" x="1100.0" y="351.0" text-anchor="middle" dominant-baseline="central">Fallback Inference</text>
+<text class="bs" x="1100.0" y="369.0" text-anchor="middle" dominant-baseline="central">MONAI Label Server · optional</text>
+<rect class="bx s-violet" x="1310" y="330" width="250" height="80" rx="6"/>
+<rect class="tagbg h-violet" x="1498" y="321" width="54" height="18" rx="4"/>
+<text class="tagt t-violet" x="1525.0" y="330" text-anchor="middle" dominant-baseline="central">site 2</text>
+<text class="bt" x="1435.0" y="361.0" text-anchor="middle" dominant-baseline="central">Inference Server</text>
+<text class="bs" x="1435.0" y="379.0" text-anchor="middle" dominant-baseline="central">MONAI Label Server · GPU</text>
+<rect class="bx s-pink" x="1310" y="440" width="250" height="50" rx="6"/>
+<rect class="tagbg h-pink" x="1498" y="431" width="54" height="18" rx="4"/>
+<text class="tagt t-pink" x="1525.0" y="440" text-anchor="middle" dominant-baseline="central">site 2</text>
+<text class="bt" x="1435.0" y="456.0" text-anchor="middle" dominant-baseline="central">Model Registry</text>
+<text class="bs" x="1435.0" y="474.0" text-anchor="middle" dominant-baseline="central">approved bundles</text>
+<rect class="bx s-pink" x="1310" y="530" width="250" height="80" rx="6"/>
+<rect class="tagbg h-pink" x="1498" y="521" width="54" height="18" rx="4"/>
+<text class="tagt t-pink" x="1525.0" y="530" text-anchor="middle" dominant-baseline="central">site 2</text>
+<text class="bt" x="1435.0" y="561.0" text-anchor="middle" dominant-baseline="central">Training Server</text>
+<text class="bs" x="1435.0" y="579.0" text-anchor="middle" dominant-baseline="central">MONAI Label Server · GPU</text>
+<rect class="room" x="1610" y="100" width="290" height="180" rx="8"/>
+<text class="rt" x="1624" y="118" dominant-baseline="central">Cloud · domestic provider</text>
+<text class="bs" x="1624" y="136" dominant-baseline="central">in another region than the hospital</text>
+<rect class="bx s-cyan" x="1630" y="160" width="250" height="80" rx="6"/>
+<rect class="tagbg h-cyan" x="1825" y="151" width="47" height="18" rx="4"/>
+<text class="tagt t-cyan" x="1848.5" y="160" text-anchor="middle" dominant-baseline="central">cloud</text>
+<text class="bt" x="1755.0" y="191.0" text-anchor="middle" dominant-baseline="central">Encrypted Archive</text>
+<text class="bs" x="1755.0" y="209.0" text-anchor="middle" dominant-baseline="central">archive and backups</text>
+<rect class="room" x="1610" y="310" width="290" height="150" rx="8"/>
+<text class="rt" x="1624" y="328" dominant-baseline="central">Server room B (proposed)</text>
+<text class="bs" x="1624" y="346" dominant-baseline="central">second building, same campus</text>
+<rect class="bx s-slate" x="1630" y="370" width="250" height="64" rx="6"/>
+<text class="bt" x="1755.0" y="393.0" text-anchor="middle" dominant-baseline="central">Standby Copies</text>
+<text class="bs" x="1755.0" y="411.0" text-anchor="middle" dominant-baseline="central">take over if room A fails</text>
+<path class="c tri" d="M250 172 L426 172" marker-end="url(#p2a)"/>
+<g class="stepb sb-tri"><circle cx="300" cy="172" r="11"/><text x="300" y="172" text-anchor="middle" dominant-baseline="central">1</text></g>
+<text class="cl cl-tri" x="262" y="154" dominant-baseline="central">DICOM C-STORE</text>
+<path class="c tri" d="M426 200 L372 200 L372 306 L254 306" marker-end="url(#p2a)"/>
+<g class="stepb sb-tri"><circle cx="372" cy="250" r="11"/><text x="372" y="250" text-anchor="middle" dominant-baseline="central">2</text></g>
+<text class="cl cl-tri" x="262" y="292" dominant-baseline="central">QIDO / WADO-RS</text>
+<path class="c tri" d="M520 246 L520 316" marker-end="url(#p2a)"/>
+<g class="stepb sb-tri"><circle cx="520" cy="280" r="11"/><text x="520" y="280" text-anchor="middle" dominant-baseline="central">3</text></g>
+<text class="cl cl-tri" x="504" y="280" text-anchor="end" dominant-baseline="central">export: CT</text>
+<path class="c tri n8" d="M794 335 L950 335 L950 300 L1265 300 L1265 360 L1306 360" marker-end="url(#p2a)" marker-start="url(#p2a)"/>
+<g class="stepb sb-tri"><circle cx="1265" cy="330" r="11"/><text x="1265" y="330" text-anchor="middle" dominant-baseline="central">4</text></g>
+<text class="cl cl-tri" x="1100" y="286" text-anchor="middle" dominant-baseline="central">N8, mTLS: one encrypted tensor out, mask back</text>
+<path class="c tri" d="M794 380 L976 380" marker-end="url(#p2a)" marker-start="url(#p2a)"/>
+<text class="cl cl-tri" x="885" y="396" text-anchor="middle" dominant-baseline="central">if N8 is down</text>
+<path class="c tri" d="M740 316 L740 250" marker-end="url(#p2a)"/>
+<g class="stepb sb-tri"><circle cx="740" cy="280" r="11"/><text x="740" y="280" text-anchor="middle" dominant-baseline="central">5</text></g>
+<text class="cl cl-tri" x="756" y="280" dominant-baseline="central">SEG and SR</text>
+<path class="c tri" d="M426 396 L254 396" marker-end="url(#p2a)"/>
+<g class="stepb sb-tri"><circle cx="300" cy="396" r="11"/><text x="300" y="396" text-anchor="middle" dominant-baseline="central">6</text></g>
+<text class="cl cl-tri" x="262" y="412" dominant-baseline="central">result notice (SSE)</text>
+<path class="c tri" d="M470 420 L470 526" marker-end="url(#p2a)"/>
+<g class="stepb sb-tri"><circle cx="470" cy="452" r="11"/><text x="470" y="452" text-anchor="middle" dominant-baseline="central">7</text></g>
+<text class="cl cl-tri" x="486" y="452" dominant-baseline="central">de-identified</text>
+<text class="cl cl-tri" x="486" y="470" dominant-baseline="central">CT, AI draft</text>
+<path class="c tri" d="M250 362 L426 362" marker-end="url(#p2a)"/>
+<g class="stepb sb-tri"><circle cx="300" cy="362" r="11"/><text x="300" y="362" text-anchor="middle" dominant-baseline="central">8</text></g>
+<text class="cl cl-tri" x="262" y="378" dominant-baseline="central">review (REST)</text>
+<path class="c tri" d="M590 420 L590 526" marker-end="url(#p2a)"/>
+<g class="stepb sb-tri"><circle cx="590" cy="452" r="11"/><text x="590" y="452" text-anchor="middle" dominant-baseline="central">9</text></g>
+<text class="cl cl-tri" x="606" y="452" dominant-baseline="central">review</text>
+<text class="cl cl-tri" x="606" y="470" dominant-baseline="central">decision</text>
+<path class="c opt" d="M250 330 L388 330 L388 222 L426 222" marker-end="url(#p2a)"/>
+<g class="stepb sb-opt"><circle cx="388" cy="276" r="11"/><text x="388" y="276" text-anchor="middle" dominant-baseline="central">10</text></g>
+<text class="cl cl-opt" x="262" y="345" dominant-baseline="central">corrected SEG (STOW-RS)</text>
+<path class="c opt" d="M620 246 L620 316" marker-end="url(#p2a)"/>
+<g class="stepb sb-opt"><circle cx="620" cy="280" r="11"/><text x="620" y="280" text-anchor="middle" dominant-baseline="central">11</text></g>
+<text class="cl cl-opt" x="636" y="280" dominant-baseline="central">export: fix</text>
+<path class="c opt" d="M710 420 L710 526" marker-end="url(#p2a)"/>
+<g class="stepb sb-opt"><circle cx="710" cy="452" r="11"/><text x="710" y="452" text-anchor="middle" dominant-baseline="central">12</text></g>
+<text class="cl cl-opt" x="726" y="452" dominant-baseline="central">de-identified</text>
+<text class="cl cl-opt" x="726" y="470" dominant-baseline="central">fix, a new label version</text>
+<path class="c tri n8" d="M250 552 L330 552 L330 650 L1435 650 L1435 614" marker-end="url(#p2a)" marker-start="url(#p2a)"/>
+<g class="stepb sb-tri" data-pop="pop-annotation" tabindex="0" role="button" aria-label="Step 13: show the detailed calls"><circle cx="700" cy="650" r="11"/><text x="700" y="650" text-anchor="middle" dominant-baseline="central">13</text></g>
+<text class="cl cl-tri" x="720" y="666" dominant-baseline="central">MONAI Label API over N8</text>
+<path class="c tri n8" d="M794 556 L1306 556" marker-end="url(#p2a)"/>
+<g class="stepb sb-tri"><circle cx="1050" cy="556" r="11"/><text x="1050" y="556" text-anchor="middle" dominant-baseline="central">14</text></g>
+<text class="cl cl-tri" x="1050" y="540" text-anchor="middle" dominant-baseline="central">read cases (WADO-RS) over N8</text>
+<path class="c tri n8" d="M1310 592 L798 592" marker-end="url(#p2a)"/>
+<g class="stepb sb-tri"><circle cx="1050" cy="592" r="11"/><text x="1050" y="592" text-anchor="middle" dominant-baseline="central">15</text></g>
+<text class="cl cl-tri" x="1050" y="608" text-anchor="middle" dominant-baseline="central">new label (STOW-RS) over N8</text>
+<path class="c tri" d="M1435 530 L1435 494" marker-end="url(#p2a)"/>
+<g class="stepb sb-tri"><circle cx="1435" cy="510" r="11"/><text x="1435" y="510" text-anchor="middle" dominant-baseline="central">16</text></g>
+<path class="c tri" d="M1435 440 L1435 414" marker-end="url(#p2a)"/>
+<g class="stepb sb-tri"><circle cx="1435" cy="425" r="11"/><text x="1435" y="425" text-anchor="middle" dominant-baseline="central">17</text></g>
+<text class="cl cl-tri" x="1419" y="425" text-anchor="end" dominant-baseline="central">approved only</text>
+<path class="c tri" d="M939 752 L1595 752 L1595 200 L1626 200" marker-end="url(#p2a)"/>
+<g class="stepb sb-tri"><circle cx="1595" cy="560" r="11"/><text x="1595" y="560" text-anchor="middle" dominant-baseline="central">18</text></g>
+<text class="cl cl-tri" x="1095" y="738" text-anchor="middle" dominant-baseline="central">encrypted backups of both stores</text>
+<path class="c tri" d="M675 798 L675 830 L1755 830 L1755 438" marker-end="url(#p2a)"/>
+<g class="stepb sb-tri"><circle cx="675" cy="814" r="11"/><text x="675" y="814" text-anchor="middle" dominant-baseline="central">19</text></g>
+<text class="cl cl-tri" x="980" y="846" text-anchor="middle" dominant-baseline="central">replication of both stores to room B</text>
+<path class="c tri" d="M40 720 L74 720" marker-end="url(#p2a)"/>
+<text class="bs" x="82" y="720" dominant-baseline="central">required path</text>
+<path class="c opt" d="M40 746 L74 746" marker-end="url(#p2a)"/>
+<text class="bs" x="82" y="746" dominant-baseline="central">optional: a radiologist corrects the AI mask</text>
+<path class="c tri n8" d="M40 772 L74 772" marker-end="url(#p2a)"/>
+<text class="bs" x="82" y="772" dominant-baseline="central">crosses the N8 link</text>
 </svg></div>
-<p class="figcap">Physical placement in scenario 2. Room B, the research server and the VLAN matrix are as in <a href="index.html#physical">scenario 1</a>. The fallback inference server is optional: it keeps triage running when N8 is down.</p></div>
+<p class="figcap">Overview of scenario 2, grouped by room and site. As in <a href="index.html#overview">scenario 1</a>, the PACS keeps the identified clinical copy for reading and the Research Store the de-identified copy for training; here the training server at site 2 reads that copy over N8. Blue arrows run for every study; red dashed arrows run only when a radiologist corrects the AI mask (10, 11, 12), as in scenario 1. Click number 13 to see the annotation calls. The two workstations, the VLAN matrix, room B and the domestic cloud are as in scenario 1. The fallback inference server is optional: it keeps triage running when N8 is down.</p></div>
+<div class="pop" id="pop-annotation" role="dialog" aria-label="Step 13 in detail" hidden><img src="assets/img/3dslicer-workflow.png" width="693" height="960" alt="Sequence of calls between 3D Slicer with the MONAILabel extension and the MONAI Label server: connect, next sample, run, correct, submit label, train"></div>
 <h2 class="sec" id="sequence"><span class="n">3</span>Sequence diagrams</h2>
 <p>What happens in what order when the GPUs sit at site 2, including what the radiologist and the annotators see in their user interfaces (boxes tagged <span class="pilltag tc-blue">UI</span>). The dashed slate column is site 2: every arrow that crosses into it travels over the N8 link. Click a numbered arrow or press <kbd>←</kbd> <kbd>→</kbd> to walk through a diagram.</p>
 <div class="sq" data-seq="s2" id="sequence-diagrams"><noscript><p>The sequence diagrams need JavaScript.</p></noscript></div>
@@ -619,7 +580,7 @@
 </div>
 <footer>Intracerebral hemorrhage AI system · Scenario 2 architecture · <a href="index.html">Scenario 1</a>. Ports, products, VLAN numbers, deadlines and link figures are reference values to be confirmed with the hospital's IT, clinical and legal teams.</footer>
 </div>
-<script src="assets/site.js?v=20261206"></script>
+<script src="assets/site.js?v=20261209"></script>
 <script src="assets/sequences-s2.js?v=20261206"></script>
 <script src="assets/sequence.js?v=20261206"></script>
 </body></html>

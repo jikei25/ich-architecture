@@ -1,61 +1,119 @@
+"""Overview of both scenarios: every part placed in the room or site where it runs, with the calls between them.
+
+Run from this folder: python3 gen_overview.py (rewrites the <svg id="ctx"> of index.html and <svg id="phys2"> of scenario2.html).
+"""
 from svgkit import Svg, put
 
-s = Svg("ctx", 1080, 810, "Simplified architecture: from the scanner to the AI result, with the research server",
-        "Clinical layer: the CT scanner sends each study to the dcm4chee PACS, and the radiologist reads it in 3D Slicer over DICOMweb and may save a corrected SEG back to the PACS, which exports it to the gateway with the series. "
-        "AI inference layer: the PACS exports selected series to the Orthanc gateway; the AI worker, an Orthanc plugin, sends a NIfTI volume "
-        "to the MONAI Label inference server and turns the mask into a SEG and SR, which the gateway returns to the PACS. "
-        "Data layer: SeaweedFS stores the image files and PostgreSQL holds the indexes of the PACS, the gateway and the research Orthanc. "
-        "AI research layer: the gateway stores a de-identified copy on the research Orthanc; annotators label in 3D Slicer with the MONAILabel extension, "
-        "served by the MONAI Label research server, which also trains models. Only approved bundles reach the inference server.", "ctx-a")
-s.heading("Simplified architecture (scenario 1)",
-          "From the scanner to the doctor and the AI result, plus annotation and training. "
-          "Numbers give the call order.")
+SCENARIO_1 = 1
+SCENARIO_2 = 2
 
 
-def pill(cx, cy, t, w):
-    s.add(f'<rect class="pill" x="{cx - w / 2}" y="{cy - 10}" width="{w}" height="20" rx="6"/>')
-    s.text(cx, cy, t, "lb", "middle")
+def build(scenario):
+    two = scenario == SCENARIO_2
+    width = 1920 if two else 1600
+    right = 1630 if two else 1290
+    if two:
+        s = Svg("phys2", width, 920, "Overview of scenario 2: where every part runs and how a study flows",
+                "Rooms where people work on the left, the main-site server room A in the middle, site 2 with the GPU servers, and the cloud "
+                "and server room B on the right. The AI Gateway sends one encrypted, de-identified tensor per study to the inference server "
+                "at site 2 over the N8 link and returns the SEG and SR to the PACS. The PACS keeps the clinical copy for reading; the research store "
+                "keeps the de-identified copy for training, which the training server at site 2 reads over N8.", "p2a")
+        s.heading("Overview (scenario 2): where every part runs and how a study flows",
+                  "Grouped by room and site · thick arrows cross the N8 link to site 2 · numbers give the call order")
+    else:
+        s = Svg("ctx", width, 920, "Overview of scenario 1: where every part runs and how a study flows",
+                "Rooms where people work on the left, every server in server room A in the middle, and the cloud and server room B on the right. "
+                "The CT scanner sends each study to the PACS; the PACS exports it to the AI Gateway, which converts it, calls the inference server and "
+                "returns a SEG and SR to the PACS and the result to the reading workstation. The PACS keeps the clinical copy for reading; the research "
+                "store keeps the de-identified copy for training.", "ctx-a")
+        s.heading("Overview (scenario 1): where every part runs and how a study flows",
+                  "Grouped by room · numbers give the call order")
+
+    rooms = [(100, 140, "CT room", "CT scanner", ["sends each study to the PACS"], "blue", "Radiographer", 64),
+             (260, 200, "Reading room", "Reading Workstation", ["3D Slicer + ICH Triage"], "blue", "Radiologist", 124),
+             (480, 140, "Research room", "Annotation Workstation", ["3D Slicer + MONAILabel"], "pink", "Annotators", 64)]
+    for y, h, room, title, sub, color, person, box_h in rooms:
+        s.room(30, y, 330, h, room)
+        s.box(50, y + 40, 200, box_h, title, sub, color)
+        s.actor(62, y + h - 27, person)
+
+    s.room(400, 100, 850, 800, "Main site · server room A" if two else "Server room A")
+    s.box(430, 150, 360, 96, "Picture Archiving and Communication System",
+          ["dcm4chee · clinical copy, identified"],
+          "blue")
+    gateway = (["Orthanc + plugin + Triage API", "de-identifies, encrypts, maps the mask"] if two else
+               ["Orthanc + plugin + Triage API", "converts, maps the mask, de-identifies"])
+    s.box(430, 320, 360, 100, "AI Gateway", gateway, "violet")
+    s.box(430, 530, 360, 80, "Research Store",
+          ["Orthanc · training copy, de-identified"], "pink")
+    s.add('<rect class="room" x="415" y="684" width="520" height="114" rx="8"/>')
+    s.text(430, 700, "Data: files and indexes of the PACS, AI Gateway and Research Store", "bs")
+    s.box(430, 720, 220, 64, "Database", ["PostgreSQL"], "emerald")
+    s.box(680, 720, 240, 64, "Object Storage", ["SeaweedFS"], "emerald")
+
+    gpu_x = 1310 if two else 980
+    if two:
+        s.room(1290, 270, 290, 360, "Site 2 · second campus", "GPUs and de-identified data only")
+        s.box(980, 320, 240, 80, "Fallback Inference", ["MONAI Label Server · optional"], "violet")
+    s.box(gpu_x, 330 if two else 320, 250 if two else 240, 80, "Inference Server",
+          ["MONAI Label Server · GPU"], "violet", "site 2" if two else None)
+    s.box(gpu_x, 440, 250 if two else 240, 50, "Model Registry", ["approved bundles"], "pink", "site 2" if two else None)
+    s.box(gpu_x, 530, 250 if two else 240, 80, "Training Server",
+          ["MONAI Label Server · GPU"], "pink", "site 2" if two else None)
+
+    s.room(right - 20, 100, 290, 180, "Cloud · domestic provider", "in another region than the hospital")
+    s.box(right, 160, 250, 80, "Encrypted Archive", ["archive and backups"], "cyan", "cloud")
+    s.room(right - 20, 310, 290, 150, "Server room B (proposed)", "second building, same campus")
+    s.box(right, 370, 250, 64, "Standby Copies", ["take over if room A fails"], "slate")
+
+    # required arrows share one colour; the optional correction path (a radiologist fixes the AI mask) has its own
+    s.conn("M250 172 L426 172", "tri", step=(300, 172, "1"), label="DICOM C-STORE", lx=262, ly=154)
+    s.conn("M426 200 L372 200 L372 306 L254 306", "tri", step=(372, 250, "2"), label="QIDO / WADO-RS", lx=262, ly=292)
+    s.conn("M520 246 L520 316", "tri", step=(520, 280, "3"), label="export: CT", lx=504, ly=280, anchor="end")
+    if two:
+        s.conn("M794 335 L950 335 L950 300 L1265 300 L1265 360 L1306 360", "tri n8", both=True, step=(1265, 330, "4"),
+               label="N8, mTLS: one encrypted tensor out, mask back", lx=1100, ly=286, anchor="middle")
+        s.conn("M794 380 L976 380", "tri", both=True, label="if N8 is down", lx=885, ly=396, anchor="middle")
+    else:
+        s.conn("M794 345 L976 345", "tri", label="NIfTI volume", lx=885, ly=331, anchor="middle")
+        s.conn("M976 377 L794 377", "tri", step=(885, 361, "4"), label="mask", lx=885, ly=393, anchor="middle")
+    s.conn("M740 316 L740 250", "tri", step=(740, 280, "5"), label="SEG and SR", lx=756, ly=280)
+    s.conn("M426 396 L254 396", "tri", step=(300, 396, "6"), label="result notice (SSE)", lx=262, ly=412)
+    s.conn("M470 420 L470 526", "tri", step=(470, 452, "7"), label="de-identified", lx=486, ly=452)
+    s.text(486, 470, "CT, AI draft", "cl cl-tri")
+    s.conn("M250 362 L426 362", "tri", step=(300, 362, "8"), label="review (REST)", lx=262, ly=378)
+    s.conn("M590 420 L590 526", "tri", step=(590, 452, "9"), label="review", lx=606, ly=452)
+    s.text(606, 470, "decision", "cl cl-tri")
+    # optional: a radiologist's correction
+    s.conn("M250 330 L388 330 L388 222 L426 222", "opt", step=(388, 276, "10"), label="corrected SEG (STOW-RS)", lx=262, ly=345)
+    s.conn("M620 246 L620 316", "opt", step=(620, 280, "11"), label="export: fix", lx=636, ly=280)
+    s.conn("M710 420 L710 526", "opt", step=(710, 452, "12"), label="de-identified", lx=726, ly=452)
+    s.text(726, 470, "fix, a new label version", "cl cl-opt")
+    # annotation and training
+    gpu_mid = gpu_x + (125 if two else 120)
+    s.conn(f"M250 552 L330 552 L330 650 L{gpu_mid} 650 L{gpu_mid} 614", "tri n8" if two else "tri", both=True,
+           step=(700, 650, "13"), label="MONAI Label API" + (" over N8" if two else ""), lx=720, ly=666, pop="pop-annotation")
+    link_mid = 1050 if two else 885
+    s.conn(f"M794 556 L{gpu_x - 4} 556", "tri n8" if two else "tri", step=(link_mid, 556, "14"),
+           label="read cases (WADO-RS)" + (" over N8" if two else ""), lx=link_mid, ly=540, anchor="middle")
+    s.conn(f"M{gpu_x} 592 L798 592", "tri n8" if two else "tri", step=(link_mid, 592, "15"),
+           label="new label (STOW-RS)" + (" over N8" if two else ""), lx=link_mid, ly=608, anchor="middle")
+    s.conn(f"M{gpu_mid} 530 L{gpu_mid} 494", "tri", step=(gpu_mid, 510, "16"))
+    inference_bottom = 410 if two else 400
+    s.conn(f"M{gpu_mid} 440 L{gpu_mid} {inference_bottom + 4}", "tri", step=(gpu_mid, (440 + inference_bottom) // 2, "17"),
+           label="approved only", lx=gpu_mid - 16, ly=(440 + inference_bottom) // 2, anchor="end")
+    # backup and replication
+    s.conn(f"M939 752 L{right - 35} 752 L{right - 35} 200 L{right - 4} 200", "tri", step=(right - 35, 560, "18"),
+           label="encrypted backups of both stores", lx=1095, ly=738, anchor="middle")
+    s.conn(f"M675 798 L675 830 L{right + 125} 830 L{right + 125} 438", "tri", step=(675, 814, "19"),
+           label="replication of both stores to room B", lx=980, ly=846, anchor="middle")
+
+    legend = [("tri", "required path"), ("opt", "optional: a radiologist corrects the AI mask")]
+    if two:
+        legend.append(("tri n8", "crosses the N8 link"))
+    s.legend(40, 720, legend, cols=1)
+    return s.render()
 
 
-s.rack(20, 90, 1040, 120, "Clinical · VLAN 10 · 15 · 20", "blue")
-s.rack(20, 240, 1040, 160, "AI inference · VLAN 30", "violet")
-s.rack(20, 430, 1040, 140, "AI research · VLAN 40 · 45", "pink")
-s.rack(20, 600, 1040, 110, "Data · VLAN 50", "emerald")
-s.add('<rect class="room" x="425" y="268" width="425" height="118" rx="8"/>')
-s.text(838, 286, "each Orthanc node", "rt", "end")
-
-s.box(45, 125, 165, 64, "CT scanner", ["sends each study", "to the PACS"], "blue")
-s.box(270, 125, 250, 64, "PACS · dcm4chee", ["archives studies and", "serves them over DICOMweb"], "blue")
-s.box(820, 125, 210, 64, "3D Slicer", ["the radiologist reads", "and confirms the result"], "blue")
-s.box(440, 306, 180, 64, "Orthanc gateway", ["receives the PACS export", "and returns the results"], "violet")
-s.box(665, 306, 155, 64, "AI worker", ["runs as an Orthanc plugin"], "violet")
-s.box(875, 306, 160, 64, "MONAI Label Server", ["inference, runs", "hemorrhage_approved"], "violet")
-s.box(445, 466, 140, 64, "Research Orthanc", ["stores de-identified", "CT and labels"], "pink")
-s.box(610, 466, 150, 64, "3D Slicer", ["annotators fix drafts", "with MONAILabel"], "pink")
-s.box(875, 466, 165, 64, "MONAI Label Server", ["research, runs", "hemorrhage_dev"], "pink")
-s.box(190, 630, 150, 60, "SeaweedFS", ["stores the image files"], "emerald")
-s.box(370, 630, 170, 60, "PostgreSQL", ["holds the indexes"], "emerald")
-
-s.conn("M210 157 L266 157", "clin", step=(238, 157, "1"), label="C-STORE", lx=238, ly=138, anchor="middle")
-s.conn("M520 151 L816 151", "clin", step=(560, 151, "2"), label="QIDO / WADO-RS", lx=668, ly=137, anchor="middle")
-s.conn("M816 177 L524 177", "clin", step=(560, 177, "8"), label="optional: corrected SEG (STOW-RS)", lx=690, ly=199, anchor="middle")
-s.conn("M500 189 L500 302", "tri", step=(500, 225, "3"), label="export: series, corrected SEGs", lx=508, ly=258)
-s.conn("M455 302 L455 193", "tri", step=(455, 225, "7"), label="SEG + SR", lx=447, ly=258, anchor="end")
-s.conn("M620 338 L661 338", "tri", step=(641, 338, "4"), label="stable-series event", lx=641, ly=294, anchor="middle")
-s.conn("M820 322 L871 322", "tri", step=(847, 322, "5"), label="NIfTI", lx=847, ly=306, anchor="middle")
-s.conn("M871 354 L824 354", "tri", step=(847, 354, "6"), label="mask", lx=847, ly=370, anchor="middle")
-s.conn("M290 189 L290 626", "slate", label="files", lx=282, ly=330, anchor="end")
-s.conn("M385 189 L385 626", "slate", label="index", lx=377, ly=520, anchor="end")
-s.conn("M440 345 L415 345 L415 626", "slate", label="index", lx=423, ly=585)
-s.conn("M515 370 L515 462", "ai", step=(515, 416, "9"), label="de-identified copy: CT, AI SEG, corrected SEGs", lx=531, ly=416)
-s.conn("M760 490 L871 490", "ai", both=True, step=(815, 490, "10"), label="MONAI Label API", lx=815, ly=513, anchor="middle")
-s.conn("M560 462 L560 446 L930 446 L930 462", "ai", both=True, step=(640, 446, "11"))
-pill(745, 446, "cases, labels", 86)
-s.conn("M470 530 L470 626", "slate", label="index", lx=478, ly=585)
-s.conn("M560 530 L560 724 L265 724 L265 694", "slate", label="files", lx=412, ly=738, anchor="middle")
-s.conn("M955 462 L955 374", "ai", step=(955, 388, "12"))
-pill(955, 416, "approved bundles only", 136)
-
-s.legend(20, 775, [("clin", "clinical path"), ("tri", "AI triage"), ("slate", "storage"), ("ai", "research data")],
-         cols=4, colw=250)
-put("index.html", s.render())
+put("index.html", build(SCENARIO_1))
+put("scenario2.html", build(SCENARIO_2))

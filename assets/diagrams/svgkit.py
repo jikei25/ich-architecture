@@ -62,14 +62,16 @@ class Svg:
         if sub:
             self.text(x + 18, y + 23, sub, "bs")
 
-    def conn(self, d, cls, both=False, step=None, label=None, lx=None, ly=None, anchor=None, g=None):
+    def conn(self, d, cls, both=False, step=None, label=None, lx=None, ly=None, anchor=None, g=None, pop=None):
         ms = f' marker-start="url(#{self.m})"' if both else ""
         dg = f' data-g="{g}"' if g else ""
         self.add(f'<path class="c {cls}"{dg} d="{d}" marker-end="url(#{self.m})"{ms}/>')
         kind = cls.split()[0]
         if step:
             sx, sy, st = step
-            self.add(f'<g class="stepb sb-{kind}"><circle cx="{sx}" cy="{sy}" r="11"/><text x="{sx}" y="{sy}" text-anchor="middle" dominant-baseline="central">{st}</text></g>')
+            hint = (f' data-pop="{pop}" tabindex="0" role="button" aria-label="Step {st}: show the detailed calls"'
+                    if pop else "")
+            self.add(f'<g class="stepb sb-{kind}"{hint}><circle cx="{sx}" cy="{sy}" r="11"/><text x="{sx}" y="{sy}" text-anchor="middle" dominant-baseline="central">{st}</text></g>')
         if label:
             self.text(lx, ly, label, f"cl cl-{kind}", anchor)
 

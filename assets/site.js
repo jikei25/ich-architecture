@@ -195,4 +195,32 @@
     if (document.readyState === "complete") setTimeout(function () { fromHash(true); }, 0);
     else window.addEventListener("load", function () { setTimeout(function () { fromHash(true); }, 0); });
   });
+  /* popovers: clicking a diagram element with data-pop="id" opens the hidden figure #id; a second click, a click elsewhere or Escape closes it */
+  ready(function () {
+    var open = null;
+    function hide() { if (open) { open.hidden = true; open = null; } }
+    function show(t) {
+      var p = document.getElementById(t.getAttribute("data-pop"));
+      if (!p) return;
+      hide();
+      p.hidden = false;
+      open = p;
+      var r = t.getBoundingClientRect(), w = p.offsetWidth, h = p.offsetHeight;
+      var y = r.top - h - 12;
+      if (y < 8) y = Math.min(r.bottom + 12, window.innerHeight - h - 8);
+      p.style.left = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), window.innerWidth - w - 8) + "px";
+      p.style.top = Math.max(8, y) + "px";
+    }
+    function target(e) { return e.target.closest ? e.target.closest("[data-pop]") : null; }
+    function toggle(t) { if (open && open.id === t.getAttribute("data-pop")) hide(); else show(t); }
+    document.addEventListener("click", function (e) {
+      var t = target(e);
+      if (t) toggle(t); else if (open && !open.contains(e.target)) hide();
+    });
+    document.addEventListener("keydown", function (e) {
+      var t = target(e);
+      if (e.key === "Escape") hide();
+      else if (t && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); toggle(t); }
+    });
+  });
 })();
