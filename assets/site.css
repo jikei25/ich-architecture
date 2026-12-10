@@ -427,18 +427,18 @@ main a{color:var(--blue)}
    violet AI inference, pink (brown) AI research, emerald data, cyan cloud, slate infrastructure. Arrows: --f-crit
    clinical path, --f-tri AI triage, --f-res research, --f-ops backup, restore and tiering, --f-int internal.
    assets/drawio holds the same figures as draw.io files in this palette. */
-.figure svg,.pop svg{--blue:#1d64b0;--blue-s:#eff4fb;--blue-h:#dae6f4;--violet:#5b3fa0;--violet-s:#f3f0fa;--violet-h:#e2dbf2;
+.figure svg,.pop svg,.ckey{--blue:#1d64b0;--blue-s:#eff4fb;--blue-h:#dae6f4;--violet:#5b3fa0;--violet-s:#f3f0fa;--violet-h:#e2dbf2;
 --pink:#a8572a;--pink-s:#fbf3ec;--pink-h:#f2e0d1;--emerald:#3f8c2e;--emerald-s:#f1f8ee;--emerald-h:#dcedd5;
 --amber:#b7791f;--amber-s:#fff8e6;--amber-h:#f2e4bf;--cyan:#0e7c8c;--cyan-s:#ecf6f8;--cyan-h:#cfe8ec;
 --slate:#4a5568;--slate-s:#f5f6f8;--slate-h:#e2e6eb;--rose:#c0392b;
 --f-crit:#c0392b;--f-tri:#a62c77;--f-res:#b8900a;--f-ops:#2d3748;--f-int:#6b7280}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .figure svg,:root:not([data-theme="light"]) .pop svg{--blue:#7fb0e8;--blue-s:#172235;--blue-h:#22314d;--violet:#a897e0;--violet-s:#1d1a33;--violet-h:#2a2547;
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .figure svg,:root:not([data-theme="light"]) .pop svg,:root:not([data-theme="light"]) .ckey{--blue:#7fb0e8;--blue-s:#172235;--blue-h:#22314d;--violet:#a897e0;--violet-s:#1d1a33;--violet-h:#2a2547;
 --pink:#d9a07a;--pink-s:#2a1f18;--pink-h:#3a2b20;--emerald:#8cc97a;--emerald-s:#18261a;--emerald-h:#213522;
 --amber:#e0b054;--amber-s:#2b2416;--amber-h:#3a3020;--cyan:#6cc4cf;--cyan-s:#142a2d;--cyan-h:#1c3a3e;
 --slate:#b4becb;--slate-s:#1b202a;--slate-h:#262c38;--rose:#f08a80;
 --f-crit:#f08a80;--f-tri:#e07ab8;--f-res:#e3c04a;--f-ops:#c3ccd8;--f-int:#8c96a6}
 :root:not([data-theme="light"]) .sb-ai text,:root:not([data-theme="light"]) .sb-bak text,:root:not([data-theme="light"]) .sb-rest text{fill:#10151f}}
-:root[data-theme="dark"] .figure svg,:root[data-theme="dark"] .pop svg{--blue:#7fb0e8;--blue-s:#172235;--blue-h:#22314d;--violet:#a897e0;--violet-s:#1d1a33;--violet-h:#2a2547;
+:root[data-theme="dark"] .figure svg,:root[data-theme="dark"] .pop svg,:root[data-theme="dark"] .ckey{--blue:#7fb0e8;--blue-s:#172235;--blue-h:#22314d;--violet:#a897e0;--violet-s:#1d1a33;--violet-h:#2a2547;
 --pink:#d9a07a;--pink-s:#2a1f18;--pink-h:#3a2b20;--emerald:#8cc97a;--emerald-s:#18261a;--emerald-h:#213522;
 --amber:#e0b054;--amber-s:#2b2416;--amber-h:#3a3020;--cyan:#6cc4cf;--cyan-s:#142a2d;--cyan-h:#1c3a3e;
 --slate:#b4becb;--slate-s:#1b202a;--slate-h:#262c38;--rose:#f08a80;
@@ -451,3 +451,11 @@ main a{color:var(--blue)}
 .flowsvg .bxc,.flowsvg .bxa,.flowsvg .bxr,.flowsvg .bxk,.flowsvg .cyl,.flowsvg .cylk{fill:var(--card)}
 #arch .bx.s-amber{stroke:var(--slate)}#readflow .bx.s-amber{fill:var(--amber-s)}
 #worklist .c.clin{stroke:var(--f-ops);stroke-width:2.4}
+/* Color key under each figure: box outline colors, and arrow colors where the figure has no arrow legend. */
+.ckey{display:flex;flex-direction:column;gap:6px;margin:10px 6px 4px;font-size:13px;color:var(--text)}
+.ckrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px}
+.ckrow b{color:var(--muted);font-weight:700;min-width:190px}
+.ckrow span{display:inline-flex;align-items:center;gap:7px}
+.ckey .kb{flex:none;width:22px;height:13px;border:1.8px solid var(--k);border-radius:4px;background:var(--card)}
+.ckey .ka{flex:none;width:26px;border-top:2px solid var(--k)}.ckey .ka.t{border-top-width:3px}
+.figure.is-max .ckey{display:none}
