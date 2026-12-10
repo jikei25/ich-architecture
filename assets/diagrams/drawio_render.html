@@ -1,0 +1,22 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>render</title>
+<style>body{margin:0;background:#fff}#g{padding:24px}</style>
+<body><div id="g"></div>
+<script>
+// Renders page p of drawio file f with the draw.io viewer, at 100%, for a screenshot.
+const q = new URLSearchParams(location.search);
+fetch(q.get('f') + '?' + Date.now()).then(r => r.text()).then(xml => {
+  const doc = new DOMParser().parseFromString(xml, 'text/xml');
+  const d = doc.getElementsByTagName('diagram')[+q.get('p') - 1];
+  const div = document.createElement('div');
+  div.className = 'mxgraph';
+  div.setAttribute('data-mxgraph', JSON.stringify({xml: '<mxfile>' + new XMLSerializer().serializeToString(d) + '</mxfile>',
+                                                   toolbar: '', nav: false, lightbox: false, border: 0}));
+  document.getElementById('g').appendChild(div);
+  const s = document.createElement('script');
+  s.src = 'https://viewer.diagrams.net/js/viewer-static.min.js';
+  document.body.appendChild(s);
+});
+</script>
+</body>
