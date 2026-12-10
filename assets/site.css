@@ -88,6 +88,7 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.86em;backgroun
 .focusbar button{font:inherit;font-size:14px;font-weight:600;padding:6px 14px;border-radius:999px;border:1px solid var(--border);background:var(--bg);color:var(--text);cursor:pointer}
 .focusbar button[aria-pressed="true"]{background:var(--text);color:var(--card);border-color:var(--text)}
 .figcap{font-size:14px;color:var(--muted);margin:10px 4px 0}
+.figcap+.figcap{margin-top:6px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin:16px 0}
 .card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:18px 20px;border-top-width:5px}
 .card h4{margin:0 0 4px;font-size:17px}
