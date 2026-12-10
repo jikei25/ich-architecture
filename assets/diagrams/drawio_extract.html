@@ -1,0 +1,53 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>extract</title>
+<body>
+<pre id="out"></pre>
+<iframe id="f" style="width:2000px;height:3000px;border:0"></iframe>
+<script>
+// Loads a page of the site and dumps every figure SVG as JSON: geometry from getBBox, colors from computed style.
+const q = new URLSearchParams(location.search);
+const page = q.get('page');
+const f = document.getElementById('f');
+const bb = e => { try { const b = e.getBBox(); return [b.x, b.y, b.width, b.height]; } catch (x) { return null; } };
+f.onload = async () => {
+  const d = f.contentDocument, W = f.contentWindow;
+  d.documentElement.setAttribute('data-theme', 'light');
+  // css: the palette from svg2drawio.py, applied over the site's own colors
+  if (q.get('css')) { const st = d.createElement('style'); st.textContent = q.get('css'); d.head.appendChild(st); }
+  try { await d.fonts.ready; } catch (e) {}
+  const figs = [...d.querySelectorAll('.figure svg')].map(svg => {
+    const vb = svg.viewBox.baseVal;
+    const items = [];
+    const walk = el => {
+      for (const c of el.children) {
+        const tag = c.tagName.toLowerCase();
+        if (['title', 'desc', 'defs', 'marker', 'style', 'metadata'].includes(tag)) continue;
+        const cs = W.getComputedStyle(c);
+        if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+        const cls = c.getAttribute('class') || '';
+        if (tag === 'g' || tag === 'a') {
+          items.push({tag: 'g', cls, open: true, bbox: bb(c)});
+          walk(c);
+          items.push({tag: 'g', close: true});
+          continue;
+        }
+        const it = {tag, cls, bbox: bb(c), fill: cs.fill, stroke: cs.stroke, sw: parseFloat(cs.strokeWidth) || 0,
+                    dash: cs.strokeDasharray, fo: +cs.fillOpacity, so: +cs.strokeOpacity, op: +cs.opacity,
+                    ms: cs.markerStart, me: cs.markerEnd, rxc: cs.rx};
+        for (const a of ['x', 'y', 'width', 'height', 'rx', 'cx', 'cy', 'r', 'ry', 'd', 'x1', 'y1', 'x2', 'y2', 'points'])
+          if (c.hasAttribute(a)) it[a] = c.getAttribute(a);
+        if (tag === 'text') Object.assign(it, {text: c.textContent, fs: parseFloat(cs.fontSize), fw: cs.fontWeight,
+          fst: cs.fontStyle, anchor: cs.textAnchor, tt: cs.textTransform, ff: cs.fontFamily});
+        items.push(it);
+      }
+    };
+    walk(svg);
+    return {id: svg.id || svg.getAttribute('class'), title: (svg.querySelector('title') || {}).textContent || '',
+            vb: [vb.x, vb.y, vb.width, vb.height], items};
+  });
+  document.getElementById('out').textContent = JSON.stringify(figs);
+};
+f.src = page;
+</script>
+</body>
