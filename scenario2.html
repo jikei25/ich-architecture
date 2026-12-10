@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ICH Architecture Overview · Scenario 2</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css?v=20261209">
+<link rel="stylesheet" href="assets/site.css?v=20261210">
 <script>try{var t=localStorage.getItem("ich-theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 </head><body>
 <header class="topbar"><div class="topbar-in">
@@ -42,10 +42,10 @@
     <span>Highlight:</span>
     <button type="button" data-f="" aria-pressed="true">All flows</button>
     <button type="button" data-f="clinical" data-desc="Red, the clinical path: unchanged from scenario 1. The scanner sends straight to the PACS and the viewer reads while series arrive." aria-pressed="false">1 · Clinical path</button>
-    <button type="button" data-f="triage" data-sec="flow-triage" data-desc="Navy: the PACS pushes to the AI gateway, which de-identifies, crops, resamples and encrypts one tensor per study and forwards it over N8 to site 2; the mask comes back and the gateway stores the result in the PACS." aria-pressed="false">2 · AI triage</button>
+    <button type="button" data-f="triage" data-sec="flow-triage" data-desc="Magenta: the PACS pushes to the AI gateway, which de-identifies, crops, resamples and encrypts one tensor per study and forwards it over N8 to site 2; the mask comes back and the gateway stores the result in the PACS." aria-pressed="false">2 · AI triage</button>
     <button type="button" data-f="ai" data-desc="Annotation stays at the main site and works through the gateway; training and the registry run at site 2 on de-identified data, and validated models come back over N8." aria-pressed="false">3 · Annotation &amp; training</button>
-    <button type="button" data-f="backup" data-desc="Thick grey: unchanged from scenario 1. One-way copies leave through the single egress firewall to Object-Locked cloud buckets." aria-pressed="false">4 · Backup &amp; replication</button>
-    <button type="button" data-f="restore" data-desc="Dashed grey: unchanged from scenario 1. Data comes back from the cloud only when needed, with approval." aria-pressed="false">5 · Restore</button>
+    <button type="button" data-f="backup" data-desc="Thick charcoal: unchanged from scenario 1. One-way copies leave through the single egress firewall to Object-Locked cloud buckets." aria-pressed="false">4 · Backup &amp; replication</button>
+    <button type="button" data-f="restore" data-desc="Dashed charcoal: unchanged from scenario 1. Data comes back from the cloud only when needed, with approval." aria-pressed="false">5 · Restore</button>
   </div>
   <p class="focuscap" aria-live="polite"></p>
   <div class="figscroll"><svg id="arch" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1840 1110" role="img" aria-labelledby="ttl dsc">
@@ -519,7 +519,7 @@
 <path class="c tri n8" d="M40 772 L74 772" marker-end="url(#p2a)"/>
 <text class="bs" x="82" y="772" dominant-baseline="central">crosses the N8 link</text>
 </svg></div>
-<p class="figcap">Overview of scenario 2, grouped by room and site. As in <a href="index.html#overview">scenario 1</a>, the PACS keeps the identified clinical copy for reading and the Research Store the de-identified copy for training; here the training server at site 2 reads that copy over N8. Blue arrows run for every study; red dashed arrows run only when a radiologist corrects the AI mask (10, 11, 12), as in scenario 1. Click number 13 to see the annotation calls. The two workstations, the VLAN matrix, room B and the domestic cloud are as in scenario 1. The fallback inference server is optional: it keeps triage running when N8 is down.</p></div>
+<p class="figcap">Overview of scenario 2, grouped by room and site. As in <a href="index.html#overview">scenario 1</a>, the PACS keeps the identified clinical copy for reading and the Research Store the de-identified copy for training; here the training server at site 2 reads that copy over N8. Magenta arrows run for every study; red dashed arrows run only when a radiologist corrects the AI mask (10, 11, 12), as in scenario 1. Click number 13 to see the annotation calls. The two workstations, the VLAN matrix, room B and the domestic cloud are as in scenario 1. The fallback inference server is optional: it keeps triage running when N8 is down.</p></div>
 <div class="pop" id="pop-annotation" role="dialog" aria-label="Step 13 in detail" hidden><img src="assets/img/3dslicer-workflow.png" width="693" height="960" alt="Sequence of calls between 3D Slicer with the MONAILabel extension and the MONAI Label server: connect, next sample, run, correct, submit label, train"></div>
 <h2 class="sec" id="sequence"><span class="n">3</span>Sequence diagrams</h2>
 <p>What happens in what order when the GPUs sit at site 2, including what the radiologist and the annotators see in their user interfaces (boxes tagged <span class="pilltag tc-blue">UI</span>). The dashed slate column is site 2: every arrow that crosses into it travels over the N8 link. Click a numbered arrow or press <kbd>←</kbd> <kbd>→</kbd> to walk through a diagram.</p>
