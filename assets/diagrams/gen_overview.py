@@ -29,12 +29,12 @@ def build(scenario):
         s.heading("Overview (scenario 1): where every part runs and how a study flows",
                   "Grouped by room · numbers give the call order")
 
-    rooms = [(100, 140, "CT room", "CT scanner", ["sends each study to the PACS"], "blue", "Radiographer", 64),
-             (260, 200, "Reading room", "Reading Workstation", ["3D Slicer + ICH Triage"], "blue", "Radiologist", 124),
-             (480, 140, "Research room", "Annotation Workstation", ["3D Slicer + MONAILabel"], "pink", "Annotators", 64)]
-    for y, h, room, title, sub, color, person, box_h in rooms:
+    rooms = [(100, 140, "CT room", "CT scanner", ["sends each study to the PACS"], "blue", "Radiographer", 64, False),
+             (260, 200, "Reading room", "Reading Workstation", ["3D Slicer + ICH Triage"], "blue", "Radiologist", 124, True),
+             (480, 140, "Research room", "Annotation Workstation", ["3D Slicer + MONAILabel"], "pink", "Annotators", 64, False)]
+    for y, h, room, title, sub, color, person, box_h, own in rooms:
         s.room(30, y, 330, h, room)
-        s.box(50, y + 40, 200, box_h, title, sub, color)
+        s.box(50, y + 40, 200, box_h, title, sub, color, own=own)
         s.actor(62, y + h - 27, person)
 
     s.room(400, 100, 850, 800, "Main site · server room A" if two else "Server room A")
@@ -43,7 +43,7 @@ def build(scenario):
           "blue")
     gateway = (["Orthanc + plugin + Triage API", "de-identifies, encrypts, maps the mask"] if two else
                ["Orthanc + plugin + Triage API", "converts, maps the mask, de-identifies"])
-    s.box(430, 320, 360, 100, "AI Gateway", gateway, "violet")
+    s.box(430, 320, 360, 100, "AI Gateway", gateway, "violet", own=True)
     s.box(430, 530, 360, 80, "Research Store",
           ["Orthanc · training copy, de-identified"], "pink")
     s.add('<rect class="room" x="415" y="684" width="520" height="114" rx="8"/>')
@@ -54,12 +54,12 @@ def build(scenario):
     gpu_x = 1310 if two else 980
     if two:
         s.room(1290, 270, 290, 360, "Site 2 · second campus", "GPUs and de-identified data only")
-        s.box(980, 320, 240, 80, "Fallback Inference", ["MONAI Label Server · optional"], "violet")
+        s.box(980, 320, 240, 80, "Fallback Inference", ["MONAI Label Server · optional"], "violet", own=True)
     s.box(gpu_x, 330 if two else 320, 250 if two else 240, 80, "Inference Server",
-          ["MONAI Label Server · GPU"], "violet", "site 2" if two else None)
-    s.box(gpu_x, 440, 250 if two else 240, 50, "Model Registry", ["approved bundles"], "pink", "site 2" if two else None)
+          ["MONAI Label Server · GPU"], "violet", "site 2" if two else None, own=True)
+    s.box(gpu_x, 434, 250 if two else 240, 64, "Model Registry", ["approved bundles"], "pink", "site 2" if two else None, own="bottom")
     s.box(gpu_x, 530, 250 if two else 240, 80, "Training Server",
-          ["MONAI Label Server · GPU"], "pink", "site 2" if two else None)
+          ["MONAI Label Server · GPU"], "pink", "site 2" if two else None, own=True)
 
     s.room(right - 20, 100, 290, 180, "Cloud · domestic provider", "in another region than the hospital")
     s.box(right, 160, 250, 80, "Encrypted Archive", ["archive and backups"], "cyan", "cloud")
@@ -98,10 +98,10 @@ def build(scenario):
            label="read cases (WADO-RS)" + (" over N8" if two else ""), lx=link_mid, ly=540, anchor="middle")
     s.conn(f"M{gpu_x} 592 L798 592", "tri n8" if two else "tri", step=(link_mid, 592, "15"),
            label="new label (STOW-RS)" + (" over N8" if two else ""), lx=link_mid, ly=608, anchor="middle")
-    s.conn(f"M{gpu_mid} 530 L{gpu_mid} 494", "tri", step=(gpu_mid, 510, "16"))
+    s.conn(f"M{gpu_mid} 530 L{gpu_mid} 502", "tri", step=(gpu_mid, 516, "16"))
     inference_bottom = 410 if two else 400
-    s.conn(f"M{gpu_mid} 440 L{gpu_mid} {inference_bottom + 4}", "tri", step=(gpu_mid, (440 + inference_bottom) // 2, "17"),
-           label="approved only", lx=gpu_mid - 16, ly=(440 + inference_bottom) // 2, anchor="end")
+    s.conn(f"M{gpu_mid} 434 L{gpu_mid} {inference_bottom + 4}", "tri", step=(gpu_mid, (434 + inference_bottom) // 2, "17"),
+           label="approved only", lx=gpu_mid - 16, ly=(434 + inference_bottom) // 2, anchor="end")
     # backup and replication
     s.conn(f"M939 752 L{right - 35} 752 L{right - 35} 200 L{right - 4} 200", "tri", step=(right - 35, 560, "18"),
            label="encrypted backups of both stores", lx=1095, ly=738, anchor="middle")
@@ -112,6 +112,9 @@ def build(scenario):
     if two:
         legend.append(("tri n8", "crosses the N8 link"))
     s.legend(40, 720, legend, cols=1)
+    key_y = 720 + 26 * len(legend)
+    s.add(f'<rect class="own" x="40" y="{key_y - 9}" width="34" height="18" rx="6"/>')
+    s.text(82, key_y, "runs code written by the team", "bs")
     return s.render()
 
 

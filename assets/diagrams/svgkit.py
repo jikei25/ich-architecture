@@ -37,9 +37,13 @@ class Svg:
         self.add(f'<rect class="rack s-{color}" x="{x}" y="{y}" width="{w}" height="{h}" rx="6"/>')
         self.text(x + 10, y + 13, title, f"rkt t-{color}")
 
-    def box(self, x, y, w, h, title, sub=None, color="blue", tag=None, dashed=False):
+    def box(self, x, y, w, h, title, sub=None, color="blue", tag=None, dashed=False, own=False):
         extra = " abs" if dashed else ""
+        if own:
+            self.add(f'<rect class="own" x="{x - 5}" y="{y - 5}" width="{w + 10}" height="{h + 10}" rx="10"/>')
         self.add(f'<rect class="bx s-{color}{extra}" x="{x}" y="{y}" width="{w}" height="{h}" rx="6"/>')
+        if own:
+            self.own_tag(x + 8, y + h if own == "bottom" else y)
         if tag:
             tw = 7 * len(tag) + 12
             self.add(f'<rect class="tagbg h-{color}" x="{x + w - tw - 8}" y="{y - 9}" width="{tw}" height="18" rx="4"/>')
@@ -50,6 +54,12 @@ class Svg:
         self.text(cx, ty, title, "bt", "middle")
         for i, line in enumerate(subs):
             self.text(cx, ty + 18 + 16 * i, line, "bs", "middle")
+
+    def own_tag(self, x, y):
+        """Pill on the top-left edge of a part that runs code written by the team."""
+        tw = 7 * len("team code") + 12
+        self.add(f'<rect class="owntag" x="{x}" y="{y - 9}" width="{tw}" height="18" rx="4"/>')
+        self.text(x + tw / 2, y, "team code", "owntt", "middle")
 
     def diamond(self, cx, cy, w, h, title, sub, color="amber"):
         self.add(f'<path class="bx s-{color}" d="M{cx - w/2} {cy} L{cx} {cy - h/2} L{cx + w/2} {cy} L{cx} {cy + h/2} Z"/>')

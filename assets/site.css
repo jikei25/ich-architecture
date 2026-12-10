@@ -460,3 +460,11 @@ main a{color:var(--blue)}
 .ckey .kb{flex:none;width:22px;height:13px;border:1.8px solid var(--k);border-radius:4px;background:var(--card)}
 .ckey .ka{flex:none;width:26px;border-top:2px solid var(--k)}.ckey .ka.t{border-top-width:3px}
 .figure.is-max .ckey{display:none}
+
+/* Parts that run code written by the team (module, plugin or app): orange halo and tag. */
+:root{--own:#c2410c;--own-t:#ffffff}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--own:#fb923c;--own-t:#10151f}}
+:root[data-theme="dark"]{--own:#fb923c;--own-t:#10151f}
+.own{fill:none;stroke:var(--own);stroke-width:2.6}
+.owntag{fill:var(--own)}.owntt{fill:var(--own-t);font-size:10.5px;font-weight:700;letter-spacing:.04em}
+.ckey .ko{flex:none;width:22px;height:13px;border:2.4px solid var(--own);border-radius:5px}
