@@ -1,21 +1,24 @@
-% States of one AI job when the gateway runs several nodes. Built by build.sh into fig_job_states.pdf.
+% States of one AI job in the shared job table, as implemented by the AI orchestration module. Built by build.sh into fig_job_states.pdf.
 \documentclass[border=4pt]{standalone}
 \input{preamble.tex}
 \begin{document}
-\begin{tikzpicture}[node distance=10mm and 25mm]
-\node[stop, minimum width=38mm] (rx) {\twol{Đang tiếp nhận}{từ lát cắt đầu tiên}};
-\node[stop, minimum width=38mm, right=of rx] (ready) {\twol{Sẵn sàng}{chờ một worker nhận}};
-\node[stop, minimum width=38mm, right=of ready] (run) {\twol{Đang xử lý}{worker giữ tác vụ trong thời hạn}};
-\node[stop, minimum width=38mm, right=of run, line width=1.1pt] (done) {\twol{Hoàn tất}{SEG và SR đã được lưu vào PACS}};
-\node[stop, fill=black!10, minimum width=38mm, below=18mm of run] (late) {\twol{Quá hạn}{viewer hiển thị ``không có kết quả AI''}};
+\begin{tikzpicture}[node distance=10mm and 30mm]
+\node[stop, minimum width=38mm] (rx) {\twol{Đang tiếp nhận}{từ hình ảnh đầu tiên}};
+\node[stop, minimum width=38mm, right=of rx] (ready) {\twol{Sẵn sàng}{chờ một nút nhận}};
+\node[stop, minimum width=38mm, right=of ready] (run) {\twol{Đang xử lý}{nút giữ tác vụ\\trong thời hạn thuê}};
+\node[stop, minimum width=38mm, right=of run, line width=1.1pt] (done) {\twol{Hoàn tất}{SEG và SR đã được\\lưu vào PACS}};
+\node[stop, fill=black!10, minimum width=38mm, below=20mm of run] (fail) {\twol{Thất bại}{worklist hiển thị\\``không có kết quả AI''}};
+\node[stop, fill=black!10, minimum width=38mm, below=20mm of rx] (skip) {\twol{Bỏ qua}{worklist hiển thị\\``không phân tích được''}};
 
-\draw[flow] (rx) -- node[lbl, above=1mm] {đủ ảnh hoặc} node[lbl, below=1mm] {quét định kỳ} (ready);
+\draw[flow] (rx) -- node[lbl, above=1mm] {IAN, chuỗi ổn định} node[lbl, below=1mm] {hoặc quét sau 3 phút} (ready);
 \draw[flow] (ready) -- node[lbl, above=1mm] {nhận bằng} node[lbl, below=1mm] {SKIP LOCKED} (run);
 \draw[flow] (run) -- node[lbl, above=1mm] {lưu kết quả} node[lbl, below=1mm] {thành công} (done);
-\draw[flow] ([xshift=-8mm]run.south) -- ++(0,-6mm) -| node[lbl, pos=0.25, below] {hết thời hạn giữ: worker khác thực hiện lại} (ready.south);
-\draw[flow] ([xshift=8mm]run.south) -- node[lbl, right] {quá hạn chót} ([xshift=8mm]late.north);
+\draw[flow] ([xshift=-10mm]run.north) -- ++(0,7mm) -| node[lbl, pos=0.25, above] {lỗi, còn lượt thử, hoặc hết thời hạn thuê: nút khác thực hiện lại} ([xshift=10mm]ready.north);
+\draw[flow] (run) -- node[lbl, right] {lỗi ở lần thử thứ ba} (fail);
+\draw[flow] (rx) -- node[lbl, right, align=left] {chuỗi định vị (localizer),\\lát cắt không đều} (skip);
 
-\node[note, anchor=north west] at ([yshift=-3mm]rx.south west |- late.south) {Bảng tác vụ nằm trong PostgreSQL dùng chung; khoá là Series Instance UID kết hợp với phiên bản mô hình.\\
-Việc thực hiện lại là an toàn vì UID của SEG chỉ phụ thuộc vào chuỗi hình ảnh và phiên bản mô hình, nên một kết quả không bị ghi hai lần.};
+\node[note, anchor=north west] at ([yshift=-3mm]skip.south west) {Bảng tác vụ nằm trong PostgreSQL dùng chung, với khoá duy nhất là Series Instance UID. Khi máy chủ suy luận ngừng hoạt động,\\
+tác vụ chờ ở trạng thái sẵn sàng và không bị tính là một lần thử. Tác vụ không có hạn chót: mục tiêu 3 phút chỉ dùng để giám sát.\\
+Việc thực hiện lại là an toàn vì UID của SEG chỉ phụ thuộc vào chuỗi hình ảnh và phiên bản mô hình.};
 \end{tikzpicture}
 \end{document}

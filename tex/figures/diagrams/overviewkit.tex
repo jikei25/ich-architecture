@@ -56,8 +56,8 @@
   \apart[tinf]{fb}{980}{320}{240}{80}{Suy luận dự phòng}{MONAI Label · tuỳ chọn}
 \fi
 \apart[tinf]{inf}{\gx}{\infy}{\gw}{80}{Máy chủ suy luận}{MONAI Label · GPU}
-\apart[tres]{reg}{\gx}{440}{\gw}{50}{Kho mô hình}{bundle đã được phê duyệt}
-\apart[tres]{tr}{\gx}{530}{\gw}{80}{Máy chủ huấn luyện}{MONAI Label · GPU}
+\apart[tres]{reg}{\gx}{440}{\gw}{50}{Registry mô hình}{bundle đã được phê duyệt}
+\apart[tres]{tr}{\gx}{530}{\gw}{80}{Máy chủ nghiên cứu}{MONAI Label · GPU}
 
 % cloud and room B
 \aroom{\R-20}{100}{290}{180}{Đám mây}{nhà cung cấp trong nước, khác vùng}
@@ -84,8 +84,8 @@
 \draw[req] (590,420) -- (590,530); \astep{590}{452}{9} \lbl{606}{456}{quyết định} \lbl{606}{472}{của bác sĩ}
 % optional: a radiologist corrects the AI mask
 \draw[opt] (250,330) -- (388,330) -- (388,222) -- (430,222); \astep{388}{276}{10} \lbl{262}{346}{SEG hiệu chỉnh (STOW-RS)}
-\draw[opt] (620,246) -- (620,320); \astep{620}{280}{11} \lbl{636}{284}{xuất: bản sửa}
-\draw[opt] (710,420) -- (710,530); \astep{710}{452}{12} \lbl{726}{456}{khử định danh: bản sửa,} \lbl{726}{472}{một phiên bản nhãn mới}
+\draw[opt] (620,246) -- (620,320); \astep{620}{280}{11} \lbl{636}{276}{xuất:} \lbl{636}{292}{bản hiệu chỉnh}
+\draw[opt] (710,420) -- (710,530); \astep{710}{452}{12} \lbl{726}{456}{khử định danh: bản hiệu chỉnh,} \lbl{726}{472}{một phiên bản nhãn mới}
 % annotation and training
 \draw[req, <->, n8x] (250,552) -- (330,552) -- (330,650) -- (\gmid,650) -- (\gmid,610);
 \astep{700}{650}{13} \lbl{720}{670}{MONAI Label API\iftwo{} qua N8\fi}

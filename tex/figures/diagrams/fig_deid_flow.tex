@@ -4,7 +4,7 @@
 \begin{document}
 \begin{tikzpicture}[node distance=7mm and 8mm]
 \node[box, minimum width=40mm] (pick) {\twol{Ca được chọn}{cho nghiên cứu hoặc Kịch bản 2}};
-\node[box, minimum width=40mm, right=of pick] (filter) {\twol{Loại ảnh có thể chứa chữ}{LOCALIZER, Secondary Capture,\\Burned In Annotation = YES}};
+\node[box, minimum width=40mm, right=of pick] (filter) {\twol{Loại hình ảnh có thể chứa chữ}{LOCALIZER, Secondary Capture,\\Burned In Annotation = YES}};
 \node[box, minimum width=40mm, right=of filter] (tags) {\twol{Khử định danh các thẻ DICOM}{theo PS3.15; UID và mã bệnh nhân\\thay bằng HMAC có khoá}};
 \node[box, minimum width=40mm, right=of tags] (leak) {\twol{Kiểm tra rò rỉ định danh}{đối chiếu với tên, mã bệnh nhân\\và ngày sinh gốc}};
 \node[decision, below=10mm of leak] (match) {Còn thông tin\\định danh?};

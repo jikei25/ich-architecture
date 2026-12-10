@@ -23,11 +23,11 @@
 \begin{callself}{wrk}{đủ hình ảnh theo IAN, dự phòng: chuỗi ổn định 3 s}{}
 \end{callself}
 \mess{wrk}{đọc chuỗi hình ảnh qua DICOMweb}{gw}
-\begin{callself}{wrk}{dựng thể tích NIfTI}{}
+\begin{callself}{wrk}{tạo thể tích NIfTI}{}
 \end{callself}
 \mess{wrk}{2.3 · POST /infer: thể tích NIfTI}{inf}
 \mess{inf}{mặt nạ cùng lưới và phiên bản mô hình}{wrk}
-\begin{callself}{wrk}{kiểm tra lưới; dựng SEG và SR}{}
+\begin{callself}{wrk}{kiểm tra lưới; tạo SEG và SR}{}
 \end{callself}
 \mess{wrk}{2.4 · SEG và SR qua cổng, C-STORE tới AE AI_RESULTS}{pacs}
 \mess{wrk}{2.5 · cờ ưu tiên qua HL7 ORU hoặc FHIR}{his}
@@ -40,8 +40,8 @@
 \mess{view}{mở ca: WADO-RS chuỗi CT, SR và SEG}{pacs}
 \mess{pacs}{SR và SEG; mặt nạ ẩn tới khi bác sĩ yêu cầu hiển thị}{view}
 \mess{view}{1.5 · khi hiệu chỉnh: STOW-RS SEG đã sửa}{pacs}
-\mess{view}{1.5 · đánh giá: xác nhận, hiệu chỉnh hoặc từ chối}{tri}
-\begin{callself}{tri}{lý do từ chối: không có hoặc bỏ sót xuất huyết}{}
+\mess{view}{1.5 · đánh giá: xác nhận, hiệu chỉnh hoặc bác bỏ}{tri}
+\begin{callself}{tri}{lý do bác bỏ: không có hoặc bỏ sót xuất huyết}{}
 \end{callself}
 \end{sequencediagram}
 \end{document}
