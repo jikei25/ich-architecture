@@ -1,6 +1,6 @@
 /* Page base shared by every page. Palette: navy for system components, grey for infrastructure,
-   one red accent for the clinical path. The diagrams use the older token names, which map onto it:
-   violet = navy (AI triage), pink = steel blue (research), blue = mid navy, emerald/amber/cyan/slate = greys. */
+   one red accent for the clinical path. The diagrams redefine the tokens inside each figure with their
+   own palette (see "Diagram palette" at the end of this file). */
 :root{--bg:#f4f5f7;--card:#ffffff;--text:#1b2433;--muted:#566070;--border:#d3d8e0;--pill:#ffffff;
 --navy:#1f3864;--hero:#1f3864;
 --blue:#2c4f86;--blue-s:#ebeff6;--blue-h:#d8e0ee;
@@ -422,3 +422,40 @@ main a{color:var(--blue)}
 @media print{.figbar{display:none}}
 .pop{position:fixed;z-index:90;width:min(680px,94vw);max-height:92vh;overflow:auto;background:var(--card);border:1px solid var(--border);border-radius:10px;box-shadow:0 12px 32px rgba(15,20,50,.22);padding:6px}.pop svg,.pop img{display:block;width:100%;height:auto}[data-pop]{cursor:pointer}[data-pop]:focus{outline:2px solid var(--violet);outline-offset:2px}
 .c.opt{stroke:var(--rose);stroke-width:1.7;stroke-dasharray:6 4}.sb-opt circle{fill:var(--rose)}.cl-opt{fill:var(--rose)}
+/* Diagram palette. Inside a figure, box outlines say where a part runs and arrows say which flow they belong to,
+   in two sets that share no hue; the page chrome keeps the navy palette above. Boxes and lanes: blue clinical,
+   violet AI inference, pink (brown) AI research, emerald data, cyan cloud, slate infrastructure. Arrows: --f-crit
+   clinical path, --f-tri AI triage, --f-res research, --f-ops backup, restore and tiering, --f-int internal.
+   assets/drawio holds the same figures as draw.io files in this palette. */
+.figure svg,.pop svg,.ckey{--blue:#1d64b0;--blue-s:#eff4fb;--blue-h:#dae6f4;--violet:#5b3fa0;--violet-s:#f3f0fa;--violet-h:#e2dbf2;
+--pink:#a8572a;--pink-s:#fbf3ec;--pink-h:#f2e0d1;--emerald:#3f8c2e;--emerald-s:#f1f8ee;--emerald-h:#dcedd5;
+--amber:#b7791f;--amber-s:#fff8e6;--amber-h:#f2e4bf;--cyan:#0e7c8c;--cyan-s:#ecf6f8;--cyan-h:#cfe8ec;
+--slate:#4a5568;--slate-s:#f5f6f8;--slate-h:#e2e6eb;--rose:#c0392b;
+--f-crit:#c0392b;--f-tri:#a62c77;--f-res:#b8900a;--f-ops:#2d3748;--f-int:#6b7280}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .figure svg,:root:not([data-theme="light"]) .pop svg,:root:not([data-theme="light"]) .ckey{--blue:#7fb0e8;--blue-s:#172235;--blue-h:#22314d;--violet:#a897e0;--violet-s:#1d1a33;--violet-h:#2a2547;
+--pink:#d9a07a;--pink-s:#2a1f18;--pink-h:#3a2b20;--emerald:#8cc97a;--emerald-s:#18261a;--emerald-h:#213522;
+--amber:#e0b054;--amber-s:#2b2416;--amber-h:#3a3020;--cyan:#6cc4cf;--cyan-s:#142a2d;--cyan-h:#1c3a3e;
+--slate:#b4becb;--slate-s:#1b202a;--slate-h:#262c38;--rose:#f08a80;
+--f-crit:#f08a80;--f-tri:#e07ab8;--f-res:#e3c04a;--f-ops:#c3ccd8;--f-int:#8c96a6}
+:root:not([data-theme="light"]) .sb-ai text,:root:not([data-theme="light"]) .sb-bak text,:root:not([data-theme="light"]) .sb-rest text{fill:#10151f}}
+:root[data-theme="dark"] .figure svg,:root[data-theme="dark"] .pop svg,:root[data-theme="dark"] .ckey{--blue:#7fb0e8;--blue-s:#172235;--blue-h:#22314d;--violet:#a897e0;--violet-s:#1d1a33;--violet-h:#2a2547;
+--pink:#d9a07a;--pink-s:#2a1f18;--pink-h:#3a2b20;--emerald:#8cc97a;--emerald-s:#18261a;--emerald-h:#213522;
+--amber:#e0b054;--amber-s:#2b2416;--amber-h:#3a3020;--cyan:#6cc4cf;--cyan-s:#142a2d;--cyan-h:#1c3a3e;
+--slate:#b4becb;--slate-s:#1b202a;--slate-h:#262c38;--rose:#f08a80;
+--f-crit:#f08a80;--f-tri:#e07ab8;--f-res:#e3c04a;--f-ops:#c3ccd8;--f-int:#8c96a6}
+:root[data-theme="dark"] .sb-ai text,:root[data-theme="dark"] .sb-bak text,:root[data-theme="dark"] .sb-rest text{fill:#10151f}
+.a.ai,.c.tri,.a.loop,.flowsvg .lv{stroke:var(--f-tri)}.sb-tri circle{fill:var(--f-tri)}.cl-tri,.lbv,.flowsvg .tsv{fill:var(--f-tri)}
+.c.ai,.flowsvg .lr{stroke:var(--f-res)}.sb-ai circle{fill:var(--f-res)}.cl-ai,.flowsvg .tsr{fill:var(--f-res)}
+.a.bak,.c.bak,.a.rest,.a.life{stroke:var(--f-ops)}.sb-bak circle,.sb-rest circle{fill:var(--f-ops)}.cl-bak,.lbc{fill:var(--f-ops)}
+.a.flow,.flowsvg .ln,.c.slate{stroke:var(--f-int)}.cl-slate{fill:var(--f-int)}.sb-slate circle{fill:var(--f-int)}
+.flowsvg .bxc,.flowsvg .bxa,.flowsvg .bxr,.flowsvg .bxk,.flowsvg .cyl,.flowsvg .cylk{fill:var(--card)}
+#arch .bx.s-amber{stroke:var(--slate)}#readflow .bx.s-amber{fill:var(--amber-s)}
+#worklist .c.clin{stroke:var(--f-ops);stroke-width:2.4}
+/* Color key under each figure: box outline colors, and arrow colors where the figure has no arrow legend. */
+.ckey{display:flex;flex-direction:column;gap:6px;margin:10px 6px 4px;font-size:13px;color:var(--text)}
+.ckrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px}
+.ckrow b{color:var(--muted);font-weight:700;min-width:190px}
+.ckrow span{display:inline-flex;align-items:center;gap:7px}
+.ckey .kb{flex:none;width:22px;height:13px;border:1.8px solid var(--k);border-radius:4px;background:var(--card)}
+.ckey .ka{flex:none;width:26px;border-top:2px solid var(--k)}.ckey .ka.t{border-top-width:3px}
+.figure.is-max .ckey{display:none}
