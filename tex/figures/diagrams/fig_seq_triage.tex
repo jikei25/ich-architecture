@@ -9,26 +9,39 @@
 \tikzset{inststyle/.style={rectangle, draw, rounded corners=2pt, line width=0.6pt, fill=white, align=center,
          minimum height=11mm, inner xsep=2mm}}
 \newinst{pacs}{\twol{PACS}{dcm4chee}}
-\newinst[2.9]{gw}{\twol{Cổng trung gian}{Orthanc}}
-\newinst[2.9]{wrk}{\twol{AI worker}{plugin của cổng}}
-\newinst[2.9]{inf}{\twol{Máy chủ suy luận}{\texttt{hemorrhage\_approved}}}
-\newinst[2.9]{his}{\twol{HIS/RIS}{worklist}}
-\newinst[2.9]{view}{\twol{Viewer}{3D Slicer và ICH Triage}}
+\newinst[2.1]{gw}{\twol{Cổng trung gian}{Orthanc}}
+\newinst[2.1]{wrk}{\twol{AI worker}{plugin của cổng}}
+\newinst[2.1]{inf}{\twol{Máy chủ suy luận}{\texttt{hemorrhage\_approved}}}
+\newinst[2.1]{tri}{\twol{Dịch vụ kết quả AI}{Triage API}}
+\newinst[2.1]{view}{\twol{Viewer}{3D Slicer và ICH Triage}}
+\newinst[3.6]{his}{\twol{HIS/RIS}{worklist}}
 
-\mess{pacs}{2.1 · C-STORE chuỗi CT theo quy tắc xuất}{gw}
-\begin{callself}{gw}{chuỗi ổn định: không còn hình ảnh mới}{}
+\begin{callself}{pacs}{chuỗi hoàn chỉnh: 10 s không có hình ảnh mới}{}
 \end{callself}
-\mess{gw}{2.2 · sự kiện chuỗi đầy đủ; ghi tác vụ, khoá theo series}{wrk}
+\mess{pacs}{2.1 · C-STORE chuỗi CT}{gw}
+\mess{pacs}{2.2 · IAN: danh sách hình ảnh đã xuất}{wrk}
+\begin{callself}{wrk}{đủ hình ảnh theo IAN, dự phòng: chuỗi ổn định 3 s}{}
+\end{callself}
 \mess{wrk}{đọc chuỗi hình ảnh qua DICOMweb}{gw}
 \begin{callself}{wrk}{dựng thể tích NIfTI}{}
 \end{callself}
 \mess{wrk}{2.3 · POST /infer: thể tích NIfTI}{inf}
 \mess{inf}{mặt nạ cùng lưới và phiên bản mô hình}{wrk}
-\begin{callself}{wrk}{kiểm tra lưới; suy ra cờ ưu tiên}{}
+\begin{callself}{wrk}{kiểm tra lưới; dựng SEG và SR}{}
 \end{callself}
-\mess{wrk}{2.4 · cờ ưu tiên qua HL7 ORU hoặc FHIR}{his}
 \mess{wrk}{2.4 · SEG và SR qua cổng, C-STORE tới AE AI_RESULTS}{pacs}
-\mess{wrk}{cờ ưu tiên và trạng thái AI cho worklist}{view}
-\mess{pacs}{SEG có sẵn khi mở ca nhưng không tự hiển thị}{view}
+\mess{wrk}{2.5 · cờ ưu tiên qua HL7 ORU hoặc FHIR}{his}
+\mess{wrk}{2.5 · ghi kết quả vào CSDL kết quả AI}{tri}
+\begin{callself}{tri}{mức ưu tiên: CRITICAL, URGENT, ROUTINE}{}
+\end{callself}
+\mess{tri}{2.5 · SSE: thông báo kết quả, không kèm hình ảnh}{view}
+\begin{callself}{view}{CRITICAL lên đầu worklist, báo động}{}
+\end{callself}
+\mess{view}{mở ca: WADO-RS chuỗi CT, SR và SEG}{pacs}
+\mess{pacs}{SR và SEG; mặt nạ ẩn tới khi bác sĩ yêu cầu hiển thị}{view}
+\mess{view}{1.5 · khi hiệu chỉnh: STOW-RS SEG đã sửa}{pacs}
+\mess{view}{1.5 · đánh giá: xác nhận, hiệu chỉnh hoặc từ chối}{tri}
+\begin{callself}{tri}{lý do từ chối: không có hoặc bỏ sót xuất huyết}{}
+\end{callself}
 \end{sequencediagram}
 \end{document}
