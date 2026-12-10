@@ -1,7 +1,7 @@
 \chapter{Hợp đồng giao tiếp giữa cổng trung gian và MONAI Label}
 \label{app:contract}
 
-AI worker gọi máy chủ suy luận bằng một yêu cầu HTTP duy nhất cho mỗi chuỗi hình ảnh:
+Module điều phối AI gọi máy chủ suy luận bằng một yêu cầu HTTP duy nhất cho mỗi chuỗi hình ảnh:
 
 \begin{center}
 \texttt{POST /infer/hemorrhage\_approved?output=image}
@@ -36,7 +36,7 @@ PACS & dcm4chee-arc-light 5.35.2, OpenLDAP, OHIF (viewer phục vụ kiểm th�
 Cổng trung gian & Orthanc 26.9.1 (chỉ mục PostgreSQL, file trên S3, DICOMweb, plugin AI), MONAI Label suy luận & 4242, 8042 \\
 Cơ sở dữ liệu & PostgreSQL 17, cơ sở dữ liệu \texttt{pacsdb} và \texttt{orthanc} & 5432 \\
 Lưu trữ & SeaweedFS, các bucket \texttt{pacs}, \texttt{orthanc} và \texttt{research} & 8333 \\
-Nghiên cứu & Kho nhãn (Orthanc), MONAI Label nghiên cứu & 8043, 8000 \\
+Nghiên cứu & Kho nghiên cứu (Orthanc), MONAI Label nghiên cứu & 8043, 8000 \\
 \bottomrule
 \end{tabularx}
 \caption{Các máy chủ của môi trường staging.}

@@ -19,10 +19,10 @@
 \node[w] (pacs) at (88mm,-20mm) {\twol{PACS (dcm4chee)}{lưu trữ và DICOMweb}};
 \node[w, minimum width=50mm] (slicer) at (196mm,-20mm) {\twol{3D Slicer và ICH Triage}{bác sĩ đọc, xác nhận, hiệu chỉnh}};
 % inference
-\node[w, line width=1.1pt] (gw) at (88mm,-66mm) {\twol{Orthanc và AI worker}{khử định danh theo quy tắc UID cố định;\\dựng SEG và SR từ mặt nạ}};
+\node[w, line width=1.1pt] (gw) at (88mm,-66mm) {\twol{Orthanc và module điều phối AI}{khử định danh theo quy tắc UID cố định;\\dựng SEG và SR từ mặt nạ}};
 \node[w, line width=1.1pt] (inf) at (190mm,-66mm) {\twol{\texttt{hemorrhage\_approved}}{máy chủ suy luận MONAI Label;\\mô hình đã phê duyệt, không huấn luyện lại}};
 % research
-\node[store] (ro) at (30mm,-116mm) {\twol{Research Orthanc}{kho nhãn: CT đã khử định danh,\\mọi phiên bản nhãn}};
+\node[store] (ro) at (30mm,-116mm) {\twol{Kho nghiên cứu}{Orthanc: CT đã khử định danh,\\mọi phiên bản nhãn}};
 \node[w, line width=1.1pt] (dev) at (136mm,-112mm) {\twol{\texttt{hemorrhage\_dev}}{máy chủ nghiên cứu có GPU riêng;\\bản nháp, học chủ động, huấn luyện}};
 \node[store, minimum width=34mm] (reg) at (212mm,-112mm) {\twol{Registry mô hình}{các bundle có phiên bản}};
 \node[w] (ann) at (136mm,-143mm) {\twol{3D Slicer và MONAILabel}{người gán nhãn mở ca và hiệu chỉnh bản nháp}};

@@ -182,7 +182,7 @@ Về vị trí thực thi, nền tảng hỗ trợ \textbf{cả tại chỗ và 
 trong bệnh viện (Mục~\ref{sec:archdeid}), qua đó đáp ứng C4.
 
 Về cơ chế cải tiến, nền tảng áp dụng \textbf{vòng phản hồi có con người tham gia} dựa trên MONAI Label và
-3D Slicer, với kho nhãn có quản lý phiên bản và bước phê duyệt trước khi một mô hình mới được dùng cho
+3D Slicer, với kho nghiên cứu có quản lý phiên bản và bước phê duyệt trước khi một mô hình mới được dùng cho
 suy luận lâm sàng (Mục~\ref{sec:slicer-monai}). Lựa chọn này đáp ứng C5.
 
 Nền tảng không ràng buộc vào một kiến trúc mạng cụ thể. Mô hình chỉ cần nhận một thể tích NIfTI và trả về
@@ -201,7 +201,7 @@ hình thuộc phạm vi của giai đoạn 2.
 Viewer của bệnh viện không hiển thị được DICOM SEG & Dùng 3D Slicer làm trạm đọc (Mục~\ref{sec:viewer-choice}); bổ sung hình ảnh chụp thứ cấp khi cần tương thích với viewer cũ \\
 Hiệu năng giảm trên máy chụp và phác đồ của bệnh viện & Chạy ở chế độ ẩn trước khi hiển thị; điều chỉnh ngưỡng theo từng cơ sở \\
 Mệt mỏi vì cảnh báo do dương tính giả & Chỉ sắp xếp lại worklist, chưa gửi thông báo chủ động; ngưỡng được tinh chỉnh theo giá trị tiên đoán dương tại chỗ \\
-Thiên lệch tự động hoá khi bác sĩ dựa vào kết quả AI & Lớp phủ không tự hiển thị; trước khi hiển thị, hỏi bác sĩ đã tự đọc ca chụp hay chưa và ghi nhật ký; kết quả được ghi rõ là chưa xác nhận, kèm tên và phiên bản mô hình (Mục~\ref{sec:reading-flow}) \\
+Thiên lệch tự động hoá khi bác sĩ dựa vào kết quả AI & Lớp phủ không tự hiển thị; trước khi hiển thị, yêu cầu bác sĩ xác nhận đã đọc độc lập ca chụp hay chưa và ghi câu trả lời vào nhật ký; kết quả được ghi rõ là chưa xác nhận, kèm tên và phiên bản mô hình (Mục~\ref{sec:reading-flow}) \\
 Mô hình mới làm giảm chất lượng kết quả & Mô hình chỉ được dùng cho suy luận lâm sàng sau khi được phê duyệt; mỗi kết quả truy vết được về phiên bản mô hình \\
 \bottomrule
 \end{tabularx}

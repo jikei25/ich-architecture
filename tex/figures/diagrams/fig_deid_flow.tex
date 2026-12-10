@@ -11,7 +11,7 @@
 \node[decision] (out) at (tags |- match) {Dữ liệu được chuyển\\ra ngoài bệnh viện?};
 \node[fail, minimum width=40mm, below=10mm of match] (reject) {\twol{Từ chối toàn bộ ca}{ghi sự kiện vào nhật ký kiểm toán}};
 \node[box, minimum width=40mm] (face) at (out |- reject) {\twol{Xoá vùng khuôn mặt}{trước khi dữ liệu tới cơ sở bên ngoài}};
-\node[boxem, minimum width=40mm] (keep) at (pick |- reject) {\twol{Lưu bản đã khử định danh}{vào kho nhãn hoặc gửi tới cơ sở 2}};
+\node[boxem, minimum width=40mm] (keep) at (pick |- reject) {\twol{Lưu bản đã khử định danh}{vào kho nghiên cứu hoặc gửi tới cơ sở 2}};
 
 \draw[flow] (pick) -- (filter);
 \draw[flow] (filter) -- (tags);
