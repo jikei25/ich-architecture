@@ -1,0 +1,121 @@
+% Overview by room, shared by fig_arch_s1 (\twofalse) and fig_arch_s2 (\twotrue).
+% Coordinates follow assets/diagrams/gen_overview.py (x to the right, y downwards, 1 px = 0.15 mm).
+\input{archkit.tex}
+\definecolor{teamc}{RGB}{0,92,175}
+\tikzset{
+  room/.style={draw=black!45, dash pattern=on 3pt off 2pt, rounded corners=3pt, line width=0.5pt},
+  tclin/.style={line width=1.1pt},
+  tinf/.style={fill=black!9},
+  tres/.style={fill=black!20},
+  tdata/.style={},
+  tcloud/.style={dash pattern=on 3pt off 1.5pt, line width=0.8pt},
+  req/.style={->, line width=0.7pt},
+  opt/.style={->, line width=0.7pt, dash pattern=on 3pt off 2pt},
+  n8/.style={line width=1.6pt},
+  lb/.style={font=\sffamily\tiny, inner sep=0.6pt, fill=white},
+  team/.style={draw=teamc, line width=1.6pt},
+  teamtag/.style={font=\sffamily\tiny\bfseries, fill=teamc, text=white, rounded corners=1pt, inner sep=0.9pt},
+}
+% \aroom{x}{y}{w}{h}{title}{subtitle}
+\newcommand{\aroom}[6]{\draw[room] (#1,#2) rectangle ++(#3,#4);
+  \node[font=\sffamily\scriptsize\bfseries, anchor=base west] at ({#1+14},{#2+22}) {#5};
+  \node[font=\sffamily\tiny, text=black!70, anchor=base west] at ({#1+14},{#2+38}) {#6};}
+\newcommand{\aactor}[3]{\node[font=\sffamily\tiny\itshape, anchor=base west] at (#1,#2) {#3};}
+% \tteam{x}{y}{w}: tag on the top edge of a box whose code the team wrote
+\newcommand{\tteam}[3]{\node[teamtag, anchor=east] at ({#1+#3-3},{#2}) {mã nguồn đề tài};}
+% \lbl[anchor]{x}{y}{text}: text sits on the baseline y, like the site's SVG labels
+\newcommand{\lbl}[4][base west]{\node[lb, anchor=#1] at (#2,#3) {#4};}
+
+\iftwo
+  \tikzset{n8x/.style={n8}}
+  \def\gx{1310}\def\gw{250}\def\gmid{1435}\def\infy{330}\def\infb{410}\def\lmid{1050}\def\R{1630}
+\else
+  \tikzset{n8x/.style={}}
+  \def\gx{980}\def\gw{240}\def\gmid{1100}\def\infy{320}\def\infb{400}\def\lmid{885}\def\R{1290}
+\fi
+
+% rooms where people work
+\aroom{30}{100}{330}{140}{Phòng chụp CT}{}
+\apart[tclin]{ct}{50}{140}{200}{64}{Máy CT}{gửi mỗi ca chụp tới PACS}
+\aactor{62}{220}{kỹ thuật viên}
+\aroom{30}{260}{330}{200}{Phòng đọc}{}
+\apart[tclin, team]{rw}{50}{300}{200}{124}{Máy trạm đọc}{3D Slicer và module\\ICH Triage của đề tài} \tteam{50}{300}{200}
+\aactor{62}{440}{bác sĩ chẩn đoán hình ảnh}
+\aroom{30}{480}{330}{140}{Phòng nghiên cứu}{}
+\apart[tres]{aw}{50}{520}{200}{64}{Máy trạm gán nhãn}{3D Slicer và extension\\MONAILabel}
+\aactor{62}{600}{người gán nhãn}
+
+% server room A
+\aroom{400}{100}{850}{800}{\iftwo Cơ sở chính · phòng máy A\else Phòng máy A\fi}{}
+\apart[tclin]{pacs}{430}{150}{360}{96}{Hệ thống lưu trữ và truyền hình ảnh (PACS)}{dcm4chee · bản lâm sàng, có định danh}
+\apart[tinf, team]{gw}{430}{320}{360}{100}{Cổng trung gian AI}{Orthanc, plugin module điều phối AI\\và dịch vụ kết quả AI (Triage API)\\\iftwo khử định danh, mã hoá, ánh xạ mặt nạ\else chuyển đổi, ánh xạ mặt nạ, khử định danh\fi} \tteam{430}{320}{360}
+\apart[tres]{rs}{430}{530}{360}{80}{Kho nghiên cứu}{Orthanc · bản huấn luyện, đã khử định danh}
+\draw[room] (415,684) rectangle (935,798);
+\lbl{430}{700}{Dữ liệu: file và chỉ mục của PACS, cổng trung gian và kho nghiên cứu}
+\acyl[tdata]{db}{430}{726}{220}{60}{Cơ sở dữ liệu}{PostgreSQL}
+\acyl[tdata]{obj}{680}{726}{240}{60}{Kho lưu trữ đối tượng}{SeaweedFS}
+
+% GPU servers
+\iftwo
+  \aroom{1290}{270}{290}{360}{Cơ sở 2 · khuôn viên thứ hai}{chỉ có GPU và dữ liệu đã khử định danh}
+  \apart[tinf, team]{fb}{980}{320}{240}{80}{Suy luận dự phòng}{MONAI Label · tuỳ chọn} \tteam{980}{320}{240}
+\fi
+\apart[tinf, team]{inf}{\gx}{\infy}{\gw}{80}{Máy chủ suy luận}{MONAI Label · GPU} \tteam{\gx}{\infy}{\gw}
+\apart[tres, team]{reg}{\gx}{434}{\gw}{64}{Registry mô hình}{bundle đã được phê duyệt} \tteam{\gx}{434}{\gw}
+\apart[tres, team]{tr}{\gx}{530}{\gw}{80}{Máy chủ nghiên cứu}{MONAI Label · GPU} \tteam{\gx}{530}{\gw}
+
+% cloud and room B
+\aroom{\R-20}{100}{290}{180}{Đám mây}{nhà cung cấp trong nước, khác vùng}
+\apart[tcloud]{arc}{\R}{160}{250}{80}{Kho lưu trữ mã hoá}{lưu trữ dài hạn và sao lưu}
+\aroom{\R-20}{310}{290}{150}{Phòng máy B (đề xuất)}{toà nhà khác, cùng khuôn viên}
+\apart[tcloud]{sb}{\R}{370}{250}{64}{Bản sao dự phòng}{tiếp quản khi mất phòng máy A}
+
+% clinical path and AI triage (required)
+\draw[req] (250,172) -- (430,172); \astep{300}{172}{1} \lbl{262}{154}{DICOM C-STORE}
+\draw[req] (430,200) -- (372,200) -- (372,306) -- (250,306); \astep{372}{250}{2} \lbl{262}{292}{QIDO/WADO-RS}
+\draw[req] (520,246) -- (520,320); \astep{520}{280}{3} \lbl[base east]{504}{284}{xuất: CT}
+\iftwo
+  \draw[req, n8, <->] (790,335) -- (950,335) -- (950,300) -- (1265,300) -- (1265,360) -- (1310,360);
+  \astep{1265}{330}{4} \lbl[base]{1100}{286}{N8, mTLS: một tensor mã hoá đi, mặt nạ về}
+  \draw[req, <->] (790,380) -- (980,380); \lbl[base]{885}{398}{khi N8 gián đoạn}
+\else
+  \draw[req] (790,345) -- (980,345); \lbl[base]{885}{333}{thể tích NIfTI}
+  \draw[req] (980,377) -- (790,377); \astep{885}{361}{4} \lbl[base]{885}{395}{mặt nạ}
+\fi
+\draw[req] (740,320) -- (740,246); \astep{740}{280}{5} \lbl{756}{284}{SEG và SR}
+\draw[req] (430,396) -- (250,396); \astep{300}{396}{6} \lbl{262}{414}{thông báo kết quả (SSE)}
+\draw[req] (470,420) -- (470,530); \astep{470}{452}{7} \lbl{486}{456}{khử định danh:} \lbl{486}{472}{CT, bản nháp AI}
+\draw[req] (250,362) -- (430,362); \astep{300}{362}{8} \lbl{262}{380}{đánh giá (REST)}
+\draw[req] (590,420) -- (590,530); \astep{590}{452}{9} \lbl{606}{456}{quyết định} \lbl{606}{472}{của bác sĩ}
+% optional: a radiologist corrects the AI mask
+\draw[opt] (250,330) -- (388,330) -- (388,222) -- (430,222); \astep{388}{276}{10} \lbl{262}{346}{SEG hiệu chỉnh (STOW-RS)}
+\draw[opt] (620,246) -- (620,320); \astep{620}{280}{11} \lbl{636}{276}{xuất:} \lbl{636}{292}{bản hiệu chỉnh}
+\draw[opt] (710,420) -- (710,530); \astep{710}{452}{12} \lbl{726}{456}{khử định danh: bản hiệu chỉnh,} \lbl{726}{472}{một phiên bản nhãn mới}
+% annotation and training
+\draw[req, <->, n8x] (250,552) -- (330,552) -- (330,650) -- (\gmid,650) -- (\gmid,610);
+\astep{700}{650}{13} \lbl{720}{670}{MONAI Label API\iftwo{} qua N8\fi}
+\draw[req, n8x] (790,556) -- (\gx,556); \astep{\lmid}{556}{14} \lbl[base]{\lmid}{540}{đọc ca (WADO-RS)\iftwo{} qua N8\fi}
+\draw[req, n8x] (\gx,592) -- (790,592); \astep{\lmid}{592}{15} \lbl[base]{\lmid}{614}{nhãn mới (STOW-RS)\iftwo{} qua N8\fi}
+\draw[req] (\gmid,530) -- (\gmid,498); \astep{\gmid}{514}{16}
+\draw[req] (\gmid,434) -- (\gmid,\infb); \astep{\gmid}{419}{17} \lbl[base east]{\gmid-16}{423}{chỉ bản đã duyệt}
+% backup and replication
+\draw[req] (935,752) -- (\R-35,752) -- (\R-35,200) -- (\R,200); \astep{\R-35}{560}{18}
+\lbl[base]{1095}{740}{bản sao lưu mã hoá của cả hai kho}
+\draw[req] (675,798) -- (675,830) -- (\R+125,830) -- (\R+125,434); \astep{675}{814}{19}
+\lbl[base]{980}{848}{nhân bản cả hai kho sang phòng máy B}
+
+% keys
+\begin{scope}[font=\sffamily\tiny]
+  \draw[req] (40,668) -- ++(36,0); \node[anchor=west] at (82,668) {đường bắt buộc};
+  \draw[opt] (40,688) -- ++(36,0); \node[anchor=west] at (82,688) {tuỳ chọn: bác sĩ hiệu chỉnh mặt nạ AI};
+  \iftwo \draw[req, n8] (40,708) -- ++(36,0); \node[anchor=west] at (82,708) {đi qua kênh N8};\fi
+  \node[anchor=west, font=\sffamily\tiny\bfseries] at (40,740) {Kiểu khối: tầng};
+  \foreach \st/\name [count=\i] in {tclin/lâm sàng, tinf/suy luận AI, tres/nghiên cứu AI, tcloud/đám mây và dự phòng} {
+    \node[part, \st, minimum width=30*0.15mm, minimum height=14*0.15mm] at (56,{748+\i*22}) {};
+    \node[anchor=west] at (82,{748+\i*22}) {\name};
+  }
+  \node[cyl, minimum width=30*0.15mm, minimum height=24*0.15mm] at (56,860) {};
+  \node[anchor=west] at (82,860) {dữ liệu};
+  \node[part, team, minimum width=30*0.15mm, minimum height=14*0.15mm] at (56,892) {};
+  \node[anchor=west] at (82,892) {viền xanh: chạy mã nguồn của nhóm (module, plugin hoặc app)};
+\end{scope}

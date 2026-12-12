@@ -46,7 +46,7 @@ giữ dữ liệu còn định danh.
 \begin{itemize}
 \item Mô hình sử dụng trong nguyên mẫu là một mạng kích thước nhỏ được huấn luyện trên CPU, có chất lượng
       thấp; báo cáo chưa có kết quả đánh giá mô hình trên dữ liệu thực tế.
-\item Nội dung về 3D Slicer (mô-đun ICH Triage, đăng nhập OIDC) được xây dựng dựa trên tài liệu và chưa được
+\item Nội dung về 3D Slicer (module ICH Triage, đăng nhập OIDC) được xây dựng dựa trên tài liệu và chưa được
       kiểm chứng thực nghiệm; chức năng gán nhãn mới được kiểm chứng thông qua giao diện lập trình mà extension
       sử dụng.
 \item Bố trí hai phòng máy, cân bằng tải, vận hành nhiều nút Orthanc với bảng tác vụ dùng chung và chuyển đổi
@@ -62,9 +62,9 @@ giữ dữ liệu còn định danh.
 Giai đoạn 2 (Đồ án tốt nghiệp) được thực hiện theo các yêu cầu của đề tài như sau.
 
 \begin{enumerate}
-\item \textbf{Hiện thực giải pháp phần mềm.} Chuyển AI worker thành dịch vụ độc lập với bảng tác vụ trong
-      PostgreSQL, cơ chế thời hạn giữ và tiến trình quét định kỳ; dựng đối tượng SEG nhiều phân đoạn và SR ghi
-      thể tích từng phân nhóm; hoàn thiện mô-đun ICH Triage trong 3D Slicer; kích hoạt xác thực MONAI Label qua
+\item \textbf{Hiện thực giải pháp phần mềm.} Hoàn thiện plugin module điều phối AI với bảng tác vụ trong
+      PostgreSQL, cơ chế thời hạn thuê và tiến trình quét định kỳ; dựng đối tượng SEG nhiều phân đoạn và SR ghi
+      thể tích từng phân nhóm; hoàn thiện module ICH Triage trong 3D Slicer; kích hoạt xác thực MONAI Label qua
       Keycloak; hiện thực cơ chế tự động xoá CT của tập huấn luyện sau khi đã được sử dụng để huấn luyện và truy xuất lại từ PACS khi
       cần thiết.
 \item \textbf{Hiện thực phương pháp dự đoán.} Phối hợp với nhóm AI huấn luyện mô hình phân đoạn theo phân nhóm
@@ -92,9 +92,9 @@ tốt nghiệp. Việc huấn luyện mô hình do nhóm AI thực hiện song s
 \toprule
 \textbf{Tuần} & \textbf{Nội dung} & \textbf{Sản phẩm} \\
 \midrule
-1--3 & AI worker thành dịch vụ độc lập với bảng tác vụ trong PostgreSQL; SEG nhiều phân đoạn và SR & Luồng 2 chạy trên nhiều nút cổng \\
+1--3 & Plugin module điều phối AI với bảng tác vụ trong PostgreSQL; SEG nhiều phân đoạn và SR & Luồng 2 chạy trên nhiều nút cổng \\
 2--8 & Phối hợp với nhóm AI huấn luyện mô hình phân đoạn theo phân nhóm trên GPU & MONAI bundle tuân thủ hợp đồng AI \\
-4--7 & Mô-đun ICH Triage trong 3D Slicer, đăng nhập OIDC, xác thực MONAI Label qua Keycloak & Mô-đun Slicer, cấu hình xác thực \\
+4--7 & Module ICH Triage trong 3D Slicer, đăng nhập OIDC, xác thực MONAI Label qua Keycloak & Module Slicer, cấu hình xác thực \\
 8--10 & Mở rộng môi trường staging thành nhiều nút; xây dựng các kịch bản sự cố & Môi trường đánh giá, kịch bản sự cố \\
 11--12 & Đánh giá thực nghiệm: chất lượng phân đoạn, độ trễ đầu cuối, thời gian mở ca trên Slicer và OHIF, RPO và RTO & Số liệu đánh giá \\
 13--14 & Phân tích kết quả và đề xuất cải tiến & Chương phân tích và đề xuất \\

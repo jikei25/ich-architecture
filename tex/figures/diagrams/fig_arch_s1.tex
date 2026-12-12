@@ -1,101 +1,10 @@
-% Scenario 1 architecture: five layers, all processing on-premise. Built by build.sh into fig_arch_s1.pdf.
-% Positions follow the hand-drawn SVG #arch of index.html.
+% Scenario 1 overview: every server in server room A; parts grouped by the room where they run. Built by build.sh into fig_arch_s1.pdf.
 \documentclass[border=4pt]{standalone}
 \input{preamble.tex}
+\newif\iftwo
+\twofalse
 \begin{document}
 \begin{tikzpicture}
-\input{archkit.tex}
-\alane{80}{170}{Lâm sàng}{VLAN 10, 15, 20}
-\alane{250}{160}{Suy luận AI}{VLAN 30}
-\alane{410}{160}{Nghiên cứu AI}{VLAN 40, 45}
-\alane{570}{190}{Dữ liệu}{VLAN 50, 80}
-\alane{760}{190}{Đám mây}{lưu trữ dài hạn}
-
-\draw[line width=0.8pt, dash pattern=on 5pt off 3pt] (20,760) -- (1820,760);
-\node[font=\sffamily\tiny\bfseries, anchor=north west] at (175,764) {Ranh giới bệnh viện: chỉ tường lửa ra được đi qua đường này};
-% clinical
-\apart{ct}{215}{133}{150}{64}{CT/MRI}{do kỹ thuật viên\\vận hành}
-\apart{pacs}{455}{133}{150}{64}{PACS (dcm4chee)}{lưu trữ ca chụp,\\cung cấp DICOMweb}
-\atag{510}{133}{N+1 · LB}
-\apart{slicer}{935}{133}{150}{64}{3D Slicer}{bác sĩ đọc và\\hiệu chỉnh mặt nạ}
-\apart{idp}{1175}{133}{150}{64}{Định danh}{đăng nhập qua\\Keycloak SSO và MFA}
-\apart{his}{1655}{133}{150}{64}{HIS/RIS}{gửi chỉ định và\\quản lý worklist đọc}
-% AI inference
-\node[part, minimum width=460*0.15mm, minimum height=122*0.15mm] (gwbox) at (670,329) {};
-\atag{508}{268}{ACTIVE-ACTIVE}
-\node[font=\sffamily\tiny, align=center] at (535,342) {{\scriptsize\bfseries\begin{tabular}{@{}c@{}}Cổng trung gian\\(Orthanc)\end{tabular}}\\[1pt]{\tiny\color{black!70}\begin{tabular}{@{}c@{}}vận hành trên N+1 nút;\\lưu chỉ mục trong PostgreSQL\\và file trong SeaweedFS;\\khử định danh\\bản sao nghiên cứu\end{tabular}}};
-\apart[line width=1.1pt]{wrk}{630}{288}{256}{88}{AI worker (plugin Orthanc)}{chuyển ca DICOM thành thể tích NIfTI;\\chuyển mặt nạ thành SEG và SR;\\gửi cờ ưu tiên và ghi nhận kết quả}
-\apart[line width=1.1pt]{inf}{1010}{280}{350}{98}{MONAI Label · suy luận}{vận hành \texttt{hemorrhage\_approved} trên GPU của bệnh viện;\\chỉ nạp bundle đã được phê duyệt và cố định;\\mỗi phòng máy chủ có một máy chủ}
-% AI research
-\apart{ann}{690}{440}{210}{90}{Gán nhãn}{người gán nhãn hiệu chỉnh bản nháp AI\\bằng 3D Slicer và tiện ích MONAILabel}
-\apart[line width=1.1pt]{dev}{1010}{440}{210}{90}{MONAI Label · nghiên cứu}{vận hành \texttt{hemorrhage\_dev};\\cung cấp bản nháp và huấn luyện\\trên GPU nghiên cứu}
-\atag{1180}{440}{VLAN 40}
-\acyl{ro}{1340}{440}{170}{90}{Research Orthanc}{CT đã khử định danh\\và mọi phiên bản nhãn}
-\acyl{reg}{1610}{440}{150}{90}{Registry mô hình}{bundle MONAI\\và trạng thái phê duyệt}
-% data
-\draw[black!55, dashed, rounded corners=2pt, line width=0.5pt] (440,598) rectangle (1100,712);
-\node[font=\sffamily\tiny\bfseries, anchor=south west, text=black!75] at (445,598) {Kho dữ liệu · mỗi kho có cơ chế HA riêng};
-\acyl{sw}{455}{612}{150}{88}{SeaweedFS}{lưu file PACS một năm\\và bucket nghiên cứu}
-\acyl{ldap}{695}{612}{150}{88}{OpenLDAP}{cấu hình PACS}
-\acyl{pg}{935}{612}{150}{88}{PostgreSQL}{chỉ mục PACS\\và kết quả AI}
-\apart{bk}{1415}{628}{150}{64}{Cổng sao lưu}{pgBackRest và rclone}
-\apart{fw}{1655}{728}{150}{64}{Tường lửa ra}{chỉ cho phép HTTPS ra\\và VPN IPsec}
-% cloud
-\apart{kms}{215}{823}{150}{64}{KMS}{khoá mã hoá\\do bệnh viện giữ}
-\apart{lock}{455}{823}{150}{64}{Object Lock}{chống xoá bằng WORM\\và quản lý phiên bản}
-\acyl{rcopy}{695}{822}{150}{88}{Bản sao nghiên cứu}{nhãn và bộ dữ liệu\\đóng băng}
-\acyl{std}{935}{822}{150}{88}{DICOM · Standard}{0 đến 90 ngày}
-\acyl{ia}{1175}{822}{150}{88}{DICOM · Infrequent}{90 ngày đến 1 năm}
-\acyl{arc}{1415}{822}{150}{88}{DICOM · Archive}{1 đến 10 năm}
-\acyl{pgb}{1655}{822}{150}{88}{Sao lưu PostgreSQL}{giữ 35 ngày}
-\draw[line width=0.5pt] (935,918) -- (935,926) -- (1565,926) -- (1565,918);
-\node[font=\sffamily\tiny\bfseries] at (1250,940) {Lưu trữ dài hạn: sau một năm, tầng Archive giữ bản duy nhất của một ca chụp};
-
-% clinical path
-\draw[crit] (365,165) -- (451,165); \albl{409}{148}{C-STORE}\astep{395}{180}{1.1}
-\draw[crit] (609,155) -- (931,155); \albl{775}{140}{QIDO/WADO-RS trong khi chuỗi đang đến}\astep{632}{155}{1.3}
-\draw[crit] (931,179) -- (609,179); \albl{775}{196}{tuỳ chọn: STOW-RS, SEG đã hiệu chỉnh}\astep{908}{179}{1.5}
-\draw[internal, <->] (1089,165) -- (1171,165); \albl{1130}{182}{OIDC}
-\draw[internal] (1730,133) -- (1730,105) -- (590,105) -- (590,129); \albl{1160}{105}{HL7 ADT/ORM: đưa chỉ định vào worklist}\astep{1500}{105}{1.4}
-\draw[internal] (470,197) -- (470,212) -- (420,212) -- (420,660) -- (452,660); \albl{317}{477}{trạng thái PACS: dữ liệu điểm ảnh trên S3,\\cấu hình trong LDAP, chỉ mục SQL}\astep{420}{330}{1.2}
-% AI triage
-\draw[flow] (590,197) -- (590,284); \albl{708}{233}{xuất bằng C-STORE (cơ chế đẩy): chuỗi CT\\và SEG đã hiệu chỉnh, có thử lại}\astep{607}{215}{2.1}
-\astep{616}{286}{2.2}
-\draw[flow] (886,312) -- (1006,312); \albl{948}{296}{thể tích NIfTI}
-\draw[flow] (1008,344) -- (890,344); \albl{948}{360}{mặt nạ (NIfTI)}\astep{948}{328}{2.3}
-\draw[flow] (560,268) -- (560,201); \albl{489}{237}{kết quả: SEG và SR,\\C-STORE tới PACS}\astep{560}{212}{2.4}
-\draw[flow] (850,288) -- (850,232) -- (1700,232) -- (1700,201); \albl{1528}{232}{cờ ưu tiên: HL7 ORU/FHIR}\astep{1360}{232}{2.4}
-\draw[internal] (600,390) -- (600,577) -- (1010,577) -- (1010,610); \albl{600}{480}{kết quả AI}\astep{600}{520}{2.4}
-% research
-\draw[research] (900,485) -- (1006,485); \albl{955}{465}{MONAI Label API}\astep{955}{500}{3.2}
-\draw[research] (660,390) -- (660,550) -- (1350,550) -- (1350,532); \albl{955}{550}{CT đã khử định danh, bản nháp AI, SEG đã hiệu chỉnh}\astep{660}{470}{3.1}
-\draw[internal] (1400,532) -- (1400,655) -- (1104,655); \albl{1250}{655}{file trong SeaweedFS, chỉ mục trong PostgreSQL}
-\draw[research] (1220,470) -- (1342,470); \albl{1281}{452}{phiên bản nhãn}
-\draw[research] (1342,506) -- (1220,506); \albl{1281}{524}{bộ dữ liệu đóng băng}\astep{1250}{488}{3.3}
-\draw[research] (1190,440) -- (1190,422) -- (1580,422) -- (1580,485) -- (1612,485); \albl{1480}{422}{bundle mới}\astep{1300}{422}{3.4}
-\astep{1785}{485}{3.5}
-\draw[research] (1685,436) -- (1685,330) -- (1360,330); \albl{1741}{380}{chỉ bản\\đã phê duyệt}\astep{1685}{350}{3.6}
-% backup and restore
-\draw[backup] (1010,700) -- (1010,725) -- (1470,725) -- (1470,692); \albl{1245}{725}{pgBackRest TLS: WAL và bản sao lưu nền}\astep{1400}{725}{4.1}
-\draw[backup] (530,700) -- (530,742) -- (1510,742) -- (1510,692); \albl{700}{742}{sao chép bằng rclone qua S3}\astep{900}{742}{4.2}
-\draw[backup] (1565,670) -- (1700,670) -- (1700,724); \albl{1631}{670}{HTTPS 443, chiều ra}\astep{1700}{700}{4.3}
-\draw[backup] (1730,792) -- (1730,822);
-\draw[backup] (1680,792) -- (1680,806) -- (770,806) -- (770,822); \albl{1330}{806}{S3 PUT: DICOM và dữ liệu nghiên cứu}\astep{1150}{806}{4.4}
-\draw[backup] (1010,806) -- (1010,822);
-\draw[life] (1085,866) -- (1175,866); \albl{1130}{884}{chuyển tầng\\sau 90 ngày}\astep{1129}{846}{4.5}
-\draw[life] (1325,866) -- (1415,866); \albl{1370}{884}{chuyển tầng\\sau 1 năm}
-\draw[restore] (1790,728) -- (1790,640) -- (1569,640); \albl{1675}{622}{khôi phục khi được phê duyệt}\astep{1790}{684}{5}
-
-% legend
-\begin{scope}[shift={(20,975)}]
-\foreach \s/\t [count=\i from 0] in {crit/đường lâm sàng (ưu tiên tuyệt đối), flow/phân loại ưu tiên AI, research/gán nhãn và huấn luyện,
-                                      internal/luồng dữ liệu nội bộ, backup/sao lưu một chiều, restore/khôi phục khi cần} {
-  \pgfmathsetmacro{\lx}{mod(\i,3)*600}\pgfmathsetmacro{\ly}{int(\i/3)*42}
-  \draw[\s] (\lx+10,\ly+20) -- (\lx+80,\ly+20); \node[font=\sffamily\scriptsize, anchor=west] at (\lx+90,\ly+20) {\t};
-}
-\draw[life] (10,104) -- (80,104); \node[font=\sffamily\scriptsize, anchor=west] at (90,104) {chuyển tầng lưu trữ trên đám mây};
-\node[sb] at (630,104) {2.3}; \node[font=\sffamily\scriptsize, anchor=west] at (650,104) {bước 3 của Luồng 2};
-\node[part, minimum width=60*0.15mm, minimum height=30*0.15mm] at (1250,104) {}; \node[font=\sffamily\scriptsize, anchor=west] at (1290,104) {viền đậm: thành phần do nhóm phát triển};
-\end{scope}
+\input{overviewkit.tex}
 \end{tikzpicture}
 \end{document}
