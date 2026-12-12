@@ -37,7 +37,7 @@ của các tác nhân trực tiếp tham gia luồng xử lý (kỹ thuật viê
 \toprule
 \textbf{Tác nhân} & \textbf{Vai trò đối với nền tảng} \\
 \midrule
-Bác sĩ chẩn đoán hình ảnh & Đọc ca chụp theo worklist; xem kết quả AI ở trạng thái chưa xác nhận sau khi đã đọc độc lập ca chụp; xác nhận, hiệu chỉnh hoặc bác bỏ kết quả AI \\
+Bác sĩ chẩn đoán hình ảnh & Đọc ca chụp theo worklist đọc ca của HIS/RIS; xem kết quả AI ở trạng thái chưa xác nhận sau khi đã đọc độc lập ca chụp; xác nhận, hiệu chỉnh hoặc bác bỏ kết quả AI \\
 Người gán nhãn & Gán nhãn trên dữ liệu đã khử định danh, từ bản nháp của AI, hoặc từ đầu đối với ca được đánh dấu cần gán nhãn, và lưu các phiên bản nhãn \\
 Người duyệt nhãn & Phân xử nhãn, chọn một phiên bản làm chuẩn tham chiếu cho mỗi ca \\
 Kỹ sư AI & Huấn luyện, đánh giá và đăng ký mô hình ứng viên vào registry \\
@@ -66,8 +66,8 @@ FR1 & Tiếp nhận ca chụp từ máy CT và lưu trữ tại PACS & Luồng 1
 FR2 & Cung cấp ca chụp cho viewer qua DICOMweb & Bước 1.3 & Đạt trên môi trường cục bộ; chưa đo độ trễ trong điều kiện thực tế \\
 FR3 & Tự động chuyển bản sao các chuỗi CT phù hợp sang tầng AI & Bước 2.1 & Đạt \\
 FR4 & Suy luận tự động trên mọi ca và tạo mặt nạ DICOM SEG, báo cáo SR, cờ ưu tiên & Luồng 2, Mục~\ref{sec:aicontract} & Đạt với AI mô phỏng: SEG và SR được lưu trên PACS; việc gửi cờ tới HIS/RIS chưa được hiện thực \\
-FR5 & Nâng mức ưu tiên của ca nghi dương tính trên worklist và gửi cảnh báo, không hạ mức ưu tiên của ca nào & Bước 2.5, Hình~\ref{fig:worklist} & Đạt một phần: worklist và cảnh báo trên viewer; việc gửi cờ tới HIS/RIS chưa được hiện thực \\
-FR6 & Chỉ hiển thị kết quả AI khi bác sĩ yêu cầu, sau khi yêu cầu bác sĩ xác nhận đã đọc độc lập ca chụp hay chưa; hiển thị ở trạng thái chưa xác nhận; cho phép xác nhận, hiệu chỉnh hoặc bác bỏ và lưu bản hiệu chỉnh thành SEG mới & Bước 1.5, Mục~\ref{sec:reading-flow} & Đạt trên môi trường cục bộ; câu trả lời xác nhận đọc độc lập mới chỉ được ghi tại máy trạm \\
+FR5 & Nâng mức ưu tiên của ca nghi dương tính trên worklist và gửi cảnh báo, không hạ mức ưu tiên của ca nào & Bước 2.5, Hình~\ref{fig:worklist} & Đạt một phần: worklist thay thế và cảnh báo trên 3D Slicer và OHIF; việc gửi cờ tới worklist của HIS/RIS chưa được hiện thực \\
+FR6 & Chỉ hiển thị kết quả AI khi bác sĩ yêu cầu, sau khi yêu cầu bác sĩ xác nhận đã đọc độc lập ca chụp hay chưa; hiển thị ở trạng thái chưa xác nhận; cho phép xác nhận, hiệu chỉnh hoặc bác bỏ và lưu bản hiệu chỉnh thành SEG mới & Bước 1.5, Mục~\ref{sec:reading-flow} & Đạt trên môi trường cục bộ; hiệu chỉnh chỉ có trên 3D Slicer; câu trả lời xác nhận đọc độc lập mới chỉ được ghi tại máy trạm \\
 FR7 & Khử định danh theo cơ chế fail-closed cho dữ liệu nghiên cứu và dữ liệu rời bệnh viện & Mục~\ref{sec:archdeid} & Đạt \\
 FR8 & Gán nhãn từ bản nháp, lưu phiên bản nhãn, phân xử nhãn & Luồng 3 & Đạt khi kiểm chứng qua API \\
 FR9 & Huấn luyện trên bộ dữ liệu đóng băng; chỉ mô hình đã phê duyệt được dùng cho suy luận & Bước 3.3--3.5 & Đạt \\
@@ -140,10 +140,10 @@ xác nhận (P4).
 \textbf{P4. Hệ thống hỗ trợ, không thay thế chuyên môn.} AI phục vụ hai mục đích:
 \emph{báo động} để ca nghi xuất huyết được đọc sớm hơn, và \emph{lớp phủ} (overlay)
 vùng nghi xuất huyết để bác sĩ có thêm căn cứ khi đọc hình ảnh. AI chỉ \emph{nâng} vị trí
-của ca nghi dương tính trên worklist; kết quả âm tính không bao giờ làm một ca bị xếp thấp hơn
+của ca nghi dương tính trên worklist đọc ca của HIS/RIS; kết quả âm tính không bao giờ làm một ca bị xếp thấp hơn
 vị trí mà ca đó có khi không có AI, vì nếu kết quả âm tính là âm tính giả, chính ca cần được
 đọc sớm sẽ bị trì hoãn (Hình~\ref{fig:worklist}). Cờ ưu tiên, cảnh báo và thể tích ước lượng được hiển
-thị ngay trên worklist, còn mặt nạ chỉ được hiển thị khi bác sĩ yêu cầu, sau khi module yêu cầu bác sĩ xác nhận đã đọc độc lập ca chụp hay chưa, để hạn chế thiên lệch tự động hoá (automation bias), tức xu hướng
+thị ngay trên worklist, còn mặt nạ chỉ được hiển thị khi bác sĩ yêu cầu, sau khi viewer yêu cầu bác sĩ xác nhận đã đọc độc lập ca chụp hay chưa, để hạn chế thiên lệch tự động hoá (automation bias), tức xu hướng
 dựa quá mức vào kết quả của AI
 (Hình~\ref{fig:reading-flow}). Kết quả AI được lưu trên PACS như một đối tượng do phần mềm tạo
 ra, mang phiên bản mô hình và trạng thái chưa xác nhận, và không trở thành kết luận chẩn đoán
@@ -199,7 +199,7 @@ mô tả vai trò và các tương tác của thành phần theo từng phòng.
 \textbf{Thành phần} & \textbf{Phòng} & \textbf{Tầng} & \textbf{Hiện thực} \\
 \midrule
 Máy CT & Phòng chụp CT & Lâm sàng & Thiết bị sẵn có của bệnh viện \\
-Máy trạm đọc & Phòng đọc & Lâm sàng & 3D Slicer \cite{fedorov2012slicer} và module ICH Triage của đề tài \\
+Máy trạm đọc & Phòng đọc & Lâm sàng & 3D Slicer \cite{fedorov2012slicer} và module ICH Triage của đề tài; hoặc trình duyệt web mở OHIF Viewer \cite{ziegler2020ohif} kèm extension ICH Triage của đề tài, do máy chủ PACS phục vụ \\
 Máy trạm gán nhãn & Phòng nghiên cứu & Nghiên cứu AI & 3D Slicer và extension MONAILabel \\
 PACS & Phòng máy A & Lâm sàng & dcm4chee-arc-light \cite{dcm4chee} trên máy chủ ứng dụng WildFly \\
 Dịch vụ xác thực & Phòng máy A & Lâm sàng & Keycloak \cite{keycloak} \\
@@ -219,12 +219,35 @@ Bản sao dự phòng & Phòng máy B (đề xuất) & Đám mây và dự phòn
 \label{tab:components}
 \end{table}
 
+\textbf{Phần mã nguồn của nhóm.} Phần lớn thành phần là phần mềm có sẵn được nhóm cấu hình. Mã nguồn do nhóm phát
+triển nằm ở năm phần, được đánh dấu bằng viền xanh trên Hình~\ref{fig:arch-s1}, trừ extension của OHIF vì hình
+không thể hiện viewer web; bốn phần đầu dùng cơ chế mở rộng
+chính thức của phần mềm nền, nên mã nguồn của phần mềm nền không bị sửa đổi:
+\begin{itemize}
+\item \emph{Module ICH Triage của 3D Slicer}, tại máy trạm đọc: worklist theo mức ưu tiên, cảnh báo ca nguy kịch,
+      quy trình đọc độc lập, ghi nhận đánh giá của bác sĩ và lưu bản hiệu chỉnh.
+\item \emph{Extension ICH Triage của OHIF}, do máy chủ PACS phục vụ và chạy trong trình duyệt của máy trạm đọc:
+      các chức năng của module ICH Triage, trừ việc hiệu chỉnh mặt nạ. Extension được biên dịch cùng OHIF thành một
+      image riêng, vì OHIF chỉ nạp được thành phần giao diện đã biên dịch cùng ứng dụng.
+\item \emph{Plugin module điều phối AI của Orthanc}, tại cổng trung gian AI: quản lý tác vụ, chuyển đổi DICOM sang
+      NIfTI, tạo SEG và SR, khử định danh và lưu trữ bản sao vào kho nghiên cứu.
+\item \emph{App chạy trên MONAI Label}, tại máy chủ suy luận và máy chủ nghiên cứu. MONAI Label chỉ cung cấp khung
+      gồm giao diện REST, kết nối DICOMweb, vòng lặp huấn luyện và extension cho 3D Slicer; app của nhóm định nghĩa
+      task suy luận và huấn luyện cho mô hình xuất huyết, registry mô hình có bước phê duyệt, datastore quản lý
+      phiên bản và trạng thái nhãn trên kho nghiên cứu, và chiến lược \texttt{priority}. Mô hình phân đoạn do nhóm
+      AI cung cấp dưới dạng MONAI bundle.
+\item \emph{Dịch vụ kết quả AI} (Triage API), một dịch vụ FastAPI do nhóm phát triển và vận hành cùng cổng trung gian.
+\end{itemize}
+Các thành phần còn lại, gồm PACS, kho nghiên cứu, cơ sở dữ liệu, kho lưu trữ đối tượng, kho cấu hình, dịch vụ xác
+thực và extension MONAILabel, chỉ được cấu hình.
+
 \begin{sidewaysfigure}
 \centering
 \includegraphics[width=\linewidth]{figures/diagrams/fig_arch_s1.pdf}
 \caption[Kiến trúc tổng thể theo Kịch bản 1]{Kiến trúc tổng thể theo Kịch bản 1: mọi máy chủ đặt tại phòng
-máy A của bệnh viện. Các thành phần được nhóm theo phòng nơi thành phần vận hành; số trên mũi tên biểu thị thứ tự tương tác, mũi tên nét đứt là đường tuỳ chọn khi bác sĩ hiệu chỉnh mặt nạ của AI, và kiểu khối
-biểu thị tầng chức năng.}
+máy A của bệnh viện. Các thành phần được nhóm theo phòng nơi thành phần vận hành; số trên mũi tên biểu thị thứ tự tương tác, mũi tên nét đứt là đường tuỳ chọn khi bác sĩ hiệu chỉnh mặt nạ của AI, kiểu khối
+biểu thị tầng chức năng, và viền xanh đánh dấu các thành phần chạy mã nguồn do nhóm phát triển (module của 3D Slicer, plugin
+của Orthanc hoặc app của MONAI Label).}
 \label{fig:arch-s1}
 \end{sidewaysfigure}
 
@@ -234,11 +257,22 @@ biểu thị tầng chức năng.}
 
 \textbf{Máy trạm đọc.} Máy trạm truy vấn và truy xuất hình ảnh từ PACS qua DICOMweb (mũi tên 2), kể cả khi các
 chuỗi sau của ca chụp vẫn đang được truyền; mọi yêu cầu kèm token xác thực và được kiểm tra tại một reverse
-proxy. Module ICH Triage hiển thị worklist theo mức ưu tiên do dịch vụ kết quả AI cung cấp, và phát dải cảnh
+proxy. Worklist đọc ca thuộc HIS/RIS của bệnh viện; theo thiết kế, module điều phối AI gửi cờ ưu tiên tới HIS/RIS
+để nâng ca nghi xuất huyết trên worklist này (Bước 2.5). Do môi trường của đề tài không có HIS/RIS, module ICH Triage
+dựng một worklist thay thế theo mức ưu tiên do dịch vụ kết quả AI cung cấp, và phát dải cảnh
 báo cùng âm báo, mỗi ca một lần, khi thông báo kết quả (mũi tên 6) cho biết một ca nguy kịch. Bác sĩ ghi nhận đánh giá qua module (mũi tên 8): xác nhận, bác bỏ kèm lý do, hoặc hiệu chỉnh; bản hiệu chỉnh được tạo bằng Segment
-Editor và được lưu trữ vào PACS thành một chuỗi SEG mới bằng STOW-RS (mũi tên 10). Mặt nạ AI được truy xuất ở trạng thái ẩn và được hiển thị theo quy trình đọc tại Mục~\ref{sec:reading-flow}. 3D Slicer chỉ thay thế viewer; việc lưu trữ,
-worklist của máy chụp và quy tắc xuất dữ liệu vẫn do PACS đảm nhận. Lý do lựa chọn 3D Slicer được trình bày
-tại Mục~\ref{sec:viewer-choice}.
+Editor và được lưu trữ vào PACS thành một chuỗi SEG mới bằng STOW-RS (mũi tên 10). Mặt nạ AI được truy xuất ở trạng thái ẩn và được hiển thị theo quy trình đọc tại Mục~\ref{sec:reading-flow}.
+
+\textbf{Viewer web.} Bác sĩ cũng có thể đọc ca chụp bằng trình duyệt qua OHIF Viewer \cite{ziegler2020ohif}, do máy
+chủ PACS phục vụ, kèm extension ICH Triage của đề tài; máy trạm khi đó không cần cài đặt phần mềm. Extension cung cấp
+cùng worklist thay thế, cảnh báo, quy trình đọc độc lập, nội dung báo cáo SR và việc ghi nhận xác nhận hoặc bác bỏ như
+module của 3D Slicer, và hiển thị ca chụp trên bốn khung: ba mặt cắt axial, coronal, sagittal và mô hình ba chiều
+của mặt nạ. OHIF không cung cấp chức năng hiệu chỉnh mặt nạ, vì bộ công cụ hiệu chỉnh của OHIF hạn chế hơn Segment
+Editor (Bảng~\ref{tab:viewer-choice}) và bản hiệu chỉnh phải mang các thuộc tính tại Mục~\ref{sec:aicontract};
+ca cần hiệu chỉnh được mở trên 3D Slicer. Máy chủ OHIF chuyển tiếp yêu cầu tới dịch vụ kết quả AI dưới cùng nguồn
+gốc (origin) với viewer, nên dịch vụ không cần cấu hình CORS. Hai viewer chỉ đảm nhận việc hiển thị và ghi nhận đánh giá; việc lưu trữ,
+worklist của máy chụp và quy tắc xuất dữ liệu vẫn do PACS đảm nhận, còn worklist đọc ca vẫn do HIS/RIS đảm nhận.
+Lý do lựa chọn 3D Slicer được trình bày tại Mục~\ref{sec:viewer-choice}.
 
 \subsection{Phòng nghiên cứu}
 
@@ -269,11 +303,11 @@ PACS có thể vận hành song song sau một bộ cân bằng tải (Mục~\re
       và xác định thời điểm chuỗi đã đầy đủ (Mục~\ref{sec:gateway-nodes}). Khi tác vụ sẵn sàng, module chuyển đổi chuỗi hình ảnh thành một thể tích NIfTI và truyền tới máy chủ suy luận (mũi tên 4), chuyển đổi mặt nạ trả về thành DICOM SR và, khi mặt nạ khác rỗng, thành DICOM SEG, rồi truyền cả hai về PACS bằng C-STORE (mũi tên
       5). Module đồng thời truyền cờ ưu tiên tới HIS/RIS, ghi nhận kết quả vào cơ sở dữ liệu kết quả AI và, với các ca được
       tham số \texttt{RESEARCH\_SELECT} chọn, khử định danh (Mục~\ref{sec:archdeid}) rồi lưu trữ bản sao vào kho nghiên cứu (mũi tên 7, 9 và 12).
-\item \emph{Dịch vụ kết quả AI} (Triage API) truy xuất cơ sở dữ liệu kết quả AI, cung cấp worklist kèm trạng thái và
+\item \emph{Dịch vụ kết quả AI} (Triage API) truy xuất cơ sở dữ liệu kết quả AI, cung cấp danh sách ca kèm trạng thái và
       mức ưu tiên của từng ca, tiếp nhận đánh giá của bác sĩ (mũi tên 8), cung cấp số liệu vận hành và phát
-      thông báo kết quả qua Server-Sent Events (mũi tên 6, Mục~\ref{sec:aicontract}). Thông báo chỉ chứa kết luận, mức ưu tiên, thể tích và UID của SR và SEG, không chứa hình ảnh, vì viewer luôn truy xuất SR và SEG từ PACS khi mở ca. Dịch vụ không lưu trữ tên bệnh nhân và không cần quyền truy cập PACS, do module ICH Triage đối chiếu danh sách ca của PACS với kết quả AI theo Study Instance UID. Vì luồng sự kiện có thể bỏ lỡ thông
-      báo trong lúc kết nối lại, module ICH Triage truy vấn lại danh sách ca sau mỗi lần kết nối và sau mỗi 60 giây
-      khi đang kết nối, nên một kết quả bị bỏ lỡ vẫn được cập nhật lên worklist trong vòng một phút.
+      thông báo kết quả qua Server-Sent Events (mũi tên 6, Mục~\ref{sec:aicontract}). Thông báo chỉ chứa kết luận, mức ưu tiên, thể tích và UID của SR và SEG, không chứa hình ảnh, vì viewer luôn truy xuất SR và SEG từ PACS khi mở ca. Dịch vụ không lưu trữ tên bệnh nhân và không cần quyền truy cập PACS, do viewer đối chiếu danh sách ca của PACS với kết quả AI theo Study Instance UID. Vì luồng sự kiện có thể bỏ lỡ thông
+      báo trong lúc kết nối lại, cả hai viewer truy vấn lại danh sách ca sau mỗi lần kết nối và sau mỗi 60 giây
+      khi đang kết nối, nên một kết quả bị bỏ lỡ vẫn được cập nhật lên worklist thay thế trong vòng một phút.
 \end{itemize}
 
 \textbf{Máy chủ suy luận.} Máy chủ chỉ vận hành phiên bản mô hình đã được phê duyệt trong registry mô hình
@@ -395,8 +429,8 @@ xử lý dữ liệu.
 Tầng lâm sàng không được phép ngừng hoạt động, do đó mọi thành phần của tầng này được thiết kế với dự
 phòng N+1; phương án cuối cùng khi dịch vụ xác thực không sử dụng được là một máy trạm khẩn cấp truy xuất hình ảnh trực tiếp từ PACS, không qua OpenID Connect, và mỗi lần sử dụng máy trạm này đều sinh cảnh báo để
 kiểm tra lại. Tầng suy luận AI được cô lập với tầng lâm sàng: tầng lâm sàng không gọi và không chờ tầng
-AI (nguyên tắc P1). Khi module ICH Triage không nhận được tín hiệu duy trì kết nối của dịch vụ kết quả AI
-trong 45 giây, worklist hiển thị trạng thái ``AI tạm dừng'' để việc thiếu cờ ưu tiên không bị hiểu nhầm
+AI (nguyên tắc P1). Khi viewer không nhận được tín hiệu duy trì kết nối của dịch vụ kết quả AI
+trong 45 giây, worklist thay thế hiển thị trạng thái ``AI tạm dừng'' để việc thiếu cờ ưu tiên không bị hiểu nhầm
 là kết quả âm tính, và ca chụp được đọc theo thứ tự thông thường. Khi cổng trung gian không tiếp nhận được dữ liệu, PACS giữ tác vụ xuất trong hàng đợi và tự động thử lại; khi máy chủ suy luận ngừng hoạt động, tác
 vụ chờ trong bảng tác vụ; khi module điều phối AI ngừng hoạt động, vị trí đã lưu trong nhật ký thay đổi
 cho phép module tiếp tục từ chuỗi chưa xử lý, nên không ca nào bị bỏ sót. Sự cố của tầng nghiên cứu không
@@ -489,6 +523,8 @@ HIS/RIS & PACS & HL7 v2 qua MLLP, 2575 & Thông tin bệnh nhân, chỉ định 
 Viewer (3D Slicer) & PACS & HTTPS, qua reverse proxy & QIDO-RS, WADO-RS; STOW-RS cho mặt nạ đã sửa; token đăng nhập được kiểm tra tại proxy \\
 Viewer (3D Slicer) & Keycloak & HTTPS & Đăng nhập OpenID Connect qua trình duyệt hệ thống (Authorization Code + PKCE), do module ICH Triage thực hiện \\
 Viewer (3D Slicer) & Dịch vụ kết quả AI & HTTPS (REST, SSE) & Trạng thái AI và cờ ưu tiên của từng ca; xác nhận, bác bỏ hoặc ghi nhận bản hiệu chỉnh; sự kiện kết quả mới và nhịp heartbeat \\
+Viewer web (OHIF, trình duyệt) & PACS & HTTPS, qua máy chủ OHIF & QIDO-RS, WADO-RS; không lưu SEG \\
+Viewer web (OHIF, trình duyệt) & Dịch vụ kết quả AI & HTTPS (REST, SSE), chuyển tiếp qua máy chủ OHIF & Trạng thái AI và cờ ưu tiên của từng ca; xác nhận hoặc bác bỏ; sự kiện kết quả mới và nhịp heartbeat \\
 PACS & Cổng trung gian & DICOM, 4242 & Xuất chuỗi hình ảnh, và SEG do module ICH Triage ghi (bản hiệu chỉnh của bác sĩ) (C-STORE), do PACS khởi tạo \\
 Cổng trung gian & PACS (AE \texttt{AI\_RESULTS}) & DICOM, 11113 & Chỉ C-STORE kết quả AI; AE này không nhận truy vấn \\
 PACS & Module điều phối AI & DICOM, 11115 & Thông báo IAN khi chuỗi hình ảnh đã được xuất đủ \\
@@ -1133,7 +1169,7 @@ D6 & Cấu hình PACS & OpenLDAP & Bắt buộc với dcm4chee; image chính th�
 D7 & Sao lưu cơ sở dữ liệu & pgBackRest & Khôi phục về thời điểm bất kỳ, mã hoá phía máy khách, lưu trực tiếp lên S3 \\
 D8 & Sao chép file lên đám mây & rclone copy & Không xoá dữ liệu ở đích, không phụ thuộc nhà cung cấp \\
 D9 & Định danh người dùng & Keycloak (đại diện) & Đại diện cho một hệ thống định danh OIDC tại chỗ có xác thực đa yếu tố \\
-D10 & Viewer của bác sĩ & 3D Slicer (đề xuất) & Hiệu chỉnh mặt nạ đầy đủ, hiển thị SEG và SR, là client chính của MONAI Label \\
+D10 & Viewer của bác sĩ & 3D Slicer (đề xuất); OHIF làm viewer web & Hiệu chỉnh mặt nạ đầy đủ, hiển thị SEG và SR, là client chính của MONAI Label; OHIF cho phép đọc và đánh giá qua trình duyệt, không hiệu chỉnh \\
 D11 & Suy luận, gán nhãn, huấn luyện & MONAI Label, hai máy chủ (đề xuất) & Một ứng dụng phục vụ cả suy luận tự động lẫn vòng gán nhãn, với hai vùng mạng tách biệt \\
 D12 & Vị trí máy chủ nghiên cứu & Trong bệnh viện, VLAN~40 (đề xuất) & Không có dữ liệu bệnh nhân rời bệnh viện; nhãn, bộ dữ liệu và việc phê duyệt mô hình do bệnh viện kiểm soát \\
 \bottomrule
@@ -1383,12 +1419,19 @@ module Python, cùng ngôn ngữ với nhóm AI, thay vì một extension JavaSc
 chỉnh kết quả AI.
 
 Lựa chọn này đi kèm các đánh đổi được chấp nhận: 3D Slicer phải được cài đặt và cập nhật trên từng máy trạm, chỉ hiển
-thị một chuỗi hình ảnh sau khi đã tải xong chuỗi đó, và chức năng đăng nhập một lần phải được tự phát triển. OHIF được giữ
-làm phương án dự phòng khi bệnh viện không cho phép cài đặt phần mềm trên máy trạm đọc hình ảnh, hoặc khi thời gian mở ca
+thị một chuỗi hình ảnh sau khi đã tải xong chuỗi đó, và chức năng đăng nhập một lần phải được tự phát triển. OHIF được triển khai
+bổ sung làm viewer web, đồng thời là phương án thay thế khi bệnh viện không cho phép cài đặt phần mềm trên máy trạm đọc hình ảnh, hoặc khi thời gian mở ca
 chụp trên 3D Slicer không đáp ứng mục tiêu tại Bảng~\ref{tab:latency}; tiêu chí này sẽ được đo trong giai đoạn 2. Vì
 cả 3D Slicer lẫn OHIF đều chưa được chứng nhận cho chẩn đoán lâm sàng, bệnh viện có thể tiếp tục sử dụng viewer đã
 được chứng nhận cho việc đọc chính thức; kiến trúc không phụ thuộc vào lựa chọn này, vì kết quả AI được lưu trong
 PACS dưới dạng DICOM SEG và SR chuẩn.
+
+\textbf{Viewer web bổ sung.} Đề tài triển khai thêm OHIF với extension ICH Triage để bác sĩ đọc ca và ghi nhận đánh
+giá bằng trình duyệt mà không cần cài đặt phần mềm, với cùng quy trình đọc độc lập và cùng dịch vụ kết quả AI như
+module của 3D Slicer. Chức năng hiệu chỉnh mặt nạ chỉ có trên 3D Slicer vì hai lý do: bộ công cụ hiệu chỉnh của OHIF
+hạn chế hơn Segment Editor, và mọi bản hiệu chỉnh đi qua một công cụ duy nhất thì luôn mang các thuộc tính mà cổng
+trung gian dùng để chuyển bản hiệu chỉnh sang kho nghiên cứu. Cái giá của lựa chọn này là OHIF phải được biên dịch
+lại cùng extension mỗi khi nâng phiên bản, do OHIF chỉ nạp được thành phần giao diện đã biên dịch cùng ứng dụng.
 
 \subsection{Khối AI (D11)}
 
@@ -1497,7 +1540,9 @@ thị, module yêu cầu bác sĩ xác nhận đã đọc độc lập ca chụp
 \label{fig:reading-flow}
 \end{sidewaysfigure}
 
-Cờ ưu tiên của AI chỉ có tác dụng nâng (Hình~\ref{fig:worklist}). Ca nghi xuất huyết được đưa lên ngay
+Cờ ưu tiên của AI chỉ có tác dụng nâng (Hình~\ref{fig:worklist}). Quy tắc này áp dụng cho worklist đọc ca của
+HIS/RIS khi HIS/RIS nhận cờ ưu tiên; worklist của module ICH Triage và của OHIF là bản thay thế áp dụng cùng quy tắc
+trong phạm vi đề tài. Ca nghi xuất huyết được đưa lên ngay
 sau các ca có chỉ định khẩn; các ca còn lại giữ nguyên mức ưu tiên và thứ tự tương đối, và chỉ lùi vị trí
 khi có ca được đưa lên phía trước. Kết quả âm tính, chưa có kết quả hoặc không phân tích được không bao
 giờ làm giảm mức ưu tiên của một ca, vì một kết quả âm tính giả khi đó sẽ trực tiếp làm chậm việc đọc một
@@ -1744,9 +1789,9 @@ của bệnh viện, nên cần được đo trên mô hình đã chọn trướ
       Mục~\ref{sec:reading-flow}.
 \item[2.5] Module điều phối AI ghi kết quả vào cơ sở dữ liệu kết quả AI; dịch vụ kết quả AI (Triage API)
       suy ra mức ưu tiên theo quy tắc tại Mục~\ref{sec:aicontract} và phát một thông báo kết quả
-      qua Server-Sent Events tới các trạm đọc. Ca nguy kịch chưa được đọc được đưa lên đầu worklist kèm dải cảnh báo và một âm báo
-      cho mỗi ca. Theo thiết kế, cờ ưu tiên cũng được gửi tới HIS/RIS (HL7 ORU hoặc FHIR); bước
-      này chưa được hiện thực.
+      qua Server-Sent Events tới các trạm đọc. Theo thiết kế, cờ ưu tiên được gửi tới HIS/RIS (HL7 ORU hoặc FHIR) để
+      nâng ca trên worklist đọc ca của bệnh viện; bước này chưa được hiện thực. Trong phạm vi đề tài, các viewer đưa
+      ca nguy kịch chưa được đọc lên đầu worklist thay thế kèm dải cảnh báo và một âm báo cho mỗi ca.
 \end{description}
 
 Hình~\ref{fig:seq-triage} thể hiện thứ tự các thông điệp của Luồng 2 trong kịch bản này.
@@ -1983,7 +2028,7 @@ Khử định danh từ chối khi không chắc chắn & Đạt; ca còn tên b
 Loại bỏ hình ảnh có nguy cơ chứa chữ trên điểm ảnh & Đạt; hình ảnh định vị, Secondary Capture và hình ảnh có \texttt{BurnedInAnnotation} bị loại (57/60 hình ảnh được giữ) \\
 Bản đã khử định danh phục vụ qua DICOMweb của cổng & Đạt; không còn giá trị định danh nào trong siêu dữ liệu \\
 PACS lưu file hình ảnh trên SeaweedFS & Đạt; không còn file nào trên đĩa cục bộ của PACS \\
-Cổng chạy active-active, sẵn sàng cao, chịu tải, xác thực & Chưa kiểm chứng; viewer 3D Slicer được kiểm chứng tại Mục~\ref{sec:poc-local} \\
+Cổng chạy active-active, sẵn sàng cao, chịu tải, xác thực & Chưa kiểm chứng; viewer 3D Slicer và OHIF được kiểm chứng tại Mục~\ref{sec:poc-local} \\
 \bottomrule
 \end{tabularx}
 \caption{Kết quả nguyên mẫu Kịch bản 1.}
@@ -2069,7 +2114,8 @@ tải và chuyển đổi dự phòng chưa được kiểm chứng thực nghi�
 
 Môi trường cục bộ vận hành toàn bộ hệ thống trên một máy Linux bằng chính các dự án Docker Compose của môi trường
 staging: PACS dcm4chee, cổng trung gian Orthanc cùng module điều phối AI, dịch vụ kết quả AI và dịch vụ AI mô phỏng, kho
-nhãn, và 3D Slicer 5.12.4 với module ICH Triage; các ca CT-ICH được nạp vào PACS thay cho máy CT.
+nhãn, 3D Slicer 5.12.4 với module ICH Triage và OHIF 3.13.13 với extension ICH Triage; các ca CT-ICH được nạp vào PACS
+thay cho máy CT.
 Bảng~\ref{tab:poc-local} tổng hợp các lần kiểm chứng thực hiện ngày 03/12/2026. Do dịch vụ AI mô phỏng trả về
 chính mặt nạ tham chiếu của CT-ICH, các kết quả này kiểm chứng đường đi của dữ liệu và hành vi của các thành phần,
 không kiểm chứng chất lượng mô hình. Tương tự, các số đo thời gian trong môi trường này chỉ mang tính minh hoạ và
@@ -2090,6 +2136,7 @@ Cảnh báo ca nguy kịch (FR5) & Đạt trong phép tự kiểm thử của mo
 Mặt nạ ẩn và xác nhận đọc độc lập (FR6) & Đạt. Ca được mở trong 1{,}6~s với mặt nạ AI ở trạng thái ẩn; trước lần hiển thị mặt nạ đầu tiên của mỗi ca, module yêu cầu bác sĩ xác nhận một lần đã đọc độc lập ca chụp hay chưa \\
 Xác nhận, bác bỏ và hiệu chỉnh (FR6) & Đạt. Bản hiệu chỉnh được lưu vào PACS thành chuỗi 950 bằng STOW-RS và quyết định xác nhận được gửi tới dịch vụ kết quả AI; nút bác bỏ đặt tên theo kết luận của AI được kiểm tra trong phép tự kiểm thử \\
 Bản sao nghiên cứu (FR7, FR8) & Đạt. Với \texttt{RESEARCH\_SELECT} chọn mọi ca, ca được ghi sang kho nghiên cứu ở dạng đã khử định danh (mã bệnh nhân giả danh, UID dạng \texttt{2.25.\ldots}); bản hiệu chỉnh chuỗi 950 được chuyển sang kho nghiên cứu ở trạng thái \texttt{unreviewed} \\
+Viewer web OHIF (FR5, FR6) & Đạt (12/12/2026): cột AI, mặt nạ trên bốn khung sau câu hỏi đọc độc lập, nội dung SR; xác nhận, tự cập nhật và cảnh báo thử với dịch vụ giả lập \\
 Đăng nhập, cờ tới HIS/RIS, máy chủ MONAI Label nghiên cứu, mô hình thật & Chưa kiểm chứng trong môi trường này \\
 \bottomrule
 \end{tabularx}
