@@ -33,7 +33,7 @@ gian.
 \textbf{Máy chủ} & \textbf{Dịch vụ} & \textbf{Cổng công bố} \\
 \midrule
 PACS & dcm4chee-arc-light 5.35.2, OpenLDAP, OHIF (viewer phục vụ kiểm thử) & 80, 11112, 2575, 11113 \\
-Cổng trung gian & Orthanc 26.9.1 (chỉ mục PostgreSQL, file trên S3, DICOMweb, plugin AI), MONAI Label suy luận & 4242, 8042 \\
+Cổng trung gian & Orthanc 26.9.1 (chỉ mục PostgreSQL, file trên S3, DICOMweb), AI worker, dịch vụ kết quả AI, MONAI Label suy luận & 4242, 8042, 11115, 8090 \\
 Cơ sở dữ liệu & PostgreSQL 17, cơ sở dữ liệu \texttt{pacsdb} và \texttt{orthanc} & 5432 \\
 Lưu trữ & SeaweedFS, các bucket \texttt{pacs}, \texttt{orthanc} và \texttt{research} & 8333 \\
 Nghiên cứu & Kho nhãn (Orthanc), MONAI Label nghiên cứu & 8043, 8000 \\
