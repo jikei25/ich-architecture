@@ -1617,14 +1617,18 @@ của bệnh viện, nên cần được đo trên mô hình đã chọn trướ
       đẩy sang cổng trung gian bằng C-STORE. Nếu cổng không sẵn sàng, tác vụ được xếp hàng
       và thử lại. Khi bác sĩ cần so sánh, ca cũ của cùng bệnh nhân cũng có thể được đẩy
       sang theo quy tắc xuất ca cũ hoặc theo yêu cầu.
-\item[2.2] Cổng lưu chuỗi hình ảnh (chỉ mục trong PostgreSQL, file trên SeaweedFS). Khi chuỗi
-      không nhận thêm hình ảnh nào trong một khoảng thời gian cấu hình được, cổng phát sự kiện
-      ``đã đủ hình ảnh''; AI worker tạo một tác vụ suy luận, gán hạn chót và độ ưu tiên, và
-      bỏ qua tác vụ trùng nếu một nút cổng khác đã tạo cho cùng ca.
-\item[2.3] AI worker đọc chuỗi hình ảnh từ cổng, dựng thể tích NIfTI và tải lên máy chủ suy luận
-      (Mục~\ref{sec:aicontract}); máy chủ tiền xử lý theo đúng quy trình đã dùng khi huấn luyện, chạy
-      mô hình đã duyệt trên GPU và trả về mặt nạ vùng xuất huyết. Cờ ưu
-      tiên được suy ra trước từ mặt nạ; báo cáo định lượng được tạo sau.
+\item[2.2] Cổng lưu chuỗi hình ảnh (chỉ mục trong PostgreSQL, file trên SeaweedFS). AI worker đọc
+      nhật ký thay đổi của cổng và ghi mỗi chuỗi CT mới thành một tác vụ trong PostgreSQL, với khoá là
+      Series Instance UID, nên một chuỗi được báo nhiều lần vẫn chỉ có một tác vụ. Tác vụ sẵn sàng khi
+      cổng đã nhận đủ số hình ảnh mà PACS thông báo sau khi xuất xong (Instance Availability
+      Notification); nếu không có thông báo, tác vụ sẵn sàng khi chuỗi không nhận thêm hình ảnh nào trong
+      một khoảng thời gian cấu hình được, và một tiến trình quét định kỳ xử lý các chuỗi bị bỏ sót khi cổng
+      khởi động lại.
+\item[2.3] AI worker nhận tác vụ kèm thời hạn giữ, đọc các lát cắt từ cổng qua REST của Orthanc, dựng
+      thể tích NIfTI và tải lên máy chủ suy luận (Mục~\ref{sec:aicontract}); máy chủ tiền xử lý theo đúng
+      quy trình đã dùng khi huấn luyện, chạy mô hình đã duyệt trên GPU và trả về mặt nạ vùng xuất huyết
+      trên cùng lưới. Worker kiểm tra lưới của mặt nạ và tính thể tích từng thể xuất huyết; cờ ưu tiên
+      được suy ra từ kết quả này sau khi SR đã được gửi về PACS (bước 2.4).
 \item[2.4] Báo cáo (DICOM SR), và mặt nạ (DICOM SEG) khi mặt nạ khác rỗng, kèm đủ siêu dữ liệu bắt buộc
       (Mục~\ref{sec:aicontract}) trở về cổng; cổng gửi chúng vào PACS bằng C-STORE tới AE
       \texttt{AI\_RESULTS}, vốn chỉ cho phép lưu. Kết quả nằm cùng ca chụp gốc trên PACS và
