@@ -512,8 +512,8 @@ mạng nội bộ.
       kể từ khi bắt đầu gửi.
 \item[1.3] Viewer truy vấn danh sách chuỗi hình ảnh bằng QIDO-RS rồi tải từng chuỗi bằng
       WADO-RS. Ca chụp mở được ngay cả khi các chuỗi hình ảnh sau vẫn đang được gửi tới: bác
-      sĩ đọc các chuỗi đã có, mô-đun ICH Triage tải thêm các chuỗi đến sau, nên bác sĩ
-      không phải chờ máy chụp gửi xong toàn bộ.
+      sĩ đọc các chuỗi đã có nên không phải chờ máy chụp gửi xong toàn bộ. Kết quả AI có sau
+      khi ca đã mở (SR và SEG) được mô-đun ICH Triage tự tải về mà không cần mở lại ca.
 \item[1.4] HIS/RIS gửi chỉ định qua HL7. PACS dựng worklist cho máy chụp từ chỉ định,
       và dùng chính sự kiện có chỉ định mới để nạp trước các ca cũ của bệnh nhân.
 \item[1.5] Bác sĩ đọc hình ảnh và chẩn đoán. Khi kết quả AI có sẵn (Luồng 2), cờ ưu tiên đưa
@@ -648,7 +648,7 @@ quả không được ghi, vì khi đó không thể truy vết kết quả về
 là viewer, còn extension MONAILabel là client gọi REST tới một máy chủ MONAI Label
 riêng, nơi mô hình thực sự chạy. Vòng tương tác Slicer--MONAI Label (lấy ca kế tiếp,
 chạy mô hình, sửa, lưu nhãn, huấn luyện) vì vậy thuộc Luồng 3, không thay được Luồng 2,
-nơi AI phải tự chạy khi chuỗi CT đủ hình ảnh. Trong Luồng 2, AI worker (trong môi trường staging là plugin của cổng) gọi
+nơi AI phải tự chạy khi chuỗi CT đủ hình ảnh. Trong Luồng 2, AI worker (một dịch vụ riêng chạy cạnh cổng trung gian) gọi
 \texttt{POST /infer/hemorrhage\_approved}, tải volume NIfTI lên (tham số
 \texttt{file}) và nhận lại đúng file mặt nạ (\texttt{output=image}), nên hợp đồng ``NIfTI
 vào, mặt nạ ra'' hiện có không đổi. Mặt nạ có một nhãn cho mỗi thể xuất huyết; AI worker
@@ -1783,7 +1783,7 @@ Cấu hình này mới dừng ở mức thiết kế và chưa được kiểm c
 \label{sec:poc}
 
 Mục này trình bày kết quả của hai nguyên mẫu. Nguyên mẫu thứ nhất kiểm chứng đường tiếp nhận và định tuyến với
-dữ liệu tổng hợp; nguyên mẫu thứ hai, xây dựng trên môi trường staging, kiểm chứng plugin AI của cổng trung gian,
+dữ liệu tổng hợp; nguyên mẫu thứ hai, xây dựng trên môi trường staging, kiểm chứng AI worker,
 MONAI Label, kho nhãn và registry với bộ dữ liệu công khai CT-ICH \cite{ctich}. Bảng~\ref{tab:poc-env} mô tả môi
 trường của nguyên mẫu thứ hai. Mọi phép đo được thực hiện trên một máy, không có tải đồng thời và không bật TLS;
 các giá trị thời gian vì vậy chỉ cho biết bậc độ lớn, không phải hiệu năng khi triển khai.
@@ -1855,7 +1855,7 @@ với bản gốc, \texttt{hemorrhage\_dev} cần một quy tắc phân quyền 
 dấu.
 
 
-\subsection{Môi trường staging và plugin AI của cổng trung gian}
+\subsection{Môi trường staging và AI worker}
 
 Trên cơ sở nguyên mẫu nêu trên, một môi trường staging gần với điều kiện triển khai thực tế hơn đã được xây dựng. Mỗi máy chủ tương ứng với một dự án Docker Compose: PACS dcm4chee kèm OpenLDAP;
 cổng trung gian Orthanc với chỉ mục trên PostgreSQL và file hình ảnh trên SeaweedFS; cơ sở dữ liệu; kho lưu trữ đối
@@ -1863,15 +1863,19 @@ tượng; và vùng nghiên cứu. Môi trường được bổ sung một tập
 máy chủ mà không hiển thị giá trị, cùng một công cụ nạp các ca chụp NIfTI của bộ dữ liệu công khai CT-ICH
 \cite{ctich} vào PACS dưới dạng chuỗi hình ảnh DICOM.
 
-Trong môi trường này, AI worker được hiện thực dưới dạng plugin Python của Orthanc.
-Khi một chuỗi hình ảnh CT ở trạng thái ổn định, plugin dựng thể tích NIfTI theo Mục~\ref{sec:nifti}, gửi tới dịch
-vụ suy luận, kiểm tra mặt nạ trả về có cùng lưới với thể tích đầu vào, dựng đối tượng DICOM SEG bằng thư viện
-highdicom \cite{highdicom} và gửi về PACS. Để kiểm tra độc lập phép biến đổi hình học, một dịch vụ suy luận
+Trong môi trường này, AI worker được hiện thực thành một dịch vụ riêng, chạy cùng máy chủ với cổng trung gian.
+Worker theo dõi nhật ký thay đổi của Orthanc và ghi mỗi chuỗi CT thành một tác vụ trong PostgreSQL, với khoá là
+Series Instance UID. Tác vụ sẵn sàng khi PACS thông báo chuỗi đã được gửi đủ (Instance Availability Notification)
+hoặc khi chuỗi ở trạng thái ổn định; worker nhận tác vụ kèm thời hạn giữ, dựng thể tích NIfTI theo
+Mục~\ref{sec:nifti}, gửi tới dịch vụ suy luận, kiểm tra mặt nạ trả về có cùng lưới với thể tích đầu vào, dựng đối
+tượng DICOM SEG và SR bằng thư viện highdicom \cite{highdicom} và gửi về PACS qua cổng. Dịch vụ kết quả AI đọc trạng
+thái tác vụ trực tiếp từ bảng này. Để kiểm tra độc lập phép biến đổi hình học, một dịch vụ suy luận
 mô phỏng được sử dụng, trả về chính mặt nạ tham chiếu của CT-ICH; khi đó, lớp phủ hiển thị đúng vị trí trên
 viewer chứng tỏ phép chuyển đổi đúng theo cả hai chiều. Đối với ca 070 (39 lát cắt), mặt nạ có thể tích
 30,7~mL được hiển thị đúng tại phần trước của bán cầu trái; thời gian chuyển đổi DICOM sang NIfTI là 0,4~s và
-thời gian dựng, lưu đối tượng SEG là 0,4~s. Đối với ca 054 không có xuất huyết, hệ thống vẫn tạo một đối
-tượng SEG rỗng, cho phép viewer phân biệt trường hợp ``AI đã phân tích và không phát hiện tổn thương'' với
+thời gian dựng, lưu đối tượng SEG là 0,4~s. Đối với ca 054 không có xuất huyết, hệ thống không tạo đối
+tượng SEG, vì một đối tượng SEG không thể có không segment nào, mà chỉ tạo SR với kết luận không nghi xuất huyết.
+Sự có mặt của SR cho phép viewer phân biệt trường hợp ``AI đã phân tích và không phát hiện tổn thương'' với
 trường hợp ``AI chưa phân tích''.
 
 \subsection{MONAI Label, kho nhãn và registry}
