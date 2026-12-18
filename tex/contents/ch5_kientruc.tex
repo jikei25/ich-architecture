@@ -1639,7 +1639,7 @@ Hình~\ref{fig:seq-triage} thể hiện thứ tự các lời gọi của Luồn
 \begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{figures/diagrams/fig_seq_triage.pdf}
-\caption[Sơ đồ tuần tự của Luồng 2 trong Kịch bản 1]{Sơ đồ tuần tự của Luồng 2 trong Kịch bản 1: cờ ưu tiên được gửi trước, SR (và SEG khi mặt nạ khác rỗng) được gửi sau, và lớp phủ không tự hiển thị trên viewer.}
+\caption[Sơ đồ tuần tự của Luồng 2 trong Kịch bản 1]{Sơ đồ tuần tự của Luồng 2 trong Kịch bản 1: tác vụ sẵn sàng khi PACS báo đủ hình ảnh (IAN), khi chuỗi ổn định hoặc khi quét định kỳ; SR (và SEG khi mặt nạ khác rỗng) được gửi về PACS, cờ ưu tiên tới viewer qua dịch vụ kết quả AI, và lớp phủ không tự hiển thị trên viewer.}
 \label{fig:seq-triage}
 \end{figure}
 
