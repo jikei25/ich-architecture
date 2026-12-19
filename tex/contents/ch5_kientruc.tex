@@ -506,9 +506,10 @@ kết nối giữa các VLAN mặc định bị từ chối, trừ các kết n�
 kiến tại địa điểm thứ ba và các bản sao lưu trên đám mây.
 
 Lưu lượng giữa các vùng mặc định bị chặn bởi tường lửa nội bộ, và chỉ những kết nối trong Bảng~\ref{tab:interfaces}
-được mở, theo đúng chiều khởi tạo ghi trong bảng; Hình~\ref{fig:vlan-matrix} tóm tắt các kết nối này theo cặp VLAN. Hai điểm đáng chú ý: cổng trung gian không có
-đường nào tới cổng DICOM chính hay giao diện web của PACS, chỉ tới một AE riêng nhận
-kết quả; và vùng nghiên cứu không có kết nối nào tới vùng 30: module điều phối AI yêu cầu cổng khử định danh rồi
+được mở, theo đúng chiều khởi tạo ghi trong bảng; Hình~\ref{fig:vlan-matrix} tóm tắt các kết nối này theo
+cặp VLAN. Hai hệ quả của bảng này quyết định mức cách ly đạt được. Thứ nhất, cổng trung gian không có
+đường nào tới cổng DICOM chính hay giao diện web của PACS, chỉ tới một AE riêng nhận kết quả. Thứ hai,
+vùng nghiên cứu không có kết nối nào tới vùng 30: module điều phối AI yêu cầu cổng khử định danh rồi
 ghi bản sao sang kho nghiên cứu thuộc vùng 40, còn máy chủ nghiên cứu chỉ truy xuất kho nghiên cứu.
 
 {\small
@@ -533,13 +534,13 @@ Viewer (3D Slicer) & Dịch vụ kết quả AI & HTTPS (REST, SSE), 8090 & Tr�
 Viewer web (OHIF, trình duyệt) & PACS & HTTPS, qua máy chủ OHIF & QIDO-RS, WADO-RS; không lưu SEG \\
 Viewer web (OHIF, trình duyệt) & Dịch vụ kết quả AI & HTTPS (REST, SSE), chuyển tiếp qua máy chủ OHIF & Trạng thái AI và cờ ưu tiên của từng ca; xác nhận hoặc bác bỏ; sự kiện kết quả mới và nhịp heartbeat \\
 PACS & Cổng trung gian & DICOM, 4242 & Xuất chuỗi hình ảnh, và SEG do module ICH Triage ghi (bản hiệu chỉnh của bác sĩ) (C-STORE), do PACS khởi tạo \\
-PACS & module điều phối AI (AE \texttt{AI\_WORKER}) & DICOM, 11115 & Thông báo hình ảnh sẵn có (IAN, N-CREATE) sau mỗi lần xuất, để tác vụ sẵn sàng ngay khi cổng đã nhận đủ hình ảnh \\
+PACS & Module điều phối AI (AE \texttt{AI\_WORKER}) & DICOM, 11115 & Thông báo hình ảnh sẵn có (IAN, N-CREATE) sau mỗi lần xuất, để tác vụ sẵn sàng ngay khi cổng đã nhận đủ hình ảnh \\
 Cổng trung gian & PACS (AE \texttt{AI\_RESULTS}) & DICOM, 11113 & Chỉ C-STORE kết quả AI; AE này không nhận truy vấn \\
-module điều phối AI & Cổng trung gian & REST của Orthanc, 8042 & Đọc nhật ký thay đổi và chuỗi hình ảnh; ghi SEG, SR và yêu cầu cổng gửi chúng tới PACS; yêu cầu cổng khử định danh bản sao cho nghiên cứu \\
-module điều phối AI & Máy chủ MONAI Label suy luận & HTTP nội bộ, \texttt{POST /infer} & Gửi volume NIfTI, nhận mặt nạ (Mục~\ref{sec:aicontract}) \\
-module điều phối AI & HIS/RIS & HL7 ORU hoặc FHIR & Cờ ưu tiên, suy ra từ mặt nạ \\
+Module điều phối AI & Cổng trung gian & REST của Orthanc, 8042 & Đọc nhật ký thay đổi và chuỗi hình ảnh; ghi SEG, SR và yêu cầu cổng gửi chúng tới PACS; yêu cầu cổng khử định danh bản sao cho nghiên cứu \\
+Module điều phối AI & Máy chủ MONAI Label suy luận & HTTP nội bộ, \texttt{POST /infer} & Gửi volume NIfTI, nhận mặt nạ (Mục~\ref{sec:aicontract}) \\
+Module điều phối AI & HIS/RIS & HL7 ORU hoặc FHIR & Cờ ưu tiên, suy ra từ mặt nạ \\
 Công cụ gán nhãn (3D Slicer) & MONAI Label nghiên cứu & HTTPS (REST) & Lấy ca, bản nháp, lưu nhãn, huấn luyện \\
-module điều phối AI & Kho nghiên cứu & HTTPS (REST của Orthanc) & Ghi CT, mặt nạ nháp, bản hiệu chỉnh và quyết định của bác sĩ, tất cả đã được cổng khử định danh \\
+Module điều phối AI & Kho nghiên cứu & HTTPS (REST của Orthanc) & Ghi CT, mặt nạ nháp, bản hiệu chỉnh và quyết định của bác sĩ, tất cả đã được cổng khử định danh \\
 MONAI Label nghiên cứu & Kho nghiên cứu & HTTPS (DICOMweb) & Đọc ca và bản nháp, ghi phiên bản nhãn SEG \\
 PACS, cổng, kho nghiên cứu & SeaweedFS & S3 qua HTTP & File hình ảnh (bucket riêng cho mỗi bên) \\
 PACS, cổng, module điều phối AI, dịch vụ kết quả AI, Keycloak & PostgreSQL & PostgreSQL, 5432, TLS & Chỉ mục, tác vụ, kết quả, quyết định của bác sĩ \\
@@ -601,8 +602,8 @@ mạng nội bộ.
 \end{description}
 
 \subsubsection*{Luồng 2: suy luận AI.} PACS xuất các chuỗi hình ảnh phù hợp sang cổng trung
-gian; dịch vụ suy luận phân tích và trả kết quả theo hai đường: lớp phủ trở về PACS qua
-cổng, còn cảnh báo và cờ ưu tiên đi tới bác sĩ và HIS/RIS. Phần dùng chung của luồng
+gian; máy chủ suy luận phân tích thể tích và trả mặt nạ, rồi module điều phối AI phân phối kết quả theo
+hai đường: lớp phủ trở về PACS qua cổng, còn cảnh báo và cờ ưu tiên đi tới bác sĩ và HIS/RIS. Phần dùng chung của luồng
 này (quy tắc xuất dữ liệu, hàng đợi, ghi kết quả) được mô tả ngay dưới đây; các bước
 phụ thuộc vị trí GPU nằm ở Mục~\ref{sec:scenario1} và Mục~\ref{sec:scenario2}.
 
@@ -623,12 +624,12 @@ một lần và lần thử lại đầu tiên sau 30 giây, tăng dần tới 1
 phải được rút ngắn tường minh, nếu không riêng phần chờ đã chiếm phần lớn ngân sách độ trễ của AI
 (Bảng~\ref{tab:latency}).
 
-\subsubsection*{Luồng 3: gán nhãn và phát triển mô hình.} Luồng này không cấp thời và lặp
-lại theo tuần, theo tháng.
+\subsubsection*{Luồng 3: gán nhãn và phát triển mô hình.} Luồng này không có yêu cầu về thời
+gian đáp ứng và được thực hiện theo chu kỳ hàng tuần hoặc hàng tháng.
 \begin{description}[leftmargin=1.2cm,style=nextline]
 \item[3.1] Với các ca được chọn cho nghiên cứu, cổng trung gian tạo bản đã khử định
       danh (Mục~\ref{sec:archdeid}) cho cả CT lẫn kết quả AI của ca, đổi UID theo cùng một
-      quy tắc băm có khoá để mặt nạ vẫn khớp với CT, rồi ghi sang kho nghiên cứu ở vùng 40 trong đó mặt nạ
+      quy tắc băm có khoá để mặt nạ vẫn khớp với CT, rồi ghi sang kho nghiên cứu ở vùng 40, nơi mặt nạ
       được đánh dấu là bản nháp. Người gán nhãn không tiếp cận được danh tính bệnh nhân và không
       có kết nối nào tới PACS hay cổng trung gian.
 \item[3.2] Mỗi ca huấn luyện mở ra với kết quả AI làm bản nháp. Mỗi lần lưu là một
@@ -667,12 +668,12 @@ không bao giờ xoá dữ liệu trên đám mây.
 \end{description}
 
 \subsubsection*{Luồng 5: khôi phục.} Dữ liệu chỉ được lấy về từ đám mây khi cần, có phê
-duyệt và qua một tài khoản riêng chỉ có quyền đọc. Ba tình huống điển hình là: bác sĩ cần
-một ca cũ đã không còn bản tại chỗ (vài phút tới vài giờ tuỳ lớp lưu trữ, nên ca của bệnh
-nhân có lịch tái khám được nạp trước một hai ngày); dữ liệu bị xoá nhầm hoặc hỏng, khi đó
-nút dự phòng không giúp được vì nó đã sao chép cả lỗi, và cơ sở dữ liệu được khôi phục về
-thời điểm ngay trước sự cố; và mất toàn bộ phòng máy, khi đó hạ tầng được dựng lại và dữ
-liệu được khôi phục từ đám mây trong vài ngày.
+duyệt và qua một tài khoản riêng chỉ có quyền đọc. Ba tình huống điển hình dẫn tới khôi phục.
+Thứ nhất, bác sĩ cần một ca cũ đã không còn bản tại chỗ; việc lấy về mất từ vài phút tới vài
+giờ tuỳ lớp lưu trữ, nên ca của bệnh nhân có lịch tái khám được nạp trước một hai ngày. Thứ
+hai, dữ liệu bị xoá nhầm hoặc hỏng; nút dự phòng không giúp được vì nó đã sao chép cả lỗi, nên
+cơ sở dữ liệu được khôi phục về thời điểm ngay trước sự cố. Thứ ba, mất toàn bộ phòng máy; hạ
+tầng được dựng lại và dữ liệu được khôi phục từ đám mây trong vài ngày.
 
 \begin{table}[H]
 \centering
@@ -702,8 +703,9 @@ cấp cứu, sau khi tích hợp AI, thời gian từ khi ca có trên PACS tớ
 13{,}72 phút và thời gian trả kết quả giảm 26{,}62 phút \cite{banisadr2026teleradiology}; và việc
 sắp xếp worklist theo AI rút ngắn thời gian chờ mở ca của ca nội trú và ngoại trú
 \cite{aip_ginat2021}. Do khoảng chờ có bậc hàng chục phút, mục tiêu 3 phút để lại một khoảng dự trữ
-lớn, kể cả khi dịch vụ suy luận phải xử lý một hàng đợi ngắn. Giá trị của kết quả AI nằm ở việc
-sắp xếp lại worklist chứ không ở cảnh báo đơn thuần: trong một nghiên cứu tiến cứu trên 9954 ca
+lớn, kể cả khi dịch vụ suy luận phải xử lý một hàng đợi ngắn.
+
+Giá trị của kết quả AI nằm ở việc sắp xếp lại worklist chứ không ở cảnh báo đơn thuần. Trong một nghiên cứu tiến cứu trên 9954 ca
 CT sọ não, hệ thống AI chỉ thông báo bằng cửa sổ bật lên mà không sắp xếp lại danh sách đọc, và
 thời gian trả kết quả trung bình của ca dương tính không khác biệt có ý nghĩa (147{,}1 so với
 149{,}9 phút) \cite{savage2024ich}. Trong chương này, ca cấp cứu là ca có chỉ định khẩn từ HIS/RIS
@@ -730,7 +732,10 @@ lát mỏng, mặt phẳng trục. Nếu ca chụp không có chuỗi như vậy
 nạ bằng ngưỡng xác suất và thể tích tối thiểu. Cờ có ba mức: \emph{nguy kịch} khi ca dương tính có tổng
 thể tích từ 30~mL trở lên hoặc có xuất huyết ngoài màng cứng; \emph{khẩn} với các ca dương tính còn lại;
 và \emph{thường quy} với ca âm tính. Hai ngưỡng này là tham số cấu hình và cần được thống nhất với bác sĩ
-trước khi triển khai.
+trước khi triển khai. \emph{Mặt nạ phân đoạn} (DICOM SEG): dùng làm lớp phủ trên viewer; chỉ được tạo
+khi mặt nạ khác rỗng, vì một đối tượng SEG không thể có không segment nào. \emph{Báo cáo có cấu trúc}
+(DICOM SR theo mẫu TID 1500): ghi thể tích vùng xuất huyết và các số đo, luôn được tạo, kể cả khi ca
+âm tính; SR là kết quả, SEG là hình minh hoạ.
 
 \textbf{Cơ sở của ngưỡng 30~mL.} Ngưỡng này được chọn vì nó là mốc tiên lượng được dùng rộng rãi nhất
 trong y văn về xuất huyết não, chứ không phải vì nó là chỉ định phẫu thuật. Thang điểm ICH của Hemphill
@@ -748,10 +753,7 @@ giảm tỷ lệ tử vong hay tàn tật ở thời điểm 6 tháng so với �
 quyết định phẫu thuật phụ thuộc vị trí khối máu tụ, điểm Glasgow và diễn tiến lâm sàng, không chỉ vào thể
 tích. Trong hệ thống này, cờ ưu tiên chỉ quyết định thứ tự đọc ca, nên một ngưỡng tiên lượng cho phép
 thực hiện đúng chức năng đó: mục đích của cờ là đưa ca có nguy cơ diễn tiến xấu cao tới bác sĩ sớm hơn,
-còn kết luận chẩn đoán và chỉ định điều trị vẫn thuộc về bác sĩ. \emph{Mặt nạ phân đoạn} (DICOM SEG): dùng làm lớp phủ trên viewer; chỉ được tạo
-khi mặt nạ khác rỗng, vì một đối tượng SEG không thể có không segment nào.
-\emph{Báo cáo có cấu trúc} (DICOM SR theo mẫu TID 1500): ghi thể tích vùng xuất huyết và
-các số đo, luôn được tạo, kể cả khi ca âm tính; SR là kết quả, SEG là hình minh hoạ.
+còn kết luận chẩn đoán và chỉ định điều trị vẫn thuộc về bác sĩ.
 
 \textbf{Siêu dữ liệu bắt buộc.} Mỗi kết quả phải mang phiên bản mô hình, mã băm của quy
 trình tiền xử lý, thời điểm chạy và trạng thái xác nhận. Thiếu bất kỳ trường nào thì kết
@@ -791,8 +793,8 @@ trị tương ứng với kết luận của AI: \emph{không có xuất huyết
 huyết} cho ca âm tính. Dịch vụ cũng cung cấp số liệu vận hành: số ca theo kết luận và theo phân nhóm,
 số ca nguy kịch, tỷ lệ xác nhận, hiệu chỉnh và bác bỏ, độ trễ của AI, và thời gian từ khi nhận ca tới
 khi bác sĩ đưa ra quyết định, tách riêng cho ca dương tính và ca âm tính. Các số liệu này là thước đo
-hiệu năng của hệ thống trên dữ liệu thực tế của bệnh viện, bổ sung cho đánh giá trên tập kiểm tra. Mất heartbeat quá 45~giây,
-module hiển thị ``AI tạm dừng''. Dịch vụ chỉ mang UID và số accession, không mang tên hay mã bệnh
+hiệu năng của hệ thống trên dữ liệu thực tế của bệnh viện, bổ sung cho đánh giá trên tập kiểm tra. Khi
+mất heartbeat quá 45~giây, module hiển thị ``AI tạm dừng''. Dịch vụ chỉ mang UID và số accession, không mang tên hay mã bệnh
 nhân; các thông tin này module lấy từ PACS.
 
 \textbf{Bản sửa của bác sĩ.} Module ICH Triage lưu mặt nạ đã sửa vào PACS thành một SEG mới
@@ -861,8 +863,8 @@ Khoá băm chỉ nằm ở vùng 30, và hệ thống không lưu bảng ánh x�
 bệnh nhân thật chỉ người quản lý dữ liệu (data steward) được làm, bằng cách dùng khoá tính lại mã giả danh
 từ mã bệnh nhân để đối chiếu, khi một phát hiện ngẫu nhiên trong quá trình nghiên
 cứu cần được báo lại cho bác sĩ điều trị. Bước kiểm tra rò rỉ chỉ phát hiện được những
-giá trị định danh hệ thống đã biết; nó không thay thế được việc rà soát chữ trên điểm
-hình ảnh. Khi tầng nghiên cứu cần thêm các loại hình ảnh khác (X-quang, hình ảnh chụp màn hình), việc
+giá trị định danh hệ thống đã biết; nó không thay thế được việc rà soát chữ in trên điểm
+ảnh. Khi tầng nghiên cứu cần thêm các loại hình ảnh khác (X-quang, hình ảnh chụp màn hình), việc
 che chữ trên điểm ảnh bằng nhận dạng ký tự quang học được bổ sung dưới dạng một bước mới
 trước bước khử định danh thẻ.
 
@@ -871,10 +873,10 @@ trước bước khử định danh thẻ.
 \label{sec:security}
 
 Bảng~\ref{tab:security} đối chiếu các yêu cầu ở Mục~\ref{sec:legal} với cơ chế hiện
-thực trong kiến trúc. Cấu hình cho phép truy cập ẩn danh và truyền dữ liệu ở dạng rõ
-trong nguyên mẫu là tiện lợi phục vụ phát triển và bị cấm khi triển khai thật; chẳng hạn, dịch vụ kết quả AI
-trong nguyên mẫu chưa xác thực người gọi và chỉ được bảo vệ bằng việc giới hạn cổng của nó trong vùng đọc
-hình ảnh.
+thực trong kiến trúc. Nguyên mẫu cho phép truy cập ẩn danh và truyền dữ liệu ở dạng rõ để
+thuận tiện cho phát triển, và cả hai cấu hình này đều bị cấm khi triển khai thật. Chẳng hạn, dịch vụ kết
+quả AI trong nguyên mẫu chưa xác thực người gọi và chỉ được bảo vệ bằng việc giới hạn cổng của nó trong
+vùng đọc hình ảnh.
 
 \begin{table}[H]
 \centering
