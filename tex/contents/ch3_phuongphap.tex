@@ -17,13 +17,16 @@ hợp phương pháp được lựa chọn cho nền tảng và các rủi ro k�
 
 Đối với phần mềm, dạng đầu ra của mô hình quyết định cách lưu trữ, truyền tải và hiển thị kết quả. Các
 công trình về xuất huyết não sử dụng ba dạng đầu ra chính. \emph{Phân loại ca chụp} trả về một kết luận
-có hoặc không có xuất huyết, kèm xác suất và phân nhóm; đầu ra này đủ cho mục đích sắp xếp lại worklist
+có hoặc không có xuất huyết, kèm xác suất và phân nhóm; đầu ra này cho phép sắp xếp lại worklist
 nhưng không chỉ ra vị trí tổn thương. \emph{Phân loại lát cắt} bổ sung danh sách lát cắt nghi ngờ, cho
 phép viewer chuyển nhanh đến vùng cần đọc. \emph{Phân đoạn} trả về một mặt nạ nhãn trên cùng lưới với
 thể tích CT, từ đó suy ra được vị trí, thể tích và phân nhóm của khối xuất huyết; đây là dạng đầu ra có
 thông tin đầy đủ nhất nhưng đòi hỏi định dạng lưu trữ và viewer hỗ trợ đối tượng phân đoạn
-(Mục~\ref{sec:nifti}). Một phần mềm được thiết kế cho mặt nạ phân đoạn vẫn hỗ trợ được hai dạng đầu ra
-còn lại, trong khi điều ngược lại không đúng.
+(Mục~\ref{sec:nifti}). Quan hệ giữa ba dạng này không đối xứng: từ một mặt nạ phân đoạn luôn suy ra được
+kết luận phân loại ca chụp và danh sách lát cắt nghi ngờ, nên một phần mềm được thiết kế cho mặt nạ phân
+đoạn cũng hỗ trợ được hai dạng còn lại; ngược lại, một phần mềm chỉ nhận kết luận phân loại không có dữ
+liệu để dựng mặt nạ, nên việc bổ sung phân đoạn về sau đòi hỏi thay đổi cả định dạng lưu trữ lẫn viewer.
+Vì vậy đề tài chọn phân đoạn làm dạng đầu ra của khối AI.
 
 \subsection{Phương thức tích hợp vào quy trình đọc hình ảnh}
 
