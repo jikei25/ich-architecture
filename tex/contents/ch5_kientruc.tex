@@ -2143,7 +2143,7 @@ máy chủ mà không hiển thị giá trị, cùng một công cụ nạp các
 \cite{ctich} vào PACS dưới dạng chuỗi hình ảnh DICOM.
 
 Trong môi trường này, module điều phối AI được hiện thực thành một dịch vụ riêng, chạy cùng máy chủ với cổng trung gian.
-Worker theo dõi nhật ký thay đổi của Orthanc và ghi mỗi chuỗi CT thành một tác vụ trong PostgreSQL, với khoá là
+Module theo dõi nhật ký thay đổi của Orthanc và ghi mỗi chuỗi CT thành một tác vụ trong PostgreSQL, với khoá là
 Series Instance UID. Tác vụ sẵn sàng khi PACS thông báo chuỗi đã được gửi đủ (Instance Availability Notification)
 hoặc khi chuỗi ở trạng thái ổn định; module nhận tác vụ kèm thời hạn giữ, dựng thể tích NIfTI theo
 Mục~\ref{sec:nifti}, gửi tới dịch vụ suy luận, kiểm tra mặt nạ trả về có cùng lưới với thể tích đầu vào, dựng đối
@@ -2151,8 +2151,8 @@ tượng DICOM SEG và SR bằng thư viện highdicom \cite{highdicom} và gử
 thái tác vụ trực tiếp từ bảng này. Để kiểm tra độc lập phép biến đổi hình học, một dịch vụ suy luận
 mô phỏng được sử dụng, trả về chính mặt nạ tham chiếu của CT-ICH; khi đó, lớp phủ hiển thị đúng vị trí trên
 viewer chứng tỏ phép chuyển đổi đúng theo cả hai chiều. Đối với ca 070 (39 lát cắt), mặt nạ có thể tích
-30,7~mL được hiển thị đúng tại phần trước của bán cầu trái; thời gian chuyển đổi DICOM sang NIfTI là 0,4~s và
-thời gian dựng và lưu đối tượng SEG là 0,4~s. Đối với ca 054 không có xuất huyết, hệ thống không tạo đối tượng
+30{,}7~mL được hiển thị đúng tại phần trước của bán cầu trái; thời gian chuyển đổi DICOM sang NIfTI là 0{,}4~s và
+thời gian dựng và lưu đối tượng SEG là 0{,}4~s. Đối với ca 054 không có xuất huyết, hệ thống không tạo đối tượng
 SEG, vì một đối tượng SEG không thể có không segment nào, mà chỉ tạo SR ghi kết luận âm tính; nhờ SR này, viewer
 phân biệt trường hợp ``AI đã phân tích và không phát hiện tổn thương'' với trường hợp ``AI chưa phân tích''.
 
@@ -2178,7 +2178,7 @@ Chức năng Next Sample mở bản nháp; Submit tạo phiên bản mới & Đ�
 Huấn luyện chỉ trên nhãn đã duyệt & Đạt. Bộ dữ liệu của lần huấn luyện thứ hai gồm 73 ca, bao gồm bản đã duyệt và loại trừ bản chưa duyệt cùng các bản nháp \\
 Chỉ phiên bản đã phê duyệt phục vụ suy luận & Đạt. Phiên bản ứng viên không được sử dụng; sau khi phê duyệt v2, máy chủ đang vận hành chuyển từ v1 sang v2 mà không cần khởi động lại \\
 Máy chủ suy luận không lưu hình ảnh & Đạt. Số file trong vùng lưu tạm, kho dữ liệu và bộ đệm không đổi trước và sau khi xử lý ba ca \\
-Bộ đệm của máy chủ nghiên cứu chỉ là bản sao & Đạt. Sau khi xoá 1,9~GB bộ đệm trong lúc máy chủ đang vận hành, ca chụp vẫn được truy xuất lại bình thường \\
+Bộ đệm của máy chủ nghiên cứu chỉ là bản sao & Đạt. Sau khi xoá 1{,}9~GB bộ đệm trong lúc máy chủ đang vận hành, ca chụp vẫn được truy xuất lại bình thường \\
 Máy chủ gán nhãn truy xuất trực tiếp từ cổng trung gian (thiết kế ban đầu) & Không đạt. Người gán nhãn tải được hình ảnh CT còn định danh khi biết UID \\
 \bottomrule
 \end{tabularx}
@@ -2194,8 +2194,8 @@ kho nghiên cứu riêng chỉ chứa dữ liệu đã khử định danh, và m
 máy chủ này. Vấn đề thứ tư của nguyên mẫu đầu tiên (cần quy tắc phân quyền để \texttt{hemorrhage\_dev} chỉ truy
 cập được các bản đã đánh dấu) được giải quyết bằng cấu trúc thay vì bằng cơ chế phân quyền.
 
-Nguyên mẫu không nhằm đánh giá chất lượng mô hình: mô hình huấn luyện trên CPU chỉ đạt hệ số Dice khoảng 0,01
-trên tập kiểm định và ước lượng 34,5~mL xuất huyết ở một ca không có xuất huyết. Bố trí hai phòng máy, cân bằng
+Nguyên mẫu không nhằm đánh giá chất lượng mô hình: mô hình huấn luyện trên CPU chỉ đạt hệ số Dice khoảng 0{,}01
+trên tập kiểm định và ước lượng 34{,}5~mL xuất huyết ở một ca không có xuất huyết. Bố trí hai phòng máy, cân bằng
 tải và chuyển đổi dự phòng chưa được kiểm chứng thực nghiệm.
 
 \subsection{Kiểm chứng chức năng trên môi trường cục bộ}
