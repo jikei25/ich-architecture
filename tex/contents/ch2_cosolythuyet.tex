@@ -1,7 +1,7 @@
 \chapter{Cơ sở lý thuyết}
 \label{chap:theory}
 
-Chương này trình bày các kiến thức làm cơ sở cho những quyết định thiết kế ở các chương sau. Mục~\ref{sec:clinical}
+Mục~\ref{sec:clinical}
 đáp ứng yêu cầu Y1, trình bày định nghĩa và các phân nhóm của xuất huyết não, các phương thức chẩn đoán hình ảnh,
 kỹ thuật cửa sổ hiển thị cùng hệ quả của kỹ thuật này đối với việc lưu trữ hình ảnh, và quy trình lâm sàng mà nền tảng
 hướng tới hỗ trợ. Mục~\ref{sec:dicom} trình bày chuẩn DICOM như một ràng buộc kiến trúc, gồm mô hình thông tin,
@@ -39,13 +39,13 @@ Tụ máu ngoài màng cứng (EDH) & Giữa xương sọ và màng cứng & Kh�
 \end{table}
 
 Hệ quả thực tiễn đối với thiết kế hệ thống là hình ảnh phải được trình bày với
-chất lượng đủ để phân biệt được các phân nhóm này. Riêng SAH biểu hiện dưới
-dạng vùng tăng đậm độ mỏng, độ tương phản thấp, dễ nhầm với cấu trúc mạch máu
-bình thường hoặc với nhiễu hình ảnh do xơ cứng chùm tia gần nền sọ, nên đây là phân
-nhóm bị bỏ sót nhiều nhất khi đọc. Việc phân biệt giữa các phân nhóm mang ý
-nghĩa lâm sàng quyết định, bởi hướng xử trí khác biệt sâu sắc giữa, chẳng hạn,
-một khối tụ máu ngoài màng cứng cần phẫu thuật lấy máu tụ khẩn cấp và một khối
-tụ máu dưới màng cứng mạn tính nhỏ được điều trị bảo tồn.
+chất lượng đủ để phân biệt được các phân nhóm này. Việc phân biệt giữa các phân
+nhóm có ý nghĩa lâm sàng trực tiếp, vì hướng xử trí khác hẳn nhau: một khối tụ
+máu ngoài màng cứng lớn cần phẫu thuật lấy máu tụ khẩn cấp, còn một khối tụ máu
+dưới màng cứng mạn tính nhỏ được điều trị bảo tồn. SAH là phân nhóm khó phát
+hiện nhất trong năm phân nhóm, do biểu hiện dưới dạng vùng tăng đậm độ mỏng, độ
+tương phản thấp, dễ nhầm với cấu trúc mạch máu bình thường hoặc với nhiễu hình
+ảnh do xơ cứng chùm tia gần nền sọ.
 
 \subsection{Các phương thức chẩn đoán hình ảnh}
 
@@ -53,16 +53,19 @@ tụ máu dưới màng cứng mạn tính nhỏ được điều trị bảo t�
 mà nền tảng này hướng tới. Máu cấp tính tăng đậm độ so với nhu mô não do quá
 trình co cục máu đông làm cô đặc protein haemoglobin, và chênh lệch đậm độ này
 đo được trực tiếp bằng đơn vị Hounsfield (HU): xuất huyết cấp thường đo được
-50--70~HU so với 20--40~HU của nhu mô bình thường. CT nhanh (một ca chụp sọ não
-mất chưa tới một phút), sẵn có ở mọi bệnh viện Việt Nam từ tuyến tỉnh trở lên,
-và chi phí thấp. Các dải HU nêu trên là giá trị tham chiếu trong thực hành chứ
-không phải ngưỡng cứng: đậm độ của khối máu tụ phụ thuộc hematocrit và nồng độ
-haemoglobin của người bệnh, cũng như hiệu chỉnh của máy chụp và thông số tái tạo,
-nên ở người thiếu máu hoặc rối loạn đông máu, khối máu tụ cấp có thể đồng đậm độ
-với nhu mô ngay từ đầu. Hạn chế thứ hai là đậm độ khối máu tụ giảm dần theo thời
-gian, nên các khối tụ bán cấp và mạn tính trở nên đồng đậm độ với mô não và tương
-ứng khó phát hiện hơn. Cả hai hạn chế này đều giải thích vì sao độ nhạy của các mô
-hình giảm rõ với xuất huyết bán cấp và mạn tính (Mục~\ref{sec:selection}).
+50--70~HU so với 20--40~HU của nhu mô bình thường. CT có ba ưu thế trong bối
+cảnh cấp cứu: thời gian chụp một ca sọ não dưới một phút, thiết bị sẵn có ở mọi
+bệnh viện Việt Nam từ tuyến tỉnh trở lên, và chi phí thấp.
+
+Các dải HU nêu trên là giá trị tham chiếu trong thực hành chứ không phải ngưỡng
+cứng, và điều này tạo ra hai hạn chế. Thứ nhất, đậm độ của khối máu tụ phụ thuộc
+hematocrit và nồng độ haemoglobin của người bệnh, cũng như hiệu chỉnh của máy
+chụp và thông số tái tạo, nên ở người thiếu máu hoặc rối loạn đông máu, khối máu
+tụ cấp có thể đồng đậm độ với nhu mô ngay từ đầu. Thứ hai, đậm độ khối máu tụ
+giảm dần theo thời gian, nên các khối tụ bán cấp và mạn tính trở nên đồng đậm độ
+với mô não và khó phát hiện hơn. Cả hai hạn chế này đều góp phần giải thích vì
+sao độ nhạy của các mô hình giảm rõ với xuất huyết bán cấp và mạn tính
+(Mục~\ref{sec:selection}).
 
 \textbf{MRI} cho độ nhạy vượt trội với các ổ xuất huyết nhỏ, bán cấp và mạn
 tính, đặc biệt trên các chuỗi xung gradient-echo và susceptibility-weighted,
@@ -138,18 +141,17 @@ Một nền tảng quản lý hình ảnh có thể rút ngắn chuỗi quy trì
           khoa phòng hoặc từ một máy tính bất kỳ trong bệnh viện, không nhất
           thiết phải có mặt tại phòng đọc chuyên dụng.
     \item \textbf{Đọc từ xa.} Khi cơ sở không có bác sĩ chẩn đoán hình ảnh tại
-          chỗ, hình ảnh chuyển được tới bác sĩ ở nơi khác, điều này đặc biệt
+          chỗ, hình ảnh chuyển được tới bác sĩ ở nơi khác. Khả năng này đặc biệt
           quan trọng ngoài giờ hành chính và ở tuyến dưới.
     \item \textbf{Loại bỏ khâu chuyển dữ liệu thủ công.} Việc ghi đĩa quang hay
           chép ổ đĩa di động để chuyển hình ảnh vừa chậm, vừa dễ thất lạc, vừa khó
           kiểm soát về mặt bảo mật.
 \end{itemize}
 
-Cần nhấn mạnh rằng nền tảng chỉ mang tính \emph{hỗ trợ}: nó cung cấp hình ảnh
-và thông tin đi kèm một cách nhanh chóng và đầy đủ, chứ không đưa ra bất kỳ kết
-luận nào. Chẩn đoán vẫn là hành vi của bác sĩ, phù hợp với quy định hành nghề
-khám chữa bệnh của Việt Nam, theo đó chẩn đoán chỉ dành cho người có chứng chỉ
-hành nghề. Do vậy, nền tảng phải được thiết kế sao cho mọi dữ liệu mà nó trình
+Nền tảng chỉ mang tính \emph{hỗ trợ}: nó cung cấp hình ảnh và thông tin đi kèm
+một cách nhanh chóng và đầy đủ, chứ không đưa ra bất kỳ kết luận nào. Chẩn đoán
+vẫn là hành vi của bác sĩ, phù hợp với quy định của pháp luật Việt Nam, theo đó
+chẩn đoán chỉ dành cho người có giấy phép hành nghề \cite{lawmet2023}. Do vậy, nền tảng phải được thiết kế sao cho mọi dữ liệu mà nó trình
 bày đều truy được nguồn gốc và có thể đối chiếu lại với bản gốc.
 
 \section{DICOM và khả năng liên thông trong hình ảnh y khoa}
@@ -157,7 +159,8 @@ bày đều truy được nguồn gốc và có thể đối chiếu lại với
 
 Một nền tảng vận hành trong bệnh viện phải trao đổi dữ liệu theo các chuẩn mà hệ thống của bệnh viện
 đang sử dụng. Đối với chẩn đoán hình ảnh, chuẩn đó là DICOM, và các đặc tính của DICOM ràng buộc kiến
-trúc hệ thống ở nhiều điểm, do đó được trình bày như một nội dung riêng.
+trúc hệ thống ở nhiều điểm: từ cách lưu trữ điểm ảnh, cách định danh dữ liệu, cho tới các dịch vụ mạng
+mà hệ thống phải hiện thực.
 
 \subsection{Chuẩn DICOM}
 
@@ -179,8 +182,8 @@ không chỉ đơn thuần là một định dạng file. Nó đồng thời đ�
           tải các đối tượng đó.
 \end{itemize}
 
-Tính không thể tách rời giữa điểm ảnh và siêu dữ liệu là điểm xuất phát cho mọi
-vấn đề tiếp theo. Một đối tượng DICOM là một chuỗi các \emph{phần tử dữ liệu}
+Tính không thể tách rời giữa điểm ảnh và siêu dữ liệu chi phối cả việc khử định
+danh lẫn việc chuyển đổi dữ liệu cho mô hình AI, hai nội dung ở các mục sau. Một đối tượng DICOM là một chuỗi các \emph{phần tử dữ liệu}
 (data element), mỗi phần tử được định danh bởi một \emph{thẻ} (tag), là cặp số
 16 bit viết dưới dạng \texttt{(group,element)}. Bảng~\ref{tab:tags} liệt kê các
 phần tử mà đề tài này phụ thuộc vào.
