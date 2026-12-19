@@ -1061,8 +1061,9 @@ chụp, để bác sĩ so sánh được ngay khi ca mới đến. \emph{Xoá c�
 theo L6, việc xoá được ghi vào nhật ký truy vết và không áp dụng cho ca đang bị giữ.
 
 Hình~\ref{fig:storage} ước lượng quy mô dữ liệu, chỉ tính riêng CT sọ não với 100~MB
-mỗi ca sau khi nén không mất mát. Phần lưu tại chỗ \emph{không} tăng theo thời gian: nó dừng ở mức
-một năm dữ liệu, trong khi toàn bộ phần tăng trưởng dồn vào lớp Archive trên đám mây. Toàn bộ khoa chẩn đoán hình ảnh, gồm các vùng chụp
+mỗi ca sau khi nén không mất mát. Phần lưu tại chỗ \emph{không} tăng theo thời gian: dung lượng này
+ổn định ở mức tương đương một năm dữ liệu, còn toàn bộ phần tăng trưởng được chuyển sang lớp Archive
+trên đám mây. Toàn bộ khoa chẩn đoán hình ảnh, gồm các vùng chụp
 khác, MRI và X-quang, sẽ lớn hơn nhiều lần; con số cần được tính lại theo thống kê thực
 tế của từng cơ sở khi triển khai.
 
@@ -2122,7 +2123,7 @@ Cổng chạy active-active, sẵn sàng cao, chịu tải, xác thực & Chưa 
 \label{tab:poc}
 \end{table}
 
-Nguyên mẫu cũng chỉ ra bốn điểm cần xử lý khi triển khai thật. Thứ nhất, cổng trung gian
+Nguyên mẫu cũng làm bộc lộ bốn điểm cần xử lý khi triển khai thật. Thứ nhất, cổng trung gian
 cần một địa chỉ cố định, vì sau khi cổng khởi động lại với địa chỉ mới, PACS vẫn sử dụng địa
 chỉ cũ trong khoảng năm phút. Thứ hai, ca đầu tiên sau khi PACS khởi động phải chờ
 khoảng một phút vì bộ lập lịch tác vụ chưa chạy, và chu kỳ quét mặc định cũng là một phút;

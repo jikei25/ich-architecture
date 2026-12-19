@@ -54,3 +54,6 @@
 - Chuẩn hoá văn phong Mục 3.1.2 và phần mở đầu Chương 3 sang văn học thuật:
   loại các thành ngữ và cách diễn đạt khẩu ngữ, nêu lý do đề tài không hiện
   thực DICOM UPS của AIW-I.
+- Bổ sung tex/check_style.py: công cụ phát hiện khẩu ngữ, thành ngữ, dẫn nhập
+  thừa và thuật ngữ không nhất quán trong văn bản báo cáo; chạy trước mỗi lần
+  commit có sửa tex/contents.
