@@ -1705,8 +1705,10 @@ thuẫn (conflicting labels), một dạng nhiễu nhãn (label noise): khi cùn
 huấn luyện với các mặt nạ khác nhau, mô hình nhận các tín hiệu giám sát trái ngược cho cùng một đầu vào và không có
 căn cứ để xác định mặt nạ nào đúng, do đó chất lượng phân đoạn có xu hướng suy giảm \cite{karimi2020noisy}. Bước
 lựa chọn này được gọi là phân xử nhãn (label adjudication), và phiên bản được chọn là chuẩn tham chiếu (reference
-standard) của ca đó. Vì vậy, mỗi ca chụp xuất hiện đúng một lần trong một bộ dữ liệu đóng băng, và các ca của cùng
-một bệnh nhân được xếp vào cùng một tập (huấn luyện, kiểm định hoặc kiểm tra) để tránh rò rỉ dữ liệu. Mỗi lần huấn luyện đóng băng một danh sách các cặp CT và
+standard) của ca đó. Vì vậy, mỗi ca chụp xuất hiện đúng một lần trong một bộ dữ liệu đóng băng. Theo thiết kế, các ca của cùng
+một bệnh nhân còn phải được xếp vào cùng một tập (huấn luyện, kiểm định hoặc kiểm tra) để tránh rò rỉ dữ liệu
+giữa các tập; trong mã nguồn hiện tại, việc đóng băng chỉ bảo đảm quy tắc một nhãn cho mỗi ca, còn việc chia tập
+vẫn theo tỷ lệ ngẫu nhiên, nên ràng buộc theo bệnh nhân chưa được hiện thực. Mỗi lần huấn luyện đóng băng một danh sách các cặp CT và
 nhãn đã duyệt, kèm phiên bản của quy tắc khử định danh, sau đó công bố mô hình lên registry ở trạng thái ứng
 viên. Chỉ phiên bản được bác sĩ và nhóm AI phê duyệt mới trở thành \texttt{hemorrhage\_\allowbreak approved}, và mỗi đối
 tượng SEG ghi lại phiên bản mô hình đã tạo ra nó. Hình~\ref{fig:lifecycle} tóm tắt vòng đời của nhãn và của mô
