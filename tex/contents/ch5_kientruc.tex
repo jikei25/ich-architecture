@@ -2280,9 +2280,9 @@ cân nhắc:
 \item \emph{Giám sát mô hình sau triển khai:} chất lượng mô hình có xu hướng suy giảm khi bệnh viện thay thế
       máy CT hoặc thay đổi quy trình chụp, và sự suy giảm này không tự bộc lộ trên worklist. Tỷ lệ bác bỏ
       đã được dịch vụ kết quả AI cung cấp; phần còn thiếu là phân tầng tỷ lệ này theo hãng máy CT, độ dày
-      lát cắt và điện áp ống phát tia lấy từ thẻ DICOM. Khi mô hình ứng viên ở giai đoạn vận hành ẩn
-      (Hình~\ref{fig:lifecycle}), kết quả của mô hình này được so sánh với quyết định xác nhận, hiệu chỉnh và
-      bác bỏ thực tế của bác sĩ, để quyết định phê duyệt dựa trên dữ liệu của chính bệnh viện chứ không chỉ
+      lát cắt và điện áp ống phát tia lấy từ thẻ DICOM. Khi mô hình ứng viên chạy ở chế độ im lặng
+      (Mục~\ref{sec:local-validation}, Hình~\ref{fig:lifecycle}), kết quả của mô hình này được so sánh với quyết
+      định xác nhận, hiệu chỉnh và bác bỏ thực tế của bác sĩ, để quyết định phê duyệt dựa trên dữ liệu của chính bệnh viện chứ không chỉ
       trên tập kiểm tra.
 \item \emph{Truy cập trực tiếp kho nghiên cứu khi số người gán nhãn tăng:} extension MONAILabel hiện tải hình ảnh
       qua máy chủ nghiên cứu (\texttt{/datastore/image}) và lưu nhãn qua \texttt{PUT /datastore/label}, nên
