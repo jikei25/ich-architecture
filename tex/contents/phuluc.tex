@@ -11,8 +11,10 @@ Module điều phối AI gọi máy chủ suy luận bằng một yêu cầu HTT
 \item \textbf{Đầu vào:} trường multipart \texttt{file} chứa thể tích NIfTI được nén gzip, với giá trị Hounsfield
       kiểu \texttt{int16} và ma trận affine theo quy ước RAS (Mục~\ref{sec:nifti}).
 \item \textbf{Đầu ra:} file NIfTI được nén gzip, kiểu \texttt{uint8}, có cùng kích thước và cùng ma trận affine với
-      đầu vào; giá trị 0 biểu thị không xuất huyết, các giá trị từ 1 đến 5 biểu thị các phân nhóm. Trường
-      \texttt{descrip} trong phần đầu file ghi phiên bản mô hình, chẳng hạn \texttt{hemorrhage v2}.
+      đầu vào; giá trị 0 biểu thị không xuất huyết, còn các giá trị khác 0 biểu thị vùng xuất huyết theo bảng nhãn
+      được cấu hình: bảng nhị phân dùng giá trị 1 cho xuất huyết nói chung, bảng theo phân nhóm dùng các
+      giá trị 1 đến 5 cho IVH, IPH, SAH, EDH và SDH. Trường \texttt{descrip} trong phần đầu file ghi
+      phiên bản mô hình, chẳng hạn \texttt{hemorrhage v2}.
 \item \textbf{Kiểm tra tại cổng trung gian:} mặt nạ có lưới khác với đầu vào bị từ chối; đối tượng SEG được dựng
       với UID tính từ chuỗi hình ảnh và phiên bản mô hình, do đó việc chạy lại cùng một phiên bản thay thế kết quả cũ
       thay vì tạo bản trùng.

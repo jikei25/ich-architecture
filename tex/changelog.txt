@@ -30,3 +30,16 @@
 # 19/12/2026 (Vinh): Hop nhat bon nhanh ra soat thanh mot ban bao cao, doi chieu voi ma nguon ich-triage: trang thai tac vu dung nam trang thai that, khu dinh danh khong co bang anh xa gia danh, co uu tien do dich vu ket qua AI suy ra, SEG gui truoc SR, thu lai sau 30 va 60 giay; ten thanh phan theo bang thuat ngu va bo chu plugin vi module dieu phoi AI chay thanh dich vu rieng. Bo sung co so cua nguong 30 mL (moc tien luong cua thang diem ICH va huong dan AHA/ASA 2022, nguong mo khoi mau tu ngoai mang cung theo huong dan chan thuong so nao, va gioi han: khong phai chi dinh mo theo STICH II), co so phap ly cua thoi han muoi nam (Dieu 77 Luat Kham benh, chua benh, kem hai moc 15 va 20 nam chua hien thuc), va bang chung do duoc ve sai sot do chap nhan (do dac hieu giam 99,8% xuong 99,3%). Sua phien ban Orthanc cho che do ReadCommitted. Bo chi tiet xu ly tranh chap o muc SQL trong muc nhieu nut cong.
 # 19/12/2026 (Vinh): Chuong 4: them doan ve hieu ung ty le nen, de PPV 21,3% cua Antulov duoc doc cung ty le mac 63/844 chu khong chi nhu thuoc do chat luong mo hinh, kem he qua thiet ke (co uu tien chi sap xep thu tu doc, ket qua am tinh khong ha muc uu tien). Kiem tra toan bo 57 DOI trong refs.bib bang Crossref: sua nam cua sau muc, sua so trang cua huong dan khoi mau tu ngoai mang cung, bo mot muc trung cua huong dan AHA/ASA 2022. Sua trang thai FR7 vi buoc kiem tra ro ri va xoa vung khuon mat chua co trong module dieu phoi AI.
 # 19/12/2026 (Vinh): Chuong 2: neu ro cac dai Hounsfield la gia tri tham chieu, phu thuoc hematocrit, haemoglobin va hieu chinh may, nen khoi mau tu cap co the dong dam do o nguoi thieu mau; noi hai han che nay voi do nhay giam tren xuat huyet ban cap va man tinh. Thong nhat ten goi che do im lang giua Chuong 3 va Chuong 5. Sua ngay kiem chung cua bang moi truong cuc bo (viewer web la 12/12/2026).
+
+2026-12-19 (chore/finalize, vòng đọc tuần tự)
+- Đọc từng đoạn của cả sáu chương và phụ lục để tìm lỗi câu từ mà các
+  vòng lọc theo mẫu trước đó bỏ sót: câu nối bằng dấu phẩy, đồng vị cắt
+  chủ ngữ khỏi vị ngữ, liên từ ngược nghĩa, dẫn nhập mục thừa, từ lặp,
+  và các câu dài gộp nhiều ý.
+- Sửa ba chỗ mô tả sai cơ chế so với mã nguồn: luồng 2 gán việc phân phối
+  kết quả cho máy chủ suy luận thay vì module điều phối AI; lý do máy chủ
+  nghiên cứu chỉ chạy một bản; và chú thích hình kiến trúc gọi module điều
+  phối AI là plugin của Orthanc.
+- Phụ lục ghi bảng nhãn đầu ra theo đúng hai bảng trong mã nguồn (nhị phân
+  và theo phân nhóm) thay vì chỉ nêu dải giá trị 1 đến 5.
+- Thống nhất dấu thập phân sang dạng {,} ở 52 vị trí.
