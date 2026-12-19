@@ -1,8 +1,7 @@
 \chapter{Giải pháp phần mềm hiện có và ngữ cảnh bệnh viện}
 \label{chap:solutions}
 
-Chương này khảo sát các giải pháp phần mềm hiện có và các ngữ cảnh triển khai mà kiến trúc của đề tài phải đáp
-ứng. Mục~\ref{sec:solutions} đáp ứng yêu cầu Y4, khảo sát các hệ thống PACS thương mại và mã nguồn mở, các viewer,
+Mục~\ref{sec:solutions} đáp ứng yêu cầu Y4, khảo sát các hệ thống PACS thương mại và mã nguồn mở, các viewer,
 các thành phần mã nguồn mở chuyên biệt, các nền tảng hình ảnh y khoa trên đám mây, các phần mềm AI thương mại phát hiện
 xuất huyết não cùng bằng chứng đánh giá độc lập và hạn chế khi áp dụng tại Việt Nam, và bối cảnh trong
 nước. Mục~\ref{sec:solutions-analysis} đáp ứng yêu cầu Y5, phân tích điểm mạnh, điểm yếu
@@ -42,8 +41,8 @@ tài nguyên thấp, Orthanc phù hợp cả khi đóng vai trò PACS đầy đ�
 nhỏ lẫn khi làm cổng tích hợp đặt cạnh một PACS sẵn có tại cơ sở lớn
 \cite{jodogne2018orthanc}.
 
-Điểm đáng chú ý của Orthanc là hệ sinh thái plugin, cho phép bổ sung đúng những
-năng lực mà lõi còn thiếu mà không phải sửa lõi \cite{orthancbook}. Plugin
+Năng lực quyết định của Orthanc đối với đề tài nằm ở hệ sinh thái plugin, cho phép
+bổ sung đúng những năng lực mà lõi còn thiếu mà không phải sửa lõi \cite{orthancbook}. Plugin
 PostgreSQL thay SQLite mặc định bằng một cơ sở dữ liệu chịu tải cao làm chỉ mục, và
 cho phép nhiều phiên bản Orthanc dùng chung chỉ mục. Plugin lưu trữ đối tượng ghi
 dữ liệu điểm ảnh lên kho tương thích S3, Azure Blob hoặc Google Cloud Storage thay
@@ -76,13 +75,13 @@ hình ảnh luỹ tiến (Mục~\ref{sec:transfersyntax}).
 
 \textbf{Cornerstone3D}, thế hệ kế tiếp của thư viện Cornerstone.js, là thư viện hiển thị
 hình ảnh y khoa trên nền web, đảm nhận việc giải mã, dựng hình và tương tác với dữ liệu
-DICOM. Đây chính là lớp nền mà OHIF Viewer xây dựng bên trên, và cũng có thể được dùng
-trực tiếp khi cần một giao diện xem hình ảnh gọn nhẹ, gắn chặt với ứng dụng sẵn có.
+DICOM. Đây là lớp nền mà OHIF Viewer xây dựng bên trên, và cũng có thể được dùng trực tiếp
+khi cần một giao diện xem hình ảnh gọn nhẹ, gắn chặt với ứng dụng sẵn có.
 
 \textbf{Weasis} là viewer chạy trên máy trạm, viết bằng Java, hỗ trợ nhiều
 phương thức chụp và có thể khởi chạy trực tiếp từ liên kết do PACS sinh ra. Ưu
-điểm của viewer desktop là khai thác tốt tài nguyên máy cục bộ, nhưng đi kèm
-với đó là yêu cầu cài đặt và duy trì phần mềm trên từng máy.
+điểm của viewer desktop là khai thác tốt tài nguyên máy cục bộ, đổi lại phần mềm
+phải được cài đặt và duy trì trên từng máy.
 
 \textbf{3D Slicer} \cite{fedorov2012slicer} là nền tảng mã nguồn mở để hiển thị và
 phân tích hình ảnh y khoa, chạy trên máy trạm Windows, macOS và Linux, viết bằng C++ với
@@ -112,9 +111,9 @@ tại cổng trung gian của kiến trúc đề xuất.
 
 \textbf{MONAI Deploy Informatics Gateway} tiếp nhận dữ liệu qua DICOM DIMSE,
 DICOMweb và FHIR, gom các đối tượng thành ca chụp, phát sự kiện kích hoạt quy trình
-xử lý và gửi kết quả ngược về PACS \cite{monaiig}. Về chức năng, thành phần này gần như trùng
-với cổng trung gian của kiến trúc đề xuất, do đó được đánh giá như một phương án cho
-vị trí này (Mục~\ref{sec:decisions}). Đổi lại, nó cần thêm hàng đợi thông điệp và kho đối tượng, nặng
+xử lý và gửi kết quả ngược về PACS \cite{monaiig}. Tập chức năng này gần như trùng với cổng
+trung gian của kiến trúc đề xuất, nên nó được đánh giá như một phương án cho vị trí đó
+(Mục~\ref{sec:decisions}). Đổi lại, nó cần thêm hàng đợi thông điệp và kho đối tượng, nặng
 so với thiết bị trọn gói ở bối cảnh C.
 
 \textbf{MONAI Label} là máy chủ gán nhãn có AI hỗ trợ của dự án MONAI \cite{monailabel}.
@@ -157,9 +156,10 @@ phụ thuộc một nhà mạng.
 (Mục~\ref{sec:localfirst}) trùng khớp, cho thấy đây không chỉ là lựa chọn bắt buộc
 của cơ sở thiếu tài nguyên mà còn là thực hành được khuyến nghị ở quy mô lớn; (ii)
 tách chỉ mục khỏi điểm ảnh và phân tầng theo vòng đời là hai điểm đề tài tiếp thu,
-trình bày ở Mục~\ref{sec:tiering} và Mục~\ref{sec:hub}; (iii) khác biệt nằm ở giả
-định. Bài viết giả định kênh kết nối riêng ổn định, đội ngũ vận hành, và khả năng đặt
-dữ liệu tại một vùng đám mây trong lãnh thổ quốc gia; ở Việt Nam, dữ liệu đưa ra
+trình bày ở Mục~\ref{sec:tiering} và Mục~\ref{sec:hub}; (iii) khác biệt nằm ở ba giả
+định mà bài viết đặt ra nhưng bối cảnh Việt Nam không bảo đảm, gồm kênh kết nối riêng ổn
+định, đội ngũ vận hành chuyên trách, và khả năng đặt dữ liệu tại một vùng đám mây trong
+lãnh thổ quốc gia. Ở Việt Nam, dữ liệu đưa ra
 ngoài lãnh thổ phải qua đánh giá tác động chuyển dữ liệu xuyên biên giới
 (Mục~\ref{sec:legal}), và ở bối cảnh C kênh kết nối chính là điểm yếu nhất. Vì vậy
 đề tài đặt trung tâm ở hạ tầng trong nước và chỉ gửi ra ngoài bệnh viện bản sao lưu
@@ -173,18 +173,16 @@ Bài toán phát hiện xuất huyết não (ICH) trên CT sọ não không
 tiêm thuốc cản quang là một trong những lĩnh vực có số lượng phần mềm AI thương mại được cấp
 phép nhiều nhất trong chẩn đoán hình ảnh. Tổng quan hệ thống của Weissflog và cộng sự đã xác
 định 19 phần mềm thương mại được chứng nhận cho chức năng phát hiện ICH, trong đó 13 phần mềm
-có ít nhất một nghiên cứu lâm sàng được công bố \cite{aip_weissflog2026}. Mục này trình bày
-khung pháp lý chung của nhóm sản phẩm, so sánh các sản phẩm tiêu biểu, tổng hợp bằng chứng đánh
-giá độc lập, sau đó phân tích các hạn chế khi áp dụng tại Việt Nam.
+có ít nhất một nghiên cứu lâm sàng được công bố \cite{aip_weissflog2026}.
 
 \subsubsection{Khung pháp lý và đặc điểm chung}
 
 Tại Hoa Kỳ, phần lớn các sản phẩm được cấp phép theo quy trình 510(k) thuộc nhóm ``phần mềm
 phân loại ưu tiên và thông báo có máy tính hỗ trợ trong chẩn đoán hình ảnh'' (computer-aided
 triage and notification, CADt), quy định tại 21 CFR 892.2080, thiết bị loại II, mã sản phẩm
-QAS \cite{aip_cfr8922080}. Aidoc BriefCase (K180647, cấp phép ngày 01/8/2018) thuộc nhóm các thiết
-bị đầu tiên được cấp phép cho chỉ định ICH theo quy định này và trở thành thiết bị đối chứng (predicate)
-cho nhiều sản phẩm sau \cite{aip_k180647,aip_k193087,aip_k200921}. Hồ sơ 510(k) của nhóm QAS
+QAS \cite{aip_cfr8922080}. Aidoc BriefCase (K180647, cấp phép ngày 01/8/2018) là một trong những thiết
+bị đầu tiên được cấp phép cho chỉ định ICH theo quy định này, và trở thành thiết bị đối chứng
+(predicate) cho nhiều sản phẩm sau \cite{aip_k180647,aip_k193087,aip_k200921}. Hồ sơ 510(k) của nhóm QAS
 có chung một số ràng buộc về phạm vi sử dụng: phần mềm hoạt động song song với quy trình đọc
 chuẩn, không đánh dấu hay định vị tổn thương trên hình ảnh gốc, không loại bỏ ca nào khỏi danh sách
 đọc, và chỉ cung cấp hình ảnh xem trước nén không dùng cho mục đích chẩn đoán
@@ -312,8 +310,8 @@ với hiệu năng giảm, đồng thời không xác định được nguyên n
 trước, từ đó đặt ra lo ngại về khả năng tổng quát hoá \cite{aip_voter2021}. Trên 4.946 ca tại
 18 bệnh viện (một trung tâm chính và 17 bệnh viện kết nối chẩn đoán từ xa), Kundisch và cộng sự ghi nhận các ca dương tính giả chủ yếu liên quan đến vôi
 hoá, nhiễu xảo cứng hoá chùm tia (beam hardening) và u nội sọ, trong khi gần một nửa số ca âm
-tính giả có nhiễu hình ảnh; mặt khác, phần mềm phát hiện thêm 29 ca ICH bị bỏ sót trong báo cáo, phần
-lớn ngoài giờ hành chính \cite{aip_kundisch2021}. Nghiên cứu quy mô lớn nhất hiện có cho thấy độ
+tính giả có nhiễu hình ảnh; đồng thời phần mềm phát hiện thêm 29 ca ICH bị bỏ sót trong báo cáo,
+phần lớn ngoài giờ hành chính \cite{aip_kundisch2021}. Nghiên cứu quy mô lớn nhất hiện có cho thấy độ
 nhạy giảm rõ với xuất huyết bán cấp (45,5\%), mạn tính (54,8\%) và tổn thương nhỏ không quá
 10\,mm (74,8\%) \cite{aip_chavoshi2025}. Ở cấp độ tổng hợp, phân tích gộp của Agarwal và cộng sự
 cho độ nhạy và độ đặc hiệu gộp cùng bằng 0,90, nhưng 15/16 nghiên cứu có nguy cơ sai lệch cao
@@ -325,8 +323,8 @@ Giá trị tiên đoán dương trong các nghiên cứu trên phải được �
 chứ không chỉ như thước đo chất lượng mô hình. Trong nghiên cứu của Antulov và cộng sự, ICH chỉ hiện
 diện ở 63 trong 844 ca, nên với độ đặc hiệu 74{,}0\%, số ca dương tính giả (203 ca) lớn gấp nhiều lần
 số ca dương tính thật và PPV chỉ còn 21{,}3\% \cite{aip_antulov2026}; cùng một mô hình, khi chạy trên
-nhóm bệnh nhân đã được chọn lọc với tỷ lệ mắc cao hơn, sẽ cho PPV cao hơn hẳn. Hệ quả cho thiết kế là
-trực tiếp: hệ thống trong đề tài chạy trên mọi ca CT sọ não không tiêm thuốc cản quang, tức trên nhóm
+nhóm bệnh nhân đã được chọn lọc với tỷ lệ mắc cao hơn, sẽ cho PPV cao hơn hẳn. Quan sát này ràng buộc
+trực tiếp thiết kế: hệ thống trong đề tài chạy trên mọi ca CT sọ não không tiêm thuốc cản quang, tức trên nhóm
 có tỷ lệ mắc thấp, nên số cảnh báo dương tính giả sẽ nhiều hơn số ca xuất huyết thật. Vì vậy cờ ưu tiên
 chỉ được dùng để sắp xếp thứ tự đọc chứ không dùng để loại ca khỏi danh sách, và kết quả âm tính của AI
 không bao giờ làm giảm mức ưu tiên của một ca.
@@ -344,8 +342,7 @@ và lợi ích chủ yếu xuất hiện ở ca nội trú và ngoại trú \cit
 \label{sec:ai-products-vn}
 
 Các sản phẩm nêu trên đã được kiểm chứng lâm sàng ở mức độ mà một nền tảng nghiên cứu chưa đạt
-được. Tuy vậy, khi xét đến bối cảnh các bệnh viện Việt Nam ở nhiều tuyến, có thể nhận diện sáu
-nhóm hạn chế sau.
+được. Tuy vậy, trong bối cảnh các bệnh viện Việt Nam ở nhiều tuyến, chúng gặp sáu nhóm hạn chế.
 
 \paragraph{Nơi lưu trú dữ liệu và chuyển dữ liệu xuyên biên giới.} Luật Bảo vệ dữ liệu cá nhân số
 91/2025/QH15, có hiệu lực từ ngày 01/01/2026, xác định việc sử dụng nền tảng đặt ngoài lãnh thổ
@@ -413,14 +410,14 @@ với HIS (Mục~\ref{sec:contexts}), giá trị của một phần mềm phân 
 
 \subsubsection{Khoảng trống mà đề tài hướng tới}
 
-Từ các phân tích trên, khoảng trống mà đề tài hướng tới là một nền tảng mở, triển khai tại chỗ,
-trong đó dữ liệu định danh không rời khỏi bệnh viện; kết quả AI được trả về dưới dạng DICOM SEG
-và SR chuẩn để bác sĩ kiểm tra và hiệu chỉnh trên 3D Slicer; và các mặt nạ đã hiệu chỉnh được đưa vào vòng
-gán nhãn của MONAI Label để huấn luyện lại mô hình trên dữ liệu và giao thức chụp của chính bệnh
-viện. Mô hình tích hợp (PACS đẩy bản sao ca chụp, AI nâng mức ưu tiên, kết quả quay về PACS) được
-kế thừa từ các sản phẩm thương mại. Đồng thời, cần thừa nhận rằng các sản phẩm thương mại đã trải
-qua đánh giá đa trung tâm và được cơ quan quản lý cấp phép, còn nền tảng của đề tài chưa có bằng
-chứng lâm sàng tương đương; vì vậy, nền tảng được định vị là công cụ hỗ trợ và nghiên cứu, và việc
+Khoảng trống mà đề tài hướng tới là một nền tảng mở, triển khai tại chỗ, với ba đặc tính mà nhóm
+sản phẩm thương mại không có. Thứ nhất, dữ liệu định danh không rời khỏi bệnh viện. Thứ hai, kết quả
+AI được trả về dưới dạng DICOM SEG và SR chuẩn, nhờ đó bác sĩ kiểm tra và hiệu chỉnh được trên 3D
+Slicer. Thứ ba, các mặt nạ đã hiệu chỉnh được đưa vào vòng gán nhãn của MONAI Label để huấn luyện
+lại mô hình trên dữ liệu và giao thức chụp của chính bệnh viện. Mô hình tích hợp (PACS đẩy bản sao ca chụp, AI nâng mức ưu tiên, kết quả quay về PACS) được
+kế thừa từ các sản phẩm thương mại. Đồng thời, các sản phẩm thương mại đã trải qua đánh giá
+đa trung tâm và được cơ quan quản lý cấp phép, còn nền tảng của đề tài chưa có bằng chứng lâm sàng
+tương đương; vì vậy, nền tảng được định vị là công cụ hỗ trợ và nghiên cứu, và việc
 kiểm định trên dữ liệu Việt Nam là điều kiện tiên quyết trước mọi ứng dụng lâm sàng.
 
 \subsection{Bối cảnh trong nước}
@@ -433,9 +430,7 @@ bệnh khác chậm nhất ngày 31/12/2026 \cite{tt13_2025}; vì kết quả c�
 đó có chẩn đoán hình ảnh, là một phần của hồ sơ bệnh án, lộ trình này tạo áp lực
 trực tiếp lên việc số hoá và lưu trữ hình ảnh ở chính nhóm cơ sở chưa có PACS. Nhiều cơ sở lớn lựa chọn giải pháp thương mại nhập khẩu
 hoặc dịch vụ do doanh nghiệp trong nước cung cấp, trong khi tuyến huyện và các
-phòng khám phần lớn vẫn gặp trở ngại về chi phí đầu tư và nhân lực vận hành. Đây
-là khoảng trống mà một giải pháp xây dựng trên nền tảng mã nguồn mở có thể lấp
-đầy.
+phòng khám phần lớn vẫn gặp trở ngại về chi phí đầu tư và nhân lực vận hành.
 
 \section{Phân tích các giải pháp hiện có}
 \label{sec:solutions-analysis}
@@ -449,7 +444,7 @@ hoá, và trách nhiệm khắc phục sự cố thuộc về một đầu mối
 có lưu lượng chụp lớn và ngân sách tương xứng, đây là phương án giảm thiểu rủi ro
 triển khai.
 
-Nhóm mã nguồn mở lại mạnh ở những khía cạnh khác. Chi phí cấp phép gần như bằng
+Nhóm mã nguồn mở mạnh ở những khía cạnh khác. Chi phí cấp phép gần như bằng
 không cho phép dồn nguồn lực vào hạ tầng và con người thay vì bản quyền phần mềm.
 Mã nguồn công khai giúp kiểm tra được cách dữ liệu được lưu trữ và xử lý, đồng
 thời cho phép tuỳ biến sâu theo quy trình thực tế của từng khoa chẩn đoán
@@ -472,8 +467,8 @@ rộng thêm chức năng, kết nối với hệ thống của bên thứ ba ha
 kho hình ảnh sang nền tảng khác đều trở nên tốn kém, và cơ sở y tế mất phần lớn quyền
 chủ động đối với hạ tầng của chính mình.
 
-\textbf{Khả năng tuỳ biến.} Quy trình làm việc tại mỗi khoa chẩn đoán hình ảnh
-có những khác biệt nhất định, từ cách phân luồng ca chụp đến biểu mẫu kết quả.
+\textbf{Khả năng tuỳ biến.} Quy trình làm việc khác nhau giữa các khoa chẩn đoán
+hình ảnh, từ cách phân luồng ca chụp đến biểu mẫu kết quả.
 Sản phẩm thương mại chỉ cho phép cấu hình trong khuôn khổ nhà sản xuất định sẵn,
 còn những yêu cầu nằm ngoài khuôn khổ đó thường phải chờ bản cập nhật hoặc trả
 phí phát triển riêng.
@@ -502,7 +497,7 @@ không phải một giải pháp hoàn chỉnh. Orthanc, OHIF và các thư vi�
 xét riêng từng thành phần, đều đã trưởng thành; nhưng ghép chúng thành một hệ
 thống có xác thực người dùng, phân quyền theo vai trò, nhật ký kiểm toán, giám
 sát và hành vi được định nghĩa rõ ràng khi xảy ra sự cố là một khối lượng công
-việc kỹ thuật đáng kể. Chính phần lắp ghép này tạo nên đóng góp của đề tài.
+việc kỹ thuật đáng kể. Phần lắp ghép này là đóng góp của đề tài.
 
 {\small
 \setlength{\LTpre}{6pt}
@@ -538,9 +533,10 @@ Dịch vụ đám mây (AWS HealthImaging, Google Cloud Healthcare API, Azure DI
 \section{Các bối cảnh triển khai tại bệnh viện}
 \label{sec:contexts}
 
-Đề tài xuất phát từ tiền đề rằng không có một kiến trúc duy nhất phù hợp với mọi bệnh viện. Mục này
-đặc tả các bối cảnh bệnh viện tại Việt Nam theo những chiều quyết định khả năng triển khai của một
-nền tảng.
+Đề tài xuất phát từ tiền đề rằng không có một kiến trúc duy nhất phù hợp với mọi bệnh viện. Các bệnh
+viện Việt Nam khác nhau ở hạ tầng hình ảnh, tài nguyên tính toán, kết nối mạng, năng lực công nghệ
+thông tin, nhân lực lâm sàng và khối lượng ca chụp, và mỗi chiều trong số đó đều có thể làm một phương
+án triển khai trở nên bất khả thi.
 
 \subsection{Cấu trúc hệ thống bệnh viện Việt Nam}
 
@@ -549,9 +545,9 @@ trung ương trực thuộc Bộ Y tế, qua các bệnh viện tuyến tỉnh v
 các trạm y tế xã. Năng lực chẩn đoán hình ảnh bám theo phân tuyến này: CT là
 thường quy từ tuyến tỉnh trở lên và ngày càng phổ biến ở tuyến huyện, trong khi
 MRI tập trung ở tuyến trung ương và các cơ sở tuyến tỉnh lớn. Nhân lực bác sĩ
-chẩn đoán hình ảnh phân bố mất cân đối hơn nhiều so với trang thiết bị, và
-chính sự bất đối xứng này, có máy chụp mà thiếu người đọc, xác định cơ hội cho
-một nền tảng cho phép hình ảnh đến được với bác sĩ ở bất kỳ đâu.
+chẩn đoán hình ảnh phân bố mất cân đối hơn nhiều so với trang thiết bị. Tình
+trạng có máy chụp mà thiếu người đọc chính là chỗ cho một nền tảng đưa được hình
+ảnh tới bác sĩ ở cơ sở khác.
 
 \subsection{Các chiều phân biệt}
 
@@ -576,7 +572,7 @@ một nền tảng cho phép hình ảnh đến được với bác sĩ ở bấ
 
 \subsection{Các mẫu bối cảnh điển hình}
 
-Ba mẫu bối cảnh điển hình được đề xuất, định nghĩa sao cho một bệnh viện cụ thể
+Đề tài đề xuất ba mẫu bối cảnh điển hình, định nghĩa sao cho một bệnh viện cụ thể
 có thể được xếp vào một mẫu chỉ bằng quan sát.
 
 \begin{table}[H]
@@ -609,8 +605,8 @@ thiếu, chẳng hạn truy cập hình ảnh qua trình duyệt hay chia sẻ c
 khoa, mà không làm thay đổi quy trình đang vận hành.
 
 \textbf{Bối cảnh B (bệnh viện tuyến tỉnh).} Có hệ thống PACS nhưng có thể là
-sản phẩm đời cũ với mức hỗ trợ DICOMweb hạn chế. Có một phần năng lực máy chủ;
-việc trang bị GPU thì chưa chắc chắn. Bác sĩ chẩn đoán hình ảnh có mặt trong
+sản phẩm đời cũ với mức hỗ trợ DICOMweb hạn chế. Có một phần năng lực máy chủ,
+còn việc trang bị GPU thì chưa chắc chắn. Bác sĩ chẩn đoán hình ảnh có mặt trong
 giờ hành chính, nên khoảng thời gian ngoài giờ hành chính là nơi hệ thống đóng
 góp nhiều nhất. Đây là trường hợp phổ biến nhất và là mục tiêu chính.
 
@@ -641,7 +637,7 @@ làm việc riêng.
 
 \subsection{Từ ngữ cảnh bệnh viện đến kịch bản triển khai}
 
-Ba mẫu ngữ cảnh khác nhau trên nhiều chiều, nhưng đối với khối AI, chiều có tính quyết định đối với kiến trúc là \emph{vị trí đặt GPU}. Bệnh viện thuộc bối cảnh A thường đã có hoặc có khả năng đầu tư GPU tại chỗ; bối cảnh B có thể có; bối cảnh C hầu như không có. Do đó, Chương~\ref{chap:architecture} không thiết kế ba hệ thống riêng biệt mà đề xuất một lõi dùng chung với hai kịch bản triển khai. Kịch bản 1 đặt GPU trong mạng nội bộ bệnh viện, phù hợp với bối cảnh A và bối cảnh B có GPU. Kịch bản 2 đặt GPU tại một cơ sở thứ hai chỉ tiếp nhận dữ liệu đã khử định danh, phù hợp với bối cảnh B không có GPU hoặc một mạng lưới bệnh viện dùng chung tài nguyên GPU. Bối cảnh C không có hạ tầng để vận hành cụm máy chủ của hai kịch bản này, do đó được đáp ứng bằng một cấu hình tối giản kết nối với trung tâm tuyến trên (Mục~\ref{sec:context-c}). Các chiều còn lại, như mức độ sẵn có của PACS hay năng lực vận hành, được đáp ứng bằng cấu hình của cùng các thành phần.
+Ba mẫu ngữ cảnh khác nhau trên nhiều chiều, nhưng với khối AI, chiều quyết định kiến trúc là \emph{vị trí đặt GPU}. Bệnh viện thuộc bối cảnh A thường đã có hoặc có khả năng đầu tư GPU tại chỗ; bối cảnh B có thể có; bối cảnh C hầu như không có. Do đó, Chương~\ref{chap:architecture} không thiết kế ba hệ thống riêng biệt mà đề xuất một lõi dùng chung với hai kịch bản triển khai. Kịch bản 1 đặt GPU trong mạng nội bộ bệnh viện, phù hợp với bối cảnh A và bối cảnh B có GPU. Kịch bản 2 đặt GPU tại một cơ sở thứ hai chỉ tiếp nhận dữ liệu đã khử định danh, phù hợp với bối cảnh B không có GPU hoặc một mạng lưới bệnh viện dùng chung tài nguyên GPU. Bối cảnh C không có hạ tầng để vận hành cụm máy chủ của hai kịch bản này, do đó được đáp ứng bằng một cấu hình tối giản kết nối với trung tâm tuyến trên (Mục~\ref{sec:context-c}). Các chiều còn lại, như mức độ sẵn có của PACS hay năng lực vận hành, được đáp ứng bằng cấu hình của cùng các thành phần.
 
 \section{Khung pháp lý về bảo vệ dữ liệu bệnh nhân tại Việt Nam}
 \label{sec:legal}
@@ -660,8 +656,8 @@ không tính đến chúng.
 tháng 01 năm 2024) \cite{lawmet2023} xác lập quyền được bảo mật thông tin của người bệnh như một
 quyền luật định. Thông tin về tình trạng sức khoẻ và đời tư của người bệnh được
 ghi trong hồ sơ bệnh án phải được giữ bí mật và chỉ được tiết lộ khi có sự đồng
-ý của người bệnh hoặc trong các trường hợp pháp luật cho phép. Cũng chính luật
-này điều chỉnh bản thân hồ sơ bệnh án, quy định thời hạn lưu trữ và xác định
+ý của người bệnh hoặc trong các trường hợp pháp luật cho phép. Luật này cũng
+điều chỉnh bản thân hồ sơ bệnh án, quy định thời hạn lưu trữ và xác định
 những chủ thể được phép tiếp cận, đồng thời khẳng định chẩn đoán là hoạt động
 chỉ dành cho người hành nghề có giấy phép. Điểm cuối cùng này là cơ sở pháp lý
 cho định hướng hỗ trợ được giữ nhất quán trong toàn bộ báo cáo: nền tảng có thể
@@ -709,11 +705,11 @@ thời hạn 60 ngày (Điều 21).
 liệu phải lập hồ sơ đánh giá tác động chuyển dữ liệu và gửi cơ quan chuyên trách
 trong thời hạn 60 ngày. Vi phạm quy định về chuyển dữ liệu xuyên biên giới có thể
 bị phạt tới 5\% doanh thu của năm trước liền kề, các vi phạm khác tới 3 tỷ đồng.
-Đối với đề tài, hệ quả là trực tiếp: một kiến trúc lưu trữ hình ảnh
-trên dịch vụ đám mây đặt ở nước ngoài sẽ phát sinh gánh nặng tuân thủ và rủi ro chế
-tài mà một triển khai tại chỗ khép kín hoàn toàn tránh được. Chính cân nhắc này, hơn
-bất kỳ yếu tố kỹ thuật nào, quyết định mô hình ghi cục bộ trước và đặt mọi kho ngoài
-cơ sở trong lãnh thổ Việt Nam được đề xuất trong Chương~\ref{chap:architecture}.
+Đối với đề tài, quy định này ràng buộc trực tiếp lựa chọn hạ tầng: một kiến trúc lưu
+trữ hình ảnh trên dịch vụ đám mây đặt ở nước ngoài sẽ phát sinh gánh nặng tuân thủ và
+rủi ro chế tài mà một triển khai tại chỗ khép kín hoàn toàn tránh được. Cân nhắc pháp lý
+này, chứ không phải một yếu tố kỹ thuật nào, là lý do chính khiến Chương~\ref{chap:architecture}
+đề xuất mô hình ghi cục bộ trước và đặt mọi kho ngoài cơ sở trong lãnh thổ Việt Nam.
 
 Song song, \textbf{Luật Dữ liệu số 60/2024/QH15}, có hiệu lực từ ngày 01/7/2025,
 phân loại dữ liệu thành dữ liệu cốt lõi, dữ liệu quan trọng và dữ liệu khác, và đặt
