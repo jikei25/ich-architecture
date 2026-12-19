@@ -68,7 +68,7 @@ FR3 & Tự động chuyển bản sao các chuỗi CT phù hợp sang tầng AI 
 FR4 & Suy luận tự động trên mọi ca và tạo mặt nạ DICOM SEG, báo cáo SR, cờ ưu tiên & Luồng 2, Mục~\ref{sec:aicontract} & Đạt với AI mô phỏng: SEG và SR được lưu trên PACS; việc gửi cờ tới HIS/RIS chưa được hiện thực \\
 FR5 & Nâng mức ưu tiên của ca nghi dương tính trên worklist và gửi cảnh báo, không hạ mức ưu tiên của ca nào & Bước 2.5, Hình~\ref{fig:worklist} & Đạt một phần: worklist thay thế và cảnh báo trên 3D Slicer và OHIF; việc gửi cờ tới worklist của HIS/RIS chưa được hiện thực \\
 FR6 & Chỉ hiển thị kết quả AI khi bác sĩ yêu cầu, sau khi yêu cầu bác sĩ xác nhận đã đọc độc lập ca chụp hay chưa; hiển thị ở trạng thái chưa xác nhận; cho phép xác nhận, hiệu chỉnh hoặc bác bỏ và lưu bản hiệu chỉnh thành SEG mới & Bước 1.5, Mục~\ref{sec:reading-flow} & Đạt trên môi trường cục bộ; hiệu chỉnh chỉ có trên 3D Slicer; câu trả lời xác nhận đọc độc lập mới chỉ được ghi tại máy trạm \\
-FR7 & Khử định danh theo cơ chế fail-closed cho dữ liệu nghiên cứu và dữ liệu rời bệnh viện & Mục~\ref{sec:archdeid} & Đạt \\
+FR7 & Khử định danh theo cơ chế fail-closed cho dữ liệu nghiên cứu và dữ liệu rời bệnh viện & Mục~\ref{sec:archdeid} & Đạt một phần: khử định danh thẻ và cơ chế từ chối đã hiện thực; kiểm tra rò rỉ và xoá vùng khuôn mặt thì chưa \\
 FR8 & Gán nhãn từ bản nháp, lưu phiên bản nhãn, phân xử nhãn & Luồng 3 & Đạt khi kiểm chứng qua API \\
 FR9 & Huấn luyện trên bộ dữ liệu đóng băng; chỉ mô hình đã phê duyệt được dùng cho suy luận & Bước 3.3--3.5 & Đạt \\
 FR10 & Sao lưu ra ngoài cơ sở và khôi phục & Luồng 4, Luồng 5 & Chưa kiểm chứng \\
@@ -2183,7 +2183,7 @@ tải và chuyển đổi dự phòng chưa được kiểm chứng thực nghi�
 
 Môi trường cục bộ vận hành toàn bộ hệ thống trên một máy Linux bằng chính các dự án Docker Compose của môi trường
 staging: PACS dcm4chee, cổng trung gian Orthanc cùng module điều phối AI, dịch vụ kết quả AI và dịch vụ AI mô phỏng, kho
-nhãn, 3D Slicer 5.12.4 với module ICH Triage và OHIF 3.13.13 với extension ICH Triage; các ca CT-ICH được nạp vào PACS
+nghiên cứu, 3D Slicer 5.12.4 với module ICH Triage và OHIF 3.13.13 với extension ICH Triage; các ca CT-ICH được nạp vào PACS
 thay cho máy CT.
 Bảng~\ref{tab:poc-local} tổng hợp các lần kiểm chứng thực hiện ngày 03/12/2026. Do dịch vụ AI mô phỏng trả về
 chính mặt nạ tham chiếu của CT-ICH, các kết quả này kiểm chứng đường đi của dữ liệu và hành vi của các thành phần,
