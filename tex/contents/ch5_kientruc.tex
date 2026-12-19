@@ -1132,26 +1132,22 @@ lại, nhật ký thay đổi (\texttt{/changes}) nằm trong chỉ mục dùng 
 sự kiện. Từ các đặc điểm trên, ba quy tắc thiết kế được xác lập:
 
 \begin{enumerate}[leftmargin=1.2cm]
-\item \textbf{Ghi nhận tác vụ từ nhật ký thay đổi.} module điều phối AI đọc nhật ký thay đổi của cổng và lưu vị trí đã
-      đọc trong PostgreSQL, nên không bỏ sót ca nào đến trong lúc worker ngừng; mỗi lúc chỉ một worker làm việc
-      này (khoá advisory của PostgreSQL). Sự kiện chuỗi mới tạo một bản ghi trong bảng tác vụ, với khoá là Series
-      Instance UID, ở trạng thái ``đang tiếp nhận''. Bản ghi chuyển sang ``sẵn sàng'' khi PACS gửi thông báo
-      hình ảnh sẵn có (IAN) và cổng đã giữ đủ số hình ảnh trong thông báo; nếu không có IAN, sự kiện chuỗi ổn
-      định của Orthanc được dùng thay. Hai tín hiệu cho cùng một chuỗi chỉ tạo ra một bản ghi duy nhất. Một
-      tiến trình quét định kỳ chuyển sang trạng thái ``sẵn sàng'' mọi bản ghi không nhận thêm lát cắt mới trong
-      ba phút (giá trị mặc định), nhằm bảo đảm ca chụp vẫn được phân tích khi nút tiếp nhận gặp sự cố ngay sau
-      lát cắt cuối.
-\item \textbf{module điều phối AI được vận hành như một dịch vụ độc lập} tại mọi vị trí đặt cổng trung gian và nhận
-      tác vụ bằng câu lệnh \texttt{SELECT \ldots{} FOR UPDATE SKIP LOCKED} kèm thời hạn giữ; tác vụ của một
-      worker gặp sự cố được worker khác thực hiện lại khi hết thời hạn, và chỉ worker đang giữ thời hạn mới ghi
-      được kết quả. Việc thực hiện lại là an toàn vì UID của đối tượng SEG và SR chỉ phụ thuộc vào chuỗi hình
-      ảnh và phiên bản mô hình, nên chạy lại với cùng mô hình chỉ thay thế kết quả cũ.
-\item \textbf{Kết quả không phụ thuộc vào tác vụ của Orthanc.} Đối tượng SEG được gửi tới PACS bằng lệnh
-      C-STORE đồng bộ, rồi mới tới SR, để SR không bao giờ trỏ tới một SEG chưa có. Lần thử thất bại được
-      lặp lại sau 30 và 60 giây; sau ba lần, tác vụ chuyển sang trạng thái thất bại.
+\item \textbf{Ghi nhận tác vụ từ nhật ký thay đổi.} Module điều phối AI đọc nhật ký thay đổi của cổng và lưu
+      lại vị trí đã đọc, nên không bỏ sót ca nào đến trong lúc module ngừng hoạt động. Mỗi chuỗi hình ảnh ứng
+      với đúng một tác vụ, vì bảng tác vụ lấy Series Instance UID làm khoá duy nhất; nhiều tín hiệu cho cùng
+      một chuỗi vì vậy không sinh ra tác vụ trùng.
+\item \textbf{Module điều phối AI được vận hành như một dịch vụ độc lập} tại mọi vị trí đặt cổng trung gian.
+      Mỗi tác vụ được nhận kèm một thời hạn giữ, và chỉ bản sao đang giữ tác vụ mới được ghi kết quả; tác vụ
+      của một bản sao gặp sự cố được bản sao khác thực hiện lại khi hết thời hạn. Việc thực hiện lại là an
+      toàn vì UID của đối tượng SEG và SR chỉ phụ thuộc vào chuỗi hình ảnh và phiên bản mô hình, nên chạy lại
+      với cùng mô hình chỉ thay thế kết quả cũ.
+\item \textbf{Kết quả không phụ thuộc vào tác vụ của Orthanc.} Đối tượng SEG được gửi tới PACS trước, rồi mới
+      tới SR, để SR không bao giờ trỏ tới một SEG chưa có trên PACS. Lần gửi thất bại được thử lại vài lần
+      trước khi tác vụ chuyển sang trạng thái thất bại.
 \end{enumerate}
 
-Hình~\ref{fig:job-states} thể hiện các trạng thái của một tác vụ theo ba quy tắc trên.
+Hình~\ref{fig:job-states} thể hiện các trạng thái của một tác vụ theo ba quy tắc trên, cùng các tín hiệu
+đưa một tác vụ sang trạng thái sẵn sàng.
 
 \begin{figure}[H]
 \centering
@@ -1162,10 +1158,9 @@ Hình~\ref{fig:job-states} thể hiện các trạng thái của một tác vụ
 
 Mọi nút sử dụng chung một cấu hình. Các lần nâng cấp làm thay đổi lược đồ cơ sở dữ liệu của Orthanc đòi hỏi
 dừng toàn bộ các nút; trong khoảng thời gian đó, chức năng AI tạm ngừng trong khi hoạt động đọc hình ảnh không bị
-ảnh hưởng. Trong mã nguồn hiện tại, bảng tác vụ, thời hạn giữ và việc nhận tác vụ bằng \texttt{SKIP LOCKED}
-đã được hiện thực trong module điều phối AI, và trường hợp Orthanc khởi động lại trước sự kiện ổn định (tác vụ được
-tiến trình quét đưa sang ``sẵn sàng'') đã được kiểm chứng; cổng trung gian vẫn chạy một nút, nên chế độ
-nhiều nút của cổng chưa được kiểm chứng.
+ảnh hưởng. Bảng tác vụ và cơ chế thời hạn giữ đã được hiện thực, và trường hợp Orthanc khởi động lại trước
+khi chuỗi ổn định đã được kiểm chứng; cổng trung gian vẫn chạy một nút, nên chế độ nhiều nút của cổng chưa
+được kiểm chứng.
 
 \subsection{Hai phòng máy}
 
