@@ -51,3 +51,6 @@
 - Định nghĩa khoảng chờ ổn định của chuỗi hình ảnh tại Chương 2, nơi mô tả
   C-STORE, vì đây là hệ quả của việc giao thức không có thông điệp báo kết
   thúc chuỗi; các chương sau tham chiếu định nghĩa này.
+- Chuẩn hoá văn phong Mục 3.1.2 và phần mở đầu Chương 3 sang văn học thuật:
+  loại các thành ngữ và cách diễn đạt khẩu ngữ, nêu lý do đề tài không hiện
+  thực DICOM UPS của AIW-I.

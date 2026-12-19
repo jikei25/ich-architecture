@@ -398,8 +398,8 @@ xử lý dữ liệu.
       trữ và do PACS điều khiển bằng quy tắc xuất dữ liệu.
 \item \textbf{Máy chủ suy luận không truy cập PACS; kết quả AI được lưu trữ vào PACS qua cổng trung gian AI.} Máy chủ
       suy luận vận hành mã nguồn và thư viện học máy được cập nhật thường xuyên, do đó có mức rủi ro bảo mật cao
-      hơn PACS. Nếu máy chủ này có quyền truy cập PACS, một sự cố bảo mật tại máy chủ suy luận sẽ mở đường tới toàn
-      bộ kho hình ảnh định danh. Vì vậy, máy chủ suy luận không có tài khoản trên PACS, không chủ động mở kết nối và
+      hơn PACS. Nếu máy chủ này có quyền truy cập PACS, một sự cố bảo mật tại máy chủ suy luận sẽ cho phép kẻ tấn
+      công tiếp cận toàn bộ kho hình ảnh định danh. Vì vậy, máy chủ suy luận không có tài khoản trên PACS, không chủ động mở kết nối và
       chỉ trả lời yêu cầu của cổng trung gian AI; kết quả được cổng lưu trữ vào PACS qua một AE chỉ cho phép lưu,
       theo nguyên tắc P3. Hợp đồng ``thể tích NIfTI vào, mặt nạ ra'' cũng làm máy chủ suy luận độc lập với DICOM, nhờ đó thiết kế giữ nguyên khi máy chủ được đặt ngoài bệnh viện
       ở Kịch bản 2. Đổi lại, kết quả AI phải qua thêm một chặng truyền; chặng này nằm trong cùng phòng máy và không nằm trên
