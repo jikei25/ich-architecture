@@ -14,10 +14,10 @@
 }
 % \apart[opts]{name}{x}{y}{w}{h}{title}{subtitle lines}
 \newcommand{\apart}[8][]{\node[part, minimum width=#5*0.15mm, minimum height=#6*0.15mm, #1] (#2) at ({#3+#5/2},{#4+#6/2})
-  {{\scriptsize\bfseries #7}\\[-1pt]{\tiny\color{black!70}\begin{tabular}{@{}c@{}}#8\end{tabular}}};}
+  {{\scriptsize\bfseries #7}\\[-1pt]{\tiny\color{black!70}\begin{tabular}[t]{@{}c@{}}#8\end{tabular}}};}
 % \acyl[opts]{name}{x}{y}{w}{h}{title}{subtitle lines}
 \newcommand{\acyl}[8][]{\node[cyl, minimum width=#5*0.15mm, minimum height=#6*0.15mm, #1] (#2) at ({#3+#5/2},{#4+#6/2})
-  {{\scriptsize\bfseries #7}\\[-1pt]{\tiny\color{black!70}\begin{tabular}{@{}c@{}}#8\end{tabular}}};}
+  {{\scriptsize\bfseries #7}\\[-1pt]{\tiny\color{black!70}\begin{tabular}[t]{@{}c@{}}#8\end{tabular}}};}
 \newcommand{\astep}[3]{\node[sb] at (#1,#2) {#3};}
 \newcommand{\albl}[3]{\node[alb] at (#1,#2) {#3};}
 \newcommand{\atag}[3]{\node[tagx] at (#1,#2) {#3};}

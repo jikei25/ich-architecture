@@ -33,11 +33,11 @@ VLAN & Mạng LAN ảo; vùng mạng tách biệt. \\
 VNA & Vendor Neutral Archive; kho hình ảnh trung lập nhà cung cấp. \\
 \midrule
 \multicolumn{2}{@{}l}{\textit{Thuật ngữ của đề tài}} \\
-Cổng trung gian (gateway) & Máy chủ Orthanc nhận bản sao ca chụp do PACS đẩy sang; là cửa duy nhất giữa vùng lâm sàng và vùng AI. \\
-AI worker & Thành phần do đề tài phát triển, vận hành cùng cổng trung gian: nhận tác vụ, chuyển DICOM sang NIfTI, gọi mô hình, dựng SEG và SR. \\
+Cổng trung gian AI (AI Gateway) & Máy chủ Orthanc nhận bản sao ca chụp do PACS đẩy sang; là cửa duy nhất giữa vùng lâm sàng và vùng AI. \\
+Module điều phối AI (module điều phối AI) & Thành phần do đề tài phát triển, vận hành trong cổng trung gian AI: theo dõi chuỗi hình ảnh mới, quản lý tác vụ, chuyển DICOM sang NIfTI, gọi máy chủ suy luận, chuyển mặt nạ thành SEG và SR. \\
 \texttt{hemorrhage\_\allowbreak approved} & Mô hình đã được duyệt, chạy cho mọi ca, không bao giờ huấn luyện lại tại chỗ. \\
 \texttt{hemorrhage\_dev} & Mô hình phục vụ gán nhãn, học chủ động và huấn luyện; không bao giờ chạy trên ca của bệnh nhân. \\
-Kho nhãn (label store) & Máy chủ Orthanc riêng thuộc vùng nghiên cứu, chứa CT đã khử định danh và mọi phiên bản nhãn, mỗi nhãn có trạng thái và người tạo. \\
+Kho nghiên cứu (label store) & Máy chủ Orthanc riêng thuộc vùng nghiên cứu, chứa CT đã khử định danh và mọi phiên bản nhãn, mỗi nhãn có trạng thái và người tạo. \\
 Bản nháp (draft) & Mặt nạ của mô hình đã duyệt, dùng làm điểm xuất phát cho người gán nhãn. \\
 Registry & Kho phiên bản mô hình; chỉ phiên bản đã được duyệt mới phục vụ suy luận. \\
 Nhiễu nhãn (label noise) & Nhãn huấn luyện sai hoặc mâu thuẫn, chẳng hạn cùng một ca có nhiều mặt nạ khác nhau trong tập huấn luyện. \\

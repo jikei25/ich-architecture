@@ -4,7 +4,7 @@
 \begin{document}
 \begin{tikzpicture}[w/.style={box, minimum width=52mm, minimum height=14mm}]
 \node[w] (slicer) at (0,0) {\twol{3D Slicer 5.12}{DICOM, SEG/SR, Segment Editor}};
-\node[w, line width=1.1pt] (module) at (0,-36mm) {\twol{Mô-đun ICH Triage}{Python; worklist và bảng kết quả AI}};
+\node[w, line width=1.1pt] (module) at (0,-36mm) {\twol{Module ICH Triage}{Python; worklist và bảng kết quả AI}};
 \node[draw, dashed, rounded corners=3pt, line width=0.6pt, fit=(slicer)(module), inner xsep=6mm, inner ysep=9mm,
       label={[font=\sffamily\bfseries\small, anchor=north west, xshift=2mm, yshift=-1.5mm]north west:Máy trạm của bác sĩ (cài đặt cục bộ)}] (ws) {};
 \node[w] (pacs) at (110mm,0) {\twol{PACS (dcm4chee)}{DICOMweb}};

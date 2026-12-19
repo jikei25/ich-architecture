@@ -108,7 +108,7 @@ huấn luyện. Một mô hình huấn luyện trên dữ liệu RSNA 2019 có �
 và độ đặc hiệu của một giải pháp học sâu thay đổi từ 47,5\% lên 74,0\% chỉ do khác biệt về kích thước ma
 trận hình ảnh \cite{pap_takala2026}. Ngoài ra, ở tỷ lệ hiện mắc thấp, ngay cả một mô hình có độ đặc hiệu cao
 vẫn có giá trị tiên đoán dương hạn chế \cite{aip_voter2021}. Do đó, phần mềm cần cung cấp ba chức năng:
-chạy mô hình ở chế độ ẩn (shadow mode) trên dữ liệu của bệnh viện trước khi hiển thị kết quả cho bác sĩ,
+chạy mô hình ở chế độ im lặng (shadow mode) trên dữ liệu của bệnh viện trước khi hiển thị kết quả cho bác sĩ,
 cho phép điều chỉnh ngưỡng theo từng cơ sở, và ghi nhận phản hồi của bác sĩ về từng kết quả để theo dõi
 hiệu năng theo thời gian.
 
@@ -161,15 +161,17 @@ Các phương pháp được đánh giá theo năm tiêu chí xuất phát từ 
 Dựa trên các tiêu chí trên, nền tảng lựa chọn kết hợp các phương pháp sau.
 
 Về phương thức tích hợp, nền tảng sử dụng \textbf{định tuyến DICOM qua một cổng trung gian}. PACS tự động
-gửi bản sao ca chụp sang cổng trung gian; cổng trung gian chuyển ca chụp thành thể tích NIfTI, gọi máy chủ
-suy luận và gửi kết quả trở lại PACS. Phương thức này đáp ứng C1 và C3 với chi phí thấp nhất, vì không đòi
-hỏi thay đổi PACS hoặc máy chụp. Cổng trung gian đảm nhận một phần vai trò của nền tảng điều phối, gồm hàng
-đợi tác vụ, quản lý phiên bản mô hình đã phê duyệt và ghi nhật ký, nhưng không xây dựng đầy đủ một nền tảng
-điều phối đa mô hình, vì đề tài chỉ hướng tới một bài toán.
+gửi bản sao ca chụp sang cổng trung gian; một dịch vụ đi kèm cổng (module điều phối AI) chuyển ca chụp thành thể tích
+NIfTI, gọi máy chủ suy luận và gửi kết quả trở lại PACS. Phương thức này đáp ứng C1 và C3 với chi phí thấp
+nhất, vì không đòi hỏi thay đổi PACS hoặc máy chụp. Cổng trung gian và module điều phối AI đảm nhận một phần vai trò
+của nền tảng điều phối, gồm hàng đợi tác vụ, quản lý phiên bản mô hình đã phê duyệt và ghi nhật ký, nhưng
+không xây dựng đầy đủ một nền tảng điều phối đa mô hình, vì đề tài chỉ hướng tới một bài toán. Tác vụ suy
+luận được tạo ngay khi chuỗi hình ảnh nhận đủ, không chờ bác sĩ mở ca, qua đó phục vụ C2.
 
 Về dạng đầu ra, nền tảng lựa chọn \textbf{mặt nạ phân đoạn theo phân nhóm}. Mọi thông tin còn lại được suy
 ra từ mặt nạ, bao gồm thể tích của từng phân nhóm, cờ ưu tiên và lớp phủ hiển thị. Mặt nạ được lưu vào PACS
-dưới dạng DICOM SEG và các phép đo dưới dạng DICOM SR, phù hợp với hồ sơ IHE AIR \cite{iheair}. Lựa chọn
+dưới dạng DICOM SEG và các phép đo dưới dạng DICOM SR, phù hợp với hồ sơ IHE AIR \cite{iheair}; ca âm tính
+chỉ có SR, vì không có vùng nào để hiển thị. Lựa chọn
 này đáp ứng C3 và C5: bác sĩ quan sát được chính vùng mà hệ thống xác định là xuất huyết, và người gán nhãn
 có thể hiệu chỉnh trực tiếp mặt nạ đó.
 
@@ -178,11 +180,12 @@ phủ có thể bật, tắt} trên viewer; thông báo chủ động được �
 về tỷ lệ dương tính giả tại bệnh viện.
 
 Về vị trí thực thi, nền tảng hỗ trợ \textbf{cả tại chỗ và lai}, tương ứng với Kịch bản 1 và Kịch bản 2
-(Mục~\ref{sec:scenarios}). Trong phương thức lai, việc khử định danh được thực hiện tại cổng trung gian
-trong bệnh viện (Mục~\ref{sec:archdeid}), qua đó đáp ứng C4.
+(Mục~\ref{sec:scenarios}). Trong phương thức lai, việc khử định danh được thực hiện tại ranh giới bệnh
+viện, do module điều phối AI điều phối qua cổng trung gian (Mục~\ref{sec:archdeid}), qua đó đáp ứng C4. Thực thi tại
+chỗ cho độ trễ thấp nhất; ở phương thức lai, việc đạt C2 còn phụ thuộc đường truyền tới cơ sở đặt GPU.
 
 Về cơ chế cải tiến, nền tảng áp dụng \textbf{vòng phản hồi có con người tham gia} dựa trên MONAI Label và
-3D Slicer, với kho nhãn có quản lý phiên bản và bước phê duyệt trước khi một mô hình mới được dùng cho
+3D Slicer, với kho nghiên cứu có quản lý phiên bản và bước phê duyệt trước khi một mô hình mới được dùng cho
 suy luận lâm sàng (Mục~\ref{sec:slicer-monai}). Lựa chọn này đáp ứng C5.
 
 Nền tảng không ràng buộc vào một kiến trúc mạng cụ thể. Mô hình chỉ cần nhận một thể tích NIfTI và trả về
@@ -199,9 +202,9 @@ hình thuộc phạm vi của giai đoạn 2.
 \textbf{Rủi ro} & \textbf{Biện pháp giảm thiểu} \\
 \midrule
 Viewer của bệnh viện không hiển thị được DICOM SEG & Dùng 3D Slicer làm trạm đọc (Mục~\ref{sec:viewer-choice}); bổ sung hình ảnh chụp thứ cấp khi cần tương thích với viewer cũ \\
-Hiệu năng giảm trên máy chụp và phác đồ của bệnh viện & Chạy ở chế độ ẩn trước khi hiển thị; điều chỉnh ngưỡng theo từng cơ sở \\
+Hiệu năng giảm trên máy chụp và phác đồ của bệnh viện & Chạy ở chế độ im lặng trước khi hiển thị; điều chỉnh ngưỡng theo từng cơ sở \\
 Mệt mỏi vì cảnh báo do dương tính giả & Chỉ sắp xếp lại worklist, chưa gửi thông báo chủ động; ngưỡng được tinh chỉnh theo giá trị tiên đoán dương tại chỗ \\
-Thiên lệch tự động hoá khi bác sĩ dựa vào kết quả AI & Lớp phủ không tự hiển thị; trước khi hiển thị, hỏi bác sĩ đã tự đọc ca chụp hay chưa và ghi nhật ký; kết quả được ghi rõ là chưa xác nhận, kèm tên và phiên bản mô hình (Mục~\ref{sec:reading-flow}) \\
+Thiên lệch tự động hoá khi bác sĩ dựa vào kết quả AI & Lớp phủ không tự hiển thị; trước khi hiển thị, yêu cầu bác sĩ xác nhận đã đọc độc lập ca chụp hay chưa và ghi câu trả lời vào nhật ký; kết quả được ghi rõ là chưa xác nhận, kèm tên và phiên bản mô hình (Mục~\ref{sec:reading-flow}) \\
 Mô hình mới làm giảm chất lượng kết quả & Mô hình chỉ được dùng cho suy luận lâm sàng sau khi được phê duyệt; mỗi kết quả truy vết được về phiên bản mô hình \\
 \bottomrule
 \end{tabularx}

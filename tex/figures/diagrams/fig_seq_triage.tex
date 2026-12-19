@@ -9,26 +9,41 @@
 \tikzset{inststyle/.style={rectangle, draw, rounded corners=2pt, line width=0.6pt, fill=white, align=center,
          minimum height=11mm, inner xsep=2mm}}
 \newinst{pacs}{\twol{PACS}{dcm4chee}}
-\newinst[2.9]{gw}{\twol{Cổng trung gian}{Orthanc}}
-\newinst[2.9]{wrk}{\twol{AI worker}{plugin của cổng}}
-\newinst[2.9]{inf}{\twol{Máy chủ suy luận}{\texttt{hemorrhage\_approved}}}
-\newinst[2.9]{his}{\twol{HIS/RIS}{worklist}}
-\newinst[2.9]{view}{\twol{Viewer}{3D Slicer và ICH Triage}}
+\newinst[2.3]{gw}{\twol{Cổng trung gian}{Orthanc}}
+\newinst[2.3]{wrk}{\twol{Module điều phối AI}{dịch vụ cạnh cổng}}
+\newinst[2.3]{inf}{\twol{Máy chủ suy luận}{\texttt{hemorrhage\_approved}}}
+\newinst[2.3]{his}{\twol{HIS/RIS}{worklist}}
+\newinst[2.3]{api}{\twol{Dịch vụ}{kết quả AI}}
+\newinst[2.3]{view}{\twol{Viewer}{3D Slicer và ICH Triage}}
 
 \mess{pacs}{2.1 · C-STORE chuỗi CT theo quy tắc xuất}{gw}
-\begin{callself}{gw}{chuỗi ổn định: không còn hình ảnh mới}{}
+\mess{wrk}{đọc nhật ký thay đổi qua REST}{gw}
+\mess{gw}{2.2 · chuỗi mới; chuỗi ổn định}{wrk}
+\begin{callself}{wrk}{ghi tác vụ, khoá theo Series UID}{}
 \end{callself}
-\mess{gw}{2.2 · sự kiện chuỗi đầy đủ; ghi tác vụ, khoá theo series}{wrk}
-\mess{wrk}{đọc chuỗi hình ảnh qua DICOMweb}{gw}
+\mess{pacs}{IAN: số hình ảnh của chuỗi}{wrk}
+\begin{callself}{wrk}{sẵn sàng: đủ hình ảnh theo IAN, chuỗi ổn định hoặc quét định kỳ}{}
+\end{callself}
+\mess{wrk}{đọc lát cắt qua REST của Orthanc}{gw}
 \begin{callself}{wrk}{dựng thể tích NIfTI}{}
 \end{callself}
 \mess{wrk}{2.3 · POST /infer: thể tích NIfTI}{inf}
 \mess{inf}{mặt nạ cùng lưới và phiên bản mô hình}{wrk}
-\begin{callself}{wrk}{kiểm tra lưới; suy ra cờ ưu tiên}{}
+\begin{callself}{wrk}{kiểm tra lưới; tính thể tích}{}
 \end{callself}
-\mess{wrk}{2.4 · cờ ưu tiên qua HL7 ORU hoặc FHIR}{his}
 \mess{wrk}{2.4 · SEG và SR qua cổng, C-STORE tới AE AI_RESULTS}{pacs}
-\mess{wrk}{cờ ưu tiên và trạng thái AI cho worklist}{view}
+\mess{wrk}{2.5 · cờ ưu tiên qua HL7 ORU hoặc FHIR}{his}
+\mess{wrk}{ghi kết quả vào bảng tác vụ; NOTIFY}{api}
+\begin{callself}{api}{suy ra cờ ưu tiên}{}
+\end{callself}
+\mess{api}{2.5 · SSE: kết quả và cờ ưu tiên}{view}
 \mess{pacs}{SEG có sẵn khi mở ca nhưng không tự hiển thị}{view}
+\begin{callself}{view}{CRITICAL lên đầu worklist, báo động}{}
+\end{callself}
+\mess{view}{mở ca: WADO-RS chuỗi CT, SR và SEG}{pacs}
+\mess{view}{1.5 · khi hiệu chỉnh: STOW-RS SEG đã sửa}{pacs}
+\mess{view}{1.5 · đánh giá: xác nhận, hiệu chỉnh hoặc bác bỏ}{api}
+\begin{callself}{api}{lý do bác bỏ: không có hoặc bỏ sót xuất huyết}{}
+\end{callself}
 \end{sequencediagram}
 \end{document}
