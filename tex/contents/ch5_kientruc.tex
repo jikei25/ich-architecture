@@ -1498,15 +1498,15 @@ PACS dưới dạng DICOM SEG và SR chuẩn.
 
 \textbf{Viewer web bổ sung.} Đề tài triển khai thêm OHIF với extension ICH Triage để bác sĩ đọc ca và ghi nhận đánh
 giá bằng trình duyệt mà không cần cài đặt phần mềm, với cùng quy trình đọc độc lập và cùng dịch vụ kết quả AI như
-module của 3D Slicer. Chức năng hiệu chỉnh mặt nạ chỉ có trên 3D Slicer vì hai lý do: bộ công cụ hiệu chỉnh của OHIF
-hạn chế hơn Segment Editor, và mọi bản hiệu chỉnh đi qua một công cụ duy nhất thì luôn mang các thuộc tính mà cổng
-trung gian dùng để chuyển bản hiệu chỉnh sang kho nghiên cứu. Cái giá của lựa chọn này là OHIF phải được biên dịch
+module của 3D Slicer. Chức năng hiệu chỉnh mặt nạ chỉ có trên 3D Slicer vì hai lý do. Bộ công cụ hiệu chỉnh của OHIF
+hạn chế hơn Segment Editor. Ngoài ra, khi mọi bản hiệu chỉnh đều được tạo bởi một công cụ duy nhất, bản nào
+cũng mang đủ các thuộc tính mà cổng trung gian dùng để chuyển nó sang kho nghiên cứu. Cái giá của lựa chọn này là OHIF phải được biên dịch
 lại cùng extension mỗi khi nâng phiên bản, do OHIF chỉ nạp được thành phần giao diện đã biên dịch cùng ứng dụng.
 
 \subsection{Khối AI (D11)}
 
-Khối AI phải chạy tự động trên mọi ca CT ngay khi chuỗi hình ảnh đủ hình ảnh, trước khi bác sĩ mở ca chụp, đồng thời phải hỗ
-trợ vòng gán nhãn và huấn luyện lại trên dữ liệu đã khử định danh (Bảng~\ref{tab:d11}).
+Khối AI phải chạy tự động trên mọi ca CT ngay khi chuỗi đã nhận đủ lát cắt, trước khi bác sĩ mở ca chụp,
+đồng thời phải hỗ trợ vòng gán nhãn và huấn luyện lại trên dữ liệu đã khử định danh (Bảng~\ref{tab:d11}).
 
 \begin{table}[H]
 \centering
@@ -1552,7 +1552,7 @@ viện không thể bố trí GPU huấn luyện; các điều kiện tiên quy�
 \label{sec:slicer-monai}
 
 Theo định hướng của giảng viên hướng dẫn, đề tài sử dụng 3D Slicer thay cho việc tự xây dựng viewer, và
-sử dụng MONAI cho các khối AI. Mục này trình bày vị trí của hai công cụ trong kiến trúc. Các chức năng của
+sử dụng MONAI cho các khối AI. Các chức năng của
 module ICH Triage trên 3D Slicer đã được kiểm chứng trên môi trường cục bộ với dịch vụ AI mô phỏng
 (Mục~\ref{sec:poc-local}) nhưng chưa được kiểm chứng với bác sĩ; nội dung về MONAI Label đã được
 kiểm chứng sơ bộ (Mục~\ref{sec:poc}).
@@ -1682,9 +1682,10 @@ hiệu chỉnh diễn ra trên máy trạm của người gán nhãn; khi chức
 chuyển mặt nạ thành đối tượng SEG, ghi vào kho nghiên cứu như một phiên bản mới và gán trạng thái chưa
 duyệt. Slicer không giao tiếp trực tiếp với kho nghiên cứu, do đó máy trạm của người gán nhãn không lưu thông tin
 xác thực của Orthanc và mọi lần lưu đều được gắn trạng thái. MONAI Label hầu như không lưu giữ trạng thái:
-bản chính của dữ liệu và nhãn nằm tại Orthanc, bản chính của mô hình nằm tại registry. Vì vậy, máy chủ suy
-luận có thể được vận hành với nhiều bản song song, trong khi máy chủ nghiên cứu chỉ được vận hành một bản,
-do hai bản đồng thời có thể giao trùng một ca cho hai người gán nhãn và thực hiện huấn luyện tại hai nơi.
+bản chính của dữ liệu và nhãn nằm tại Orthanc, bản chính của mô hình nằm tại registry. Nhờ đó máy chủ suy
+luận có thể được vận hành với nhiều bản song song. Máy chủ nghiên cứu thì ngược lại, chỉ được vận hành một
+bản, vì việc chọn ca kế tiếp và việc khởi động huấn luyện đều không có cơ chế khoá, nên hai bản đồng thời
+có thể giao trùng một ca cho hai người gán nhãn và thực hiện huấn luyện tại hai nơi.
 
 \subsection{Kho nghiên cứu và vòng cải tiến mô hình}
 
