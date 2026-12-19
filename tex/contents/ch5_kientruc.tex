@@ -113,9 +113,9 @@ kịch bản: P1 cụ thể hoá NFR2, P2 cụ thể hoá NFR7, P3 cụ thể ho
 và FR6, P5 cụ thể hoá NFR3, và P6 cụ thể hoá FR7 cùng yêu cầu L7.
 
 \textbf{P1. Luồng lâm sàng không phụ thuộc AI.} Đường đi của hình ảnh từ máy CT tới kho lưu trữ
-và tới viewer không đi qua bất kỳ thành phần AI nào, vì mỗi thành phần đặt trên đường chẩn đoán
-đồng thời là một điểm có thể làm gián đoạn việc đọc, trong khi tầng AI phụ thuộc vào GPU và một mô hình
-chưa được kiểm định lâm sàng. Tầng AI chỉ nhận một bản sao \emph{sau} khi hình ảnh đã được lưu trữ
+và tới viewer không đi qua bất kỳ thành phần AI nào. Lý do là mỗi thành phần đặt trên đường chẩn đoán
+đồng thời là một điểm có thể làm gián đoạn việc đọc, mà tầng AI lại phụ thuộc vào GPU và vào một mô hình
+chưa được kiểm định lâm sàng, tức hai yếu tố kém tin cậy hơn phần còn lại của hệ thống. Tầng AI chỉ nhận một bản sao \emph{sau} khi hình ảnh đã được lưu trữ
 an toàn; do đó, khi toàn bộ tầng AI ngừng hoạt động, hệ thống chỉ suy giảm về mức của một PACS
 thông thường và bác sĩ vẫn đọc hình ảnh theo thứ tự thông thường.
 
@@ -965,7 +965,9 @@ D1--D12 (Mục~\ref{sec:decisions}).
       cho cơ sở dữ liệu và cho file hình ảnh trong năm đầu; sau một năm, file hình ảnh chỉ còn
       trên lớp Archive (Mục~\ref{sec:tiering}). Cấu hình LDAP của PACS không nằm trong cơ sở dữ
       liệu, nên được xuất định kỳ ra file LDIF (\texttt{slapcat}) và sao chép lên đám mây cùng đường với
-      file hình ảnh; nếu không, mất thư mục LDAP đồng nghĩa với dựng lại cấu hình PACS bằng tay.
+      file hình ảnh. Nếu thiếu bản xuất này, việc khôi phục cơ sở dữ liệu và file hình ảnh vẫn chưa đưa
+      PACS trở lại hoạt động, vì toàn bộ khai báo thiết bị, AE Title và quy tắc định tuyến phải được
+      nhập lại bằng tay.
 \item \textbf{Bất biến.} Bản sao lưu và nhật ký truy vết trên đám mây được khoá ghi
       một lần (Object Lock) trong suốt thời hạn lưu trữ, để cả người vận hành lẫn mã
       độc đều không sửa hay xoá được trước hạn. Với bản sao lưu cơ sở dữ liệu, thời hạn khoá
@@ -1515,9 +1517,10 @@ Công sức phát triển & Một ứng dụng & Một ứng dụng & Cao & Th�
 \label{tab:d11}
 \end{table}
 
-MONAI Label vận hành thành hai máy chủ được lựa chọn \cite{monailabel}, vì một ứng dụng duy nhất phục vụ được cả suy
-luận tự động lẫn vòng gán nhãn, trong khi việc tách thành hai máy chủ bảo đảm dữ liệu còn định danh và người gán nhãn
-không bao giờ cùng xuất hiện trong một tiến trình (Mục~\ref{sec:slicer-monai}). MONAIAuto3DSeg bị loại vì mô hình chỉ
+Phương án được chọn là MONAI Label vận hành thành hai máy chủ \cite{monailabel}, vì hai lý do. Thứ nhất, một
+ứng dụng duy nhất phục vụ được cả suy luận tự động lẫn vòng gán nhãn, nên không phải duy trì hai mã nguồn.
+Thứ hai, việc tách thành hai máy chủ bảo đảm dữ liệu còn định danh và người gán nhãn không bao giờ cùng xuất
+hiện trong một tiến trình (Mục~\ref{sec:slicer-monai}). MONAIAuto3DSeg bị loại vì mô hình chỉ
 chạy khi bác sĩ đã mở ca chụp, do đó không đáp ứng được chức năng phân loại ưu tiên. MONAI Deploy App SDK kết hợp NVIDIA
 Triton phù hợp hơn cho môi trường vận hành chính thức nhưng vượt quá phạm vi của đề tài; hướng chuyển đổi này không ảnh
 hưởng tới các tầng khác nhờ hợp đồng dữ liệu tại Mục~\ref{sec:aicontract}.
@@ -1766,10 +1769,10 @@ Bộ đệm của máy chủ nghiên cứu và máy trạm & Tuỳ máy & Đĩa 
 \end{table}
 
 Theo quyết định D12 (đề xuất), máy chủ nghiên cứu, kho nghiên cứu, registry và quy trình phê duyệt mô hình đều được
-đặt tại bệnh viện, trong vùng mạng 40. Nếu sau này máy chủ nghiên cứu phải được chuyển tới cơ sở của nhóm AI do
-bệnh viện không thể bố trí GPU huấn luyện, thì trước khi áp dụng với dữ liệu thực cần có thoả thuận chia sẻ dữ liệu
-theo Nghị định 356/2025/NĐ-CP, một kết nối VPN chỉ mở vùng mạng 40, và bước xoá vùng khuôn mặt trên hình ảnh CT
-(Mục~\ref{sec:deid}).
+đặt tại bệnh viện, trong vùng mạng 40. Bệnh viện có thể không bố trí được GPU huấn luyện, khi đó máy chủ nghiên cứu phải chuyển
+tới cơ sở của nhóm AI. Phương án này đòi hỏi ba điều kiện trước khi áp dụng với dữ liệu thực: thoả thuận chia
+sẻ dữ liệu theo Nghị định 356/2025/NĐ-CP, một kết nối VPN chỉ mở vùng mạng 40, và bước xoá vùng khuôn mặt
+trên hình ảnh CT (Mục~\ref{sec:deid}).
 
 % ---------------------------------------------------------------------------
 \section{Kịch bản triển khai}
