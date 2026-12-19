@@ -67,7 +67,7 @@ này, bao gồm các yêu cầu sau:
 
 Giai đoạn 2 (Đồ án tốt nghiệp) bao gồm hiện thực giải pháp phần mềm và các phương pháp dự đoán đã
 được chọn lọc, thiết lập môi trường và kịch bản đánh giá, tiến hành đánh giá thực nghiệm, phân tích
-kết quả và đề xuất phương pháp cải tiến. Một phần nền tảng cho giai đoạn này, gồm môi trường staging
+kết quả và đề xuất phương pháp cải tiến. Một phần nền tảng cho giai đoạn này, bao gồm môi trường staging
 và các nguyên mẫu kiểm chứng kiến trúc, đã được thực hiện trước và được trình bày tại
 Mục~\ref{sec:poc}.
 
@@ -118,12 +118,12 @@ giai đoạn 2.
 \begin{itemize}
 \item \textbf{Báo cáo này}, trình bày các nội dung khảo sát, phân tích và kiến trúc đề xuất.
 \item \textbf{Tài liệu kiến trúc trực tuyến},
-      gồm sơ đồ kiến trúc tương tác cho hai kịch bản triển khai, sơ đồ tuần tự, bảng quyết định D1--D12
+      bao gồm sơ đồ kiến trúc tương tác cho hai kịch bản triển khai, sơ đồ tuần tự, bảng quyết định D1--D12
       và báo cáo đánh giá việc sử dụng 3D Slicer cùng MONAI.
-\item \textbf{Môi trường staging}, gồm năm nhóm dịch vụ được triển khai bằng
+\item \textbf{Môi trường staging}, bao gồm năm nhóm dịch vụ được triển khai bằng
       Docker Compose (PACS, cổng trung gian, cơ sở dữ liệu, lưu trữ đối tượng và vùng nghiên cứu), cùng
       công cụ nạp dữ liệu CT-ICH vào PACS.
-\item \textbf{Các nguyên mẫu kiểm chứng}, gồm module điều phối AI chạy cạnh cổng trung gian Orthanc (chuyển đổi DICOM sang
+\item \textbf{Các nguyên mẫu kiểm chứng}, bao gồm module điều phối AI chạy cạnh cổng trung gian Orthanc (chuyển đổi DICOM sang
       NIfTI, chuyển đổi mặt nạ sang DICOM SEG và SR, khử định danh), ứng dụng MONAI Label vận hành dưới dạng hai
       máy chủ, kho nghiên cứu có quản lý phiên bản và kho mô hình có bước phê duyệt.
 \end{itemize}
@@ -143,7 +143,7 @@ soạn và rà soát báo cáo được cả nhóm cùng thực hiện.
 \textbf{Thành viên} & \textbf{Mảng phụ trách chính} & \textbf{Nội dung phối hợp} \\
 \midrule
 Lê Phan Khải Vinh -- 2313914 & Kiến trúc tổng thể, phân vùng mạng, lưu trữ bền, tính sẵn sàng cao và các kịch bản triển khai (Chương~\ref{chap:architecture}); môi trường staging và nguyên mẫu tiếp nhận, định tuyến & Tích hợp cổng trung gian với khối AI; tổng hợp báo cáo \\
-Nguyễn Khắc Khánh Huy -- 2311186 & Khảo sát và lựa chọn phương pháp phần mềm (Chương~\ref{chap:methods}); khối AI gồm hai máy chủ MONAI Label, kho nghiên cứu, registry và vị trí của 3D Slicer; nguyên mẫu MONAI Label & Hợp đồng dữ liệu của tầng AI; phối hợp với nhóm AI \\
+Nguyễn Khắc Khánh Huy -- 2311186 & Khảo sát và lựa chọn phương pháp phần mềm (Chương~\ref{chap:methods}); khối AI bao gồm hai máy chủ MONAI Label, kho nghiên cứu, registry và vị trí của 3D Slicer; nguyên mẫu MONAI Label & Hợp đồng dữ liệu của tầng AI; phối hợp với nhóm AI \\
 Phạm Nguyễn Gia Khang -- 2311464 & Cơ sở lý thuyết (Chương~\ref{chap:theory}); khảo sát giải pháp phần mềm và phần mềm AI thương mại, ngữ cảnh bệnh viện và khung pháp lý (Chương~\ref{chap:solutions}); quy trình khử định danh & Yêu cầu pháp lý L1--L8 và đối chiếu với kiến trúc an toàn thông tin \\
 \bottomrule
 \end{tabularx}

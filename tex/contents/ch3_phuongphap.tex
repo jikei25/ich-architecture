@@ -9,7 +9,7 @@ huấn luyện mô hình AI không thuộc phạm vi của chương; phạm vi c
 phương thức tích hợp AI vào quy trình đọc hình ảnh cùng các hồ sơ IHE liên quan, các phương thức trình bày kết quả,
 các vị trí thực thi suy luận, cơ chế cải tiến mô hình, cơ chế kiểm định cục bộ và giám sát sau triển khai, và kết
 thúc bằng một bảng so sánh tổng hợp. Mục~\ref{sec:selection} xác lập năm tiêu chí lựa chọn C1--C5, trình bày tổ
-hợp phương pháp được lựa chọn cho nền tảng và các rủi ro kèm biện pháp giảm thiểu.
+hợp phương pháp được lựa chọn cho nền tảng, cùng các rủi ro và biện pháp giảm thiểu tương ứng.
 
 \section{Khảo sát các phương pháp phần mềm hỗ trợ chẩn đoán}
 \label{sec:methods}
@@ -35,7 +35,7 @@ Vì vậy đề tài chọn phân đoạn làm dạng đầu ra của khối AI.
 Giá trị lâm sàng của một mô hình phụ thuộc không chỉ vào độ chính xác của mô hình, mà còn vào hai điều
 kiện của khâu tích hợp: kết quả phải sẵn sàng trước thời điểm bác sĩ bắt đầu đọc ca chụp, và phải hiện
 diện trong chính hệ thống mà bác sĩ sử dụng để đọc. Hai điều kiện này được quyết định bởi hai thuộc tính
-của từng phương thức tích hợp, gồm chủ thể khởi tạo việc suy luận và hệ thống tiếp nhận kết quả. Bốn
+của từng phương thức tích hợp, bao gồm chủ thể khởi tạo việc suy luận và hệ thống tiếp nhận kết quả. Bốn
 phương thức dưới đây được trình bày theo mức độ gắn kết tăng dần với quy trình đọc sẵn có của bệnh viện.
 
 \begin{description}[leftmargin=0.8cm,style=nextline]
@@ -54,11 +54,12 @@ phương thức dưới đây được trình bày theo mức độ gắn kết 
       giao thức DICOM, và kết quả được trả về PACS dưới dạng đối tượng DICOM. Do cả hai chiều truyền đều
       sử dụng giao thức mà mọi hệ thống chẩn đoán hình ảnh đều hỗ trợ, phương thức này không đòi hỏi giao
       diện riêng của bất kỳ nhà cung cấp nào. Sohn và cộng sự đã hiện thực phương thức này bằng một máy
-      chủ DICOM kèm GPU đặt trong mạng nội bộ của một bệnh viện, với lược đồ tích hợp độc lập với hệ thống
+      chủ DICOM được trang bị GPU, đặt trong mạng nội bộ của một bệnh viện, với lược đồ tích hợp độc lập với hệ thống
       công nghệ thông tin của bệnh viện và độc lập với framework học máy, đồng thời cho phép nạp mô hình
-      mới mà không phải sửa đổi hạ tầng. Nhóm tác giả đánh giá tiến cứu trên 100 ca chụp nhũ ảnh số hoá
-      với một mô hình phân loại mật độ mô tuyến vú và kết luận rằng mô hình được triển khai mà không làm
-      gián đoạn quy trình đọc hiện có; hai thành phần chiếm tỷ trọng lớn nhất trong độ trễ đo được là thời
+      mới mà không phải thay đổi hạ tầng. Nhóm tác giả đánh giá \emph{tiến cứu} (prospective), tức thu thập dữ
+      liệu sau khi tiêu chí đánh giá đã được xác lập, trên 100 ca chụp nhũ ảnh số hoá với một mô hình phân
+      loại mật độ mô tuyến vú, và kết luận rằng mô hình được triển khai mà không làm gián đoạn quy trình
+      đọc hiện có; hai thành phần chiếm tỷ trọng lớn nhất trong độ trễ đo được là thời
       gian nạp mô hình và thời gian chờ ca chụp ổn định \cite{sohn2020pipeline}. Bằng chứng này xác nhận
       tính khả thi của nguyên lý tích hợp chứ chưa xác nhận hiệu năng trên CT sọ não ba chiều; tuy nhiên,
       kết luận về hai thành phần độ trễ có hiệu lực đối với mọi phương thức dựa trên định tuyến DICOM
@@ -74,7 +75,7 @@ phương thức dưới đây được trình bày theo mức độ gắn kết 
 Hai hồ sơ tích hợp của IHE chuẩn hoá hai phương thức sau cùng. Hồ sơ AI Workflow for Imaging (AIW-I) quy
 định cách yêu cầu, quản lý và thực hiện tác vụ suy luận trên hình ảnh, trong đó mỗi tác vụ cùng trạng
 thái của nó được biểu diễn bằng một workitem DICOM UPS \cite{iheaiwi}. Hồ sơ AI Results (AIR) quy định
-cách mã hoá kết quả AI dưới dạng các đối tượng DICOM, gồm SEG, SR và bản đồ tham số, cùng các yêu cầu
+cách mã hoá kết quả AI dưới dạng các đối tượng DICOM, bao gồm SEG, SR và bản đồ tham số, cùng các yêu cầu
 hiển thị tối thiểu đối với một viewer được xem là sẵn sàng cho AI \cite{iheair}. Cả hai hồ sơ hiện ở
 trạng thái triển khai thử nghiệm (trial implementation), nên mức độ hỗ trợ của các sản phẩm thương mại
 còn chưa đồng đều. Đề tài tuân thủ AIR ở khâu biểu diễn kết quả, với SEG và SR theo đúng chuẩn, nhưng
@@ -197,7 +198,7 @@ Về phương thức tích hợp, nền tảng sử dụng \textbf{định tuy�
 gửi bản sao ca chụp sang cổng trung gian; một dịch vụ đi kèm cổng (module điều phối AI) chuyển ca chụp thành thể tích
 NIfTI, gọi máy chủ suy luận và gửi kết quả trở lại PACS. Phương thức này đáp ứng C1 và C3 với chi phí thấp
 nhất, vì không đòi hỏi thay đổi PACS hoặc máy chụp. Cổng trung gian và module điều phối AI đảm nhận một phần vai trò
-của nền tảng điều phối, gồm hàng đợi tác vụ, quản lý phiên bản mô hình đã phê duyệt và ghi nhật ký, nhưng
+của nền tảng điều phối, bao gồm hàng đợi tác vụ, quản lý phiên bản mô hình đã phê duyệt và ghi nhật ký, nhưng
 không xây dựng đầy đủ một nền tảng điều phối đa mô hình, vì đề tài chỉ hướng tới một bài toán. Tác vụ suy
 luận được tạo ngay khi chuỗi hình ảnh nhận đủ, không chờ bác sĩ mở ca, qua đó phục vụ C2.
 

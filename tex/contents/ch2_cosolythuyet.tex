@@ -4,7 +4,7 @@
 Mục~\ref{sec:clinical}
 đáp ứng yêu cầu Y1, trình bày định nghĩa và các phân nhóm của xuất huyết não, các phương thức chẩn đoán hình ảnh,
 kỹ thuật cửa sổ hiển thị cùng hệ quả của kỹ thuật này đối với việc lưu trữ hình ảnh, và quy trình lâm sàng mà nền tảng
-hướng tới hỗ trợ. Mục~\ref{sec:dicom} trình bày chuẩn DICOM như một ràng buộc kiến trúc, gồm mô hình thông tin,
+hướng tới hỗ trợ. Mục~\ref{sec:dicom} trình bày chuẩn DICOM như một ràng buộc kiến trúc, bao gồm mô hình thông tin,
 các dịch vụ mạng, DICOMweb, cú pháp truyền và nén hình ảnh, các cơ chế tích hợp với hệ thống thông tin bệnh viện (HL7,
 FHIR, các hồ sơ IHE) và các vấn đề của khử định danh. Mục~\ref{sec:nifti} trình bày phép chuyển đổi giữa chuỗi
 hình ảnh DICOM và thể tích NIfTI mà mô hình AI sử dụng, cùng cách đưa mặt nạ kết quả trở lại thành đối tượng DICOM SEG
@@ -233,7 +233,7 @@ giảm vật lý.
 Các thao tác mạng của DICOM được xây dựng trên các \emph{lớp dịch vụ} (service
 class), trong đó một bên đóng vai trò Service Class User (SCU, bên yêu cầu) và
 bên kia đóng vai trò Service Class Provider (SCP, bên đáp ứng). Các thao tác
-liên quan ở đây gồm:
+liên quan ở đây bao gồm:
 
 \begin{description}[leftmargin=2.2cm,style=nextline]
     \item[C-STORE] truyền một đối tượng hình ảnh từ nút này sang nút khác. Đây là cách
@@ -265,7 +265,7 @@ Chương~\ref{sec:architecture}.
 \subsection{DICOMweb}
 
 DICOMweb là cách diễn đạt lại các dịch vụ trên theo kiểu RESTful trên nền HTTP,
-gồm WADO-RS (truy xuất), STOW-RS (lưu trữ) và QIDO-RS (truy vấn) \cite{dicomweb}. Nó quan trọng
+bao gồm WADO-RS (truy xuất), STOW-RS (lưu trữ) và QIDO-RS (truy vấn) \cite{dicomweb}. Nó quan trọng
 với đề tài này vì một lý do thực tiễn: các viewer chạy trên trình duyệt không
 thể mở liên kết mạng DICOM thuần, nên một giao diện lâm sàng dạng web đòi hỏi
 DICOMweb ở phía máy chủ. DICOMweb cũng kết hợp tự nhiên với hạ tầng HTTP thông
@@ -346,7 +346,7 @@ các cơ chế chuẩn sau.
 \item[HL7 v2] Chuẩn nhắn tin vẫn phổ biến nhất giữa HIS và RIS: bản tin ADT cho
       thông tin hành chính của bệnh nhân, ORM/OMI cho chỉ định, ORU cho kết
       quả.
-\item[HL7 FHIR] Chuẩn REST hiện đại. Các tài nguyên liên quan gồm
+\item[HL7 FHIR] Chuẩn REST hiện đại. Các tài nguyên liên quan bao gồm
       \texttt{Patient}, \texttt{Service\allowbreak Request}, \texttt{Imaging\allowbreak Study} (tham
       chiếu tới ca chụp qua StudyInstanceUID và điểm truy cập DICOMweb) và
       \texttt{Diagnostic\allowbreak Report} \cite{hl7fhir}. FHIR phù hợp cho các hệ thống
@@ -414,7 +414,7 @@ voxel đều làm kết quả bị gán sai vị trí giải phẫu mà không g
 
 \subsection{Định dạng NIfTI}
 
-Một file NIfTI gồm phần đầu (header) và một mảng ba chiều các giá trị voxel. Phần đầu chứa kích thước
+Một file NIfTI bao gồm phần đầu (header) và một mảng ba chiều các giá trị voxel. Phần đầu chứa kích thước
 voxel và một ma trận \emph{affine} $4\times4$ ánh xạ chỉ số voxel $(i,j,k)$ sang toạ độ thế giới tính
 bằng milimét. NIfTI sử dụng quy ước RAS (trục $x$ hướng sang phải bệnh nhân, trục $y$ hướng ra phía
 trước, trục $z$ hướng lên trên), trong khi DICOM sử dụng quy ước LPS (trái, sau, trên). Hai quy ước
@@ -428,7 +428,7 @@ từng lát cắt riêng lẻ.
 
 \subsection{Dựng thể tích từ một chuỗi hình ảnh DICOM}
 
-Quá trình dựng thể tích gồm bốn bước. Thứ nhất, các lát cắt được sắp xếp theo hình chiếu của vị trí lát
+Quá trình dựng thể tích bao gồm bốn bước. Thứ nhất, các lát cắt được sắp xếp theo hình chiếu của vị trí lát
 lên pháp tuyến của mặt phẳng cắt, $\mathbf{n}=\mathbf{r}\times\mathbf{c}$, với $\mathbf{r}$ và
 $\mathbf{c}$ là hai vector hướng trong thuộc tính \texttt{ImageOrientationPatient}; thuộc tính
 \texttt{InstanceNumber} không được sử dụng vì không bảo đảm phản ánh thứ tự không gian. Thứ hai, hệ

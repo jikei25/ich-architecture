@@ -51,8 +51,8 @@ Hệ thống bên ngoài (máy CT, HIS/RIS) & Máy CT truyền ca chụp tới P
 \label{tab:actors}
 \end{table}
 
-Bảng~\ref{tab:fr} liệt kê các yêu cầu chức năng, kèm vị trí trong thiết kế nơi mỗi yêu cầu được đáp ứng và
-trạng thái kiểm chứng tại Mục~\ref{sec:poc}.
+Bảng~\ref{tab:fr} liệt kê các yêu cầu chức năng, cùng vị trí trong thiết kế nơi mỗi yêu cầu được đáp ứng
+và trạng thái kiểm chứng tại Mục~\ref{sec:poc}.
 
 \begin{table}[H]
 \centering
@@ -96,7 +96,7 @@ NFR2 & Tính sẵn sàng & Việc đọc hình ảnh không phụ thuộc vào t
 NFR3 & Độ bền & Ca chụp đã được PACS xác nhận không bị mất khi một ổ đĩa hoặc một máy chủ gặp sự cố; lượng dữ liệu mất và thời gian khôi phục không vượt mục tiêu RPO, RTO của từng mức sự cố & P5, Bảng~\ref{tab:rpo-rto} \\
 NFR4 & Bảo vệ dữ liệu & Đáp ứng các yêu cầu pháp lý L1--L8 & Bảng~\ref{tab:security} \\
 NFR5 & Truy vết & Mọi kết quả AI truy vết được tới phiên bản mô hình và bộ dữ liệu huấn luyện & Mục~\ref{sec:aicontract} \\
-NFR6 & Khả năng thay thế & Các giao diện giữa máy CT, PACS, HIS/RIS, cổng trung gian và kho nghiên cứu dùng chuẩn mở (DICOM, DICOMweb, HL7); hai giao diện do đề tài định nghĩa, gồm hợp đồng suy luận và Triage API, được đặc tả cố định; mô hình có thể được thay thế mà không làm thay đổi các tầng khác & Mục~\ref{sec:decisions}, Mục~\ref{sec:aicontract} \\
+NFR6 & Khả năng thay thế & Các giao diện giữa máy CT, PACS, HIS/RIS, cổng trung gian và kho nghiên cứu dùng chuẩn mở (DICOM, DICOMweb, HL7); hai giao diện do đề tài định nghĩa, bao gồm hợp đồng suy luận và Triage API, được đặc tả cố định; mô hình có thể được thay thế mà không làm thay đổi các tầng khác & Mục~\ref{sec:decisions}, Mục~\ref{sec:aicontract} \\
 NFR7 & Khả năng thích ứng & Triển khai được ở bối cảnh A và B bằng cấu hình của cùng các thành phần, và ở bối cảnh C bằng một cấu hình tối giản có các đánh đổi được nêu rõ & Mục~\ref{sec:scenarios}, Mục~\ref{sec:context-c} \\
 \bottomrule
 \end{tabularx}
@@ -177,7 +177,7 @@ duyệt nhãn chấp nhận, vì bác sĩ hiệu chỉnh trong điều kiện c�
 Hình~\ref{fig:arch-s1} bố trí mỗi thành phần tại phòng nơi thành phần đó vận hành. Số trên mũi tên
 biểu thị thứ tự tương tác giữa các thành phần khi một ca chụp được xử lý qua hệ thống; mũi tên nét liền là đường bắt buộc, còn
 mũi tên nét đứt là đường tuỳ chọn, chỉ phát sinh khi bác sĩ hiệu chỉnh mặt nạ của AI. Mỗi thành phần
-được gọi theo vai trò, còn sản phẩm hiện thực được ghi kèm, vì một sản phẩm có thể được thay thế mà
+được gọi theo vai trò, còn sản phẩm hiện thực được ghi chú bên cạnh, vì một sản phẩm có thể được thay thế mà
 vai trò và giao diện của thành phần không thay đổi (Mục~\ref{sec:decisions}).
 
 Bên cạnh vị trí vật lý, mỗi thành phần thuộc một trong năm tầng chức năng, được thể hiện bằng kiểu khối
@@ -233,13 +233,13 @@ chính thức của phần mềm nền, nên mã nguồn của phần mềm nề
 \item \emph{Module điều phối AI}, tại cổng trung gian AI: quản lý tác vụ, chuyển đổi DICOM sang
       NIfTI, tạo SEG và SR, khử định danh và lưu trữ bản sao vào kho nghiên cứu.
 \item \emph{App chạy trên MONAI Label}, tại máy chủ suy luận và máy chủ nghiên cứu. MONAI Label chỉ cung cấp khung
-      gồm giao diện REST, kết nối DICOMweb, vòng lặp huấn luyện và extension cho 3D Slicer; app của nhóm định nghĩa
+      bao gồm giao diện REST, kết nối DICOMweb, vòng lặp huấn luyện và extension cho 3D Slicer; app của nhóm định nghĩa
       task suy luận và huấn luyện cho mô hình xuất huyết, registry mô hình có bước phê duyệt, datastore quản lý
       phiên bản và trạng thái nhãn trên kho nghiên cứu, và chiến lược \texttt{priority}. Mô hình phân đoạn do nhóm
       AI cung cấp dưới dạng MONAI bundle.
 \item \emph{Dịch vụ kết quả AI} (Triage API), một dịch vụ FastAPI do nhóm phát triển và vận hành cùng cổng trung gian.
 \end{itemize}
-Các thành phần còn lại, gồm PACS, kho nghiên cứu, cơ sở dữ liệu, kho lưu trữ đối tượng, kho cấu hình, dịch vụ xác
+Các thành phần còn lại, bao gồm PACS, kho nghiên cứu, cơ sở dữ liệu, kho lưu trữ đối tượng, kho cấu hình, dịch vụ xác
 thực và extension MONAILabel, chỉ được cấu hình.
 
 \begin{sidewaysfigure}
@@ -257,7 +257,7 @@ biểu thị tầng chức năng, và viền xanh đánh dấu các thành phầ
 \textbf{Máy CT.} Máy CT truyền mỗi ca chụp bằng DICOM C-STORE trực tiếp tới PACS (mũi tên 1) và truy vấn danh sách bệnh nhân cần chụp từ Modality Worklist của PACS, nhờ đó thông tin hành chính trên hình ảnh thống nhất với chỉ định.
 
 \textbf{Máy trạm đọc.} Máy trạm truy vấn và truy xuất hình ảnh từ PACS qua DICOMweb (mũi tên 2), kể cả khi các
-chuỗi sau của ca chụp vẫn đang được truyền; mọi yêu cầu kèm token xác thực và được kiểm tra tại một reverse
+chuỗi sau của ca chụp vẫn đang được truyền; mọi yêu cầu đều mang token xác thực và được kiểm tra tại một reverse
 proxy. Worklist đọc ca thuộc HIS/RIS của bệnh viện; theo thiết kế, module điều phối AI gửi cờ ưu tiên tới HIS/RIS
 để nâng ca nghi xuất huyết trên worklist này (Bước 2.5). Do môi trường của đề tài không có HIS/RIS, module ICH Triage
 dựng một worklist thay thế theo mức ưu tiên do dịch vụ kết quả AI cung cấp, và phát dải cảnh
@@ -289,7 +289,7 @@ dữ liệu định danh lẫn dữ liệu đã khử định danh sẽ cho phé
 Phòng máy A chứa toàn bộ máy chủ của Kịch bản 1. Dịch vụ xác thực và kho cấu hình không được vẽ trên
 Hình~\ref{fig:arch-s1} để hình tập trung vào đường đi của ca chụp.
 
-\textbf{PACS.} PACS lưu trữ bản lâm sàng có định danh của mọi ca chụp, gồm hình ảnh, SEG và SR của AI và các
+\textbf{PACS.} PACS lưu trữ bản lâm sàng có định danh của mọi ca chụp, bao gồm hình ảnh, SEG và SR của AI và các
 SEG do bác sĩ hiệu chỉnh. PACS tiếp nhận hình ảnh qua DICOM, cung cấp hình ảnh qua DICOMweb (QIDO-RS để truy
 vấn, WADO-RS để truy xuất), tiếp nhận chỉ định từ HIS/RIS qua HL7 v2 để tạo Modality Worklist, và xuất mỗi chuỗi CT
 cùng mỗi bản hiệu chỉnh một lần sang cổng trung gian AI (mũi tên 3 và 11). HIS/RIS là hệ thống sẵn có của bệnh
@@ -297,7 +297,7 @@ viện, nằm ngoài phạm vi đề tài. dcm4chee không lưu giữ trạng th
 tác vụ đang chờ nằm trong cơ sở dữ liệu, cấu hình nằm trong kho cấu hình. Nhờ đó nhiều nút PACS có thể vận
 hành song song sau một bộ cân bằng tải (Mục~\ref{sec:ha}).
 
-\textbf{Cổng trung gian AI.} Cổng là thành phần duy nhất của phía AI giao tiếp với PACS. Nhiều nút cổng vận hành song song (active-active) và dùng chung cơ sở dữ liệu cùng kho lưu trữ đối tượng, và mỗi nút gồm ba phần:
+\textbf{Cổng trung gian AI.} Cổng là thành phần duy nhất của phía AI giao tiếp với PACS. Nhiều nút cổng vận hành song song (active-active) và dùng chung cơ sở dữ liệu cùng kho lưu trữ đối tượng, và mỗi nút bao gồm ba phần:
 \begin{itemize}
 \item \emph{Orthanc} tiếp nhận các chuỗi hình ảnh do PACS xuất sang và lưu giữ một bản sao làm việc, cho phép
       module điều phối AI truy xuất lặp lại trong các bước tiền xử lý, khi xử lý lại sau lỗi và khi suy luận
@@ -341,7 +341,7 @@ mô hình kèm chỉ số đánh giá, phiên bản bộ dữ liệu và trạng
 
 \textbf{Cơ sở dữ liệu và kho lưu trữ đối tượng.} Tầng dữ liệu tách biệt phần dữ liệu có dung lượng nhỏ nhưng đòi
 hỏi nhất quán giao dịch (\emph{control plane}) khỏi file hình ảnh có dung lượng lớn (\emph{data plane}). Cơ sở dữ liệu lưu trữ, trong các cơ sở dữ liệu tách biệt, chỉ mục ca chụp và hàng đợi tác vụ của PACS, chỉ mục của cổng
-trung gian và của kho nghiên cứu, kết quả AI (gồm bảng tác vụ của module điều phối AI và các đánh giá của bác
+trung gian và của kho nghiên cứu, kết quả AI (bao gồm bảng tác vụ của module điều phối AI và các đánh giá của bác
 sĩ) và dữ liệu của dịch vụ xác thực; Patroni tự động chuyển đổi giữa nút chính và nút dự phòng khi có sự cố,
 dựa trên một cụm etcd ba nút. Kho lưu trữ đối tượng lưu trữ file trong ba bucket của một cụm duy nhất:
 \texttt{pacs} (hình ảnh định danh của PACS trong một năm gần nhất), bucket của cổng trung gian (bản sao làm việc
@@ -359,7 +359,7 @@ kho không lưu trữ tài khoản người dùng, vì tài khoản do dịch v�
 \subsection{Đám mây và phòng máy B}
 \label{sec:cloudlayer}
 
-\textbf{Kho lưu trữ mã hoá.} Kho tiếp nhận bản sao lưu đã mã hoá của cơ sở dữ liệu (pgBackRest, gồm WAL và bản sao
+\textbf{Kho lưu trữ mã hoá.} Kho tiếp nhận bản sao lưu đã mã hoá của cơ sở dữ liệu (pgBackRest, bao gồm WAL và bản sao
 lưu nền) và của kho lưu trữ đối tượng (rclone), bao gồm dữ liệu của PACS lẫn kho nghiên cứu (mũi tên 18, Luồng
 4), và lưu trữ nhật ký truy vết với thời hạn tới 10 năm. Kho phục vụ khôi phục sau thảm hoạ và lưu trữ dài hạn, và
 không nằm trên đường đọc hình ảnh.
@@ -571,7 +571,7 @@ TLS ở những thiết bị hỗ trợ.
 \label{sec:flow}
 
 Năm luồng dưới đây đi qua các tầng. Mỗi bước được đánh số theo dạng \emph{luồng.bước}, độc lập với
-số trên mũi tên của Hình~\ref{fig:arch-s1}, vì một luồng có thể gồm nhiều tương tác và một tương tác có thể thuộc nhiều luồng. Luồng 1, 3, 4 và 5 giống nhau ở mọi kịch bản; Luồng
+số trên mũi tên của Hình~\ref{fig:arch-s1}, vì một luồng có thể bao gồm nhiều tương tác và một tương tác có thể thuộc nhiều luồng. Luồng 1, 3, 4 và 5 giống nhau ở mọi kịch bản; Luồng
 2 phụ thuộc vị trí GPU nên được mô tả tại từng kịch bản
 (Mục~\ref{sec:scenarios}).
 
@@ -637,7 +637,7 @@ gian đáp ứng và được thực hiện theo chu kỳ hàng tuần hoặc h�
       mô hình tạo bản nháp. Với ca thuộc phạm vi nghiên cứu, bản hiệu chỉnh của bác sĩ đi từ PACS qua cổng, được khử định danh theo cùng
       quy tắc và vào cùng kho nghiên cứu với trạng thái chưa duyệt. Người duyệt chọn một phiên bản cho
       mỗi ca.
-\item[3.3] Mỗi lần huấn luyện đóng băng một bộ dữ liệu, gồm danh sách các cặp CT và nhãn đã duyệt
+\item[3.3] Mỗi lần huấn luyện đóng băng một bộ dữ liệu, bao gồm danh sách các cặp CT và nhãn đã duyệt
       kèm phiên bản quy trình tiền xử lý và quy tắc khử định danh, lưu trong bucket
       \texttt{research}; mỗi mô hình về sau truy được tới đúng dữ liệu đã dùng để huấn luyện nó.
 \item[3.4] Kỹ sư AI huấn luyện \texttt{hemorrhage\_dev} vào giờ thấp tải, đánh giá trên tập kiểm tra giữ riêng và đăng ký mô hình
@@ -924,7 +924,7 @@ thành một sự cố an toàn người bệnh. Tầng dữ liệu tại chỗ 
 trên SeaweedFS và chỉ mục đã nằm trong PostgreSQL, ca chụp đã an toàn và bác sĩ đọc được,
 bất kể đám mây có hoạt động hay không.
 
-\textbf{Thứ ba, đặc tính của đường truyền.} Một ca CT sọ não gồm vài trăm lát cắt, từ
+\textbf{Thứ ba, đặc tính của đường truyền.} Một ca CT sọ não bao gồm vài trăm lát cắt, từ
 100 đến 500~MB. Hình~\ref{fig:transfer} cho thấy trên mạng nội bộ 1~Gbps việc ghi mất
 vài giây, còn trên đường truyền 5~Mbps một ca 500~MB cần khoảng 19 phút và vẫn cần
 khoảng 8 phút sau khi nén không mất mát. Truyền đồng bộ một khối dữ liệu như vậy dễ thất
@@ -1047,7 +1047,7 @@ Hình ảnh được giữ tại chỗ trong một năm thay vì chỉ 90 ngày,
 là những ca được so sánh và tái khám nhiều nhất, nên việc giữ tại chỗ loại bỏ thời gian khôi phục từ đám mây cho
 gần như mọi lần so sánh. Thứ hai, trong năm đầu mỗi ca vừa có bản tại chỗ được nhân bản giữa các nút, vừa có bản trên đám mây,
 qua đó đáp ứng quy tắc 3-2-1 tại Mục~\ref{sec:durability}. Thứ ba, hình ảnh cần cho việc huấn luyện lại trong năm đầu được lấy trực tiếp từ PACS mà
-không phải khôi phục từ lớp Archive. Đánh đổi được chấp nhận gồm hai điểm: dung lượng tại chỗ lớn gấp khoảng bốn lần so với
+không phải khôi phục từ lớp Archive. Đánh đổi được chấp nhận bao gồm hai điểm: dung lượng tại chỗ lớn gấp khoảng bốn lần so với
 ngưỡng 90 ngày, và sau một năm lớp Archive trên đám mây là bản duy nhất của file hình ảnh. Rủi ro thứ hai
 được giảm thiểu bằng việc nhà cung cấp lưu lớp Archive trên nhiều vùng sẵn sàng và bằng cơ chế khoá ghi
 một lần, còn chỉ mục của ca chụp vẫn nằm tại chỗ.
@@ -1063,7 +1063,7 @@ theo L6, việc xoá được ghi vào nhật ký truy vết và không áp dụ
 Hình~\ref{fig:storage} ước lượng quy mô dữ liệu, chỉ tính riêng CT sọ não với 100~MB
 mỗi ca sau khi nén không mất mát. Phần lưu tại chỗ \emph{không} tăng theo thời gian: dung lượng này
 ổn định ở mức tương đương một năm dữ liệu, còn toàn bộ phần tăng trưởng được chuyển sang lớp Archive
-trên đám mây. Toàn bộ khoa chẩn đoán hình ảnh, gồm các vùng chụp
+trên đám mây. Toàn bộ khoa chẩn đoán hình ảnh, bao gồm các vùng chụp
 khác, MRI và X-quang, sẽ lớn hơn nhiều lần; con số cần được tính lại theo thống kê thực
 tế của từng cơ sở khi triển khai.
 
@@ -1254,7 +1254,7 @@ Quy tắc xuất kèm ca cũ & Sẵn có & Phải tự viết & Không & Thườ
 Hàng đợi xuất bền, tự thử lại & Sẵn có, lưu trong cơ sở dữ liệu & Không & Không & Thường có & Không áp dụng \\
 Cụm nhiều nút & Nút không giữ trạng thái, dùng chung PostgreSQL, LDAP, S3 & Nhiều nút dùng chung chỉ mục, có điều kiện & Chưa có mô hình được tài liệu hoá & Theo nhà cung cấp & Do nhà cung cấp quản lý \\
 Dữ liệu ở lại bệnh viện & Có & Có & Có & Có & Không \\
-Giấy phép, chi phí & MPL 1.1/GPL/LGPL, miễn phí & GPLv3, plugin AGPLv3 & GPLv3 & Phí bản quyền và bảo trì & Theo dung lượng và lưu lượng \\
+Giấy phép, chi phí & MPL 1.1, GPL, LGPL; miễn phí & GPLv3, plugin AGPLv3 & GPLv3 & Phí bản quyền và bảo trì & Theo dung lượng và lưu lượng \\
 Hạn chế chính & Nặng (Java, WildFly, LDAP) & Thiếu chức năng PACS lâm sàng & Hướng tới tìm kiếm nghiên cứu, ít triển khai lâm sàng & Phụ thuộc nhà cung cấp & Internet nằm trên đường chẩn đoán \\
 \bottomrule
 \end{tabularx}
@@ -1294,7 +1294,7 @@ Tách miền lỗi với PACS & Có, sản phẩm khác & Không & Không, cùng
 \end{table}
 
 Orthanc được lựa chọn làm cổng trung gian vì đáp ứng đồng thời bốn yêu cầu bằng tính năng sẵn có: khả năng lập
-trình, gồm giao diện REST đầy đủ, nhật ký thay đổi lưu trong chỉ mục và plugin Python; chức năng khử định danh theo
+trình, bao gồm giao diện REST đầy đủ, nhật ký thay đổi lưu trong chỉ mục và plugin Python; chức năng khử định danh theo
 hồ sơ cơ bản của DICOM PS3.15; giao diện DICOMweb cho tầng nghiên cứu; và khả năng dùng chung chỉ mục PostgreSQL giữa
 nhiều nút \cite{orthancbook,orthancscale}. Nguyên mẫu staging đầu tiên chạy phần AI dưới dạng plugin Python; bản
 hiện tại tách phần này thành module điều phối AI, một dịch vụ riêng gọi REST của Orthanc, để module này khởi động lại hay được
@@ -1316,7 +1316,7 @@ khoá do bệnh viện quản lý.
 \subsection{Kho đối tượng (D3)}
 
 Kho đối tượng lưu file hình ảnh của PACS trong một năm, bản làm việc của cổng trung gian và dữ liệu nghiên cứu. Dữ
-liệu DICOM gồm số lượng lớn đối tượng nhỏ: một ca CT sọ não gồm vài trăm đối tượng, mỗi đối tượng khoảng nửa
+liệu DICOM bao gồm số lượng lớn đối tượng nhỏ: một ca CT sọ não bao gồm vài trăm đối tượng, mỗi đối tượng khoảng nửa
 megabyte. Bảng~\ref{tab:d3} so sánh bốn phương án.
 
 \begin{table}[H]
@@ -1562,7 +1562,7 @@ kiểm chứng sơ bộ (Mục~\ref{sec:poc}).
 
 3D Slicer phiên bản 5.12 truy xuất PACS qua DICOMweb và DIMSE, hỗ trợ sẵn trong lõi việc hiển thị DICOM SEG
 và SR theo mẫu TID 1500, và cung cấp bộ công cụ Segment Editor cho phép bác sĩ hiệu chỉnh mặt nạ rồi lưu
-thành một đối tượng SEG mới \cite{fedorov2012slicer}. Các chức năng còn thiếu, gồm danh sách ưu tiên, cảnh
+thành một đối tượng SEG mới \cite{fedorov2012slicer}. Các chức năng còn thiếu, bao gồm danh sách ưu tiên, cảnh
 báo, trạng thái AI, xác nhận hoặc bác bỏ kết quả và đăng nhập một lần, được bổ sung bằng một module Python
 mang tên ICH Triage vận hành bên trong Slicer mà không cần biên dịch lại ứng dụng
 (Hình~\ref{fig:slicer-ws}). So với OHIF (Mục~\ref{sec:viewer-choice}), Slicer có ưu thế về xử lý hình ảnh và mặt nạ nhưng hạn chế hơn về triển
@@ -1903,7 +1903,7 @@ khi bác sĩ đã đọc xong ca.
 \textbf{Vấn đề còn mở.} (i) Thời gian chờ chuỗi hoàn chỉnh và chu kỳ quét tác vụ của PACS trên
 máy CT thật. Trên môi trường cục bộ, với dịch vụ suy luận mô phỏng và mọi thành phần trên một máy,
 thời gian từ khi cổng nhận đủ chuỗi tới khi SR có trên PACS là khoảng 8--9 giây, và thời gian từ
-khi lệnh nạp ca kết thúc tới khi ca xuất hiện trên worklist là khoảng 20 giây. Các số đo này chưa gồm
+khi lệnh nạp ca kết thúc tới khi ca xuất hiện trên worklist là khoảng 20 giây. Các số đo này chưa bao gồm
 thời gian suy luận của mô hình thật trên GPU, nên chỉ mang tính minh hoạ và không kiểm chứng mục
 tiêu 3 phút; số đo cho thấy khoảng chờ 10 giây của PACS là thành phần cố định lớn nhất. (ii)
 Mọi máy CT của bệnh viện có gửi chuỗi tái tạo lát mỏng về PACS hay không; nếu không, mô
@@ -1950,7 +1950,7 @@ và độ trễ khứ hồi tới 35~ms, thời gian chờ khứ hồi đơn thu
 mà mô hình cần, chỉ cần một lượt truyền; khối lượng của tensor phụ thuộc kích thước vùng cắt và
 kiểu dữ liệu mà mô hình yêu cầu. Tensor là mảng số, không mang thẻ DICOM, nên không chứa thông tin
 hành chính; tuy vậy, hình dạng khuôn mặt có thể được tái tạo từ CT sọ não, nên tensor chỉ được
-gửi đi sau bước xoá vùng khuôn mặt (bước 2.2). Cổng giữ lại bản ghi tác vụ gồm UID của ca gốc cùng các
+gửi đi sau bước xoá vùng khuôn mặt (bước 2.2). Cổng giữ lại bản ghi tác vụ bao gồm UID của ca gốc cùng các
 tham số cắt và chuẩn hoá, nhờ đó đặt được mặt nạ trả về đúng vị trí trên hình ảnh gốc.
 
 \textbf{Luồng 2: suy luận AI qua cơ sở bên ngoài.}
@@ -2045,7 +2045,7 @@ quát hoá, cùng danh mục trường cụ thể, cần được thống nhất
 triển khai.
 
 \textbf{Lựa chọn lưu trữ.} Tại cơ sở C, Orthanc thay cho dcm4chee. Các yêu cầu khiến dcm4chee được lựa chọn
-tại D1, gồm tạo worklist từ HL7, quy tắc xuất kèm ca cũ và hàng đợi xuất cho cổng AI, không phát sinh ở cơ sở
+tại D1, bao gồm tạo worklist từ HL7, quy tắc xuất kèm ca cũ và hàng đợi xuất cho cổng AI, không phát sinh ở cơ sở
 không có HIS/RIS và không vận hành AI tại chỗ. Thay vào đó, tài nguyên thấp và khả năng tự vận hành trở thành
 yêu cầu chính, và đây là điểm mạnh của Orthanc (Bảng~\ref{tab:d1}). Theo thiết kế, việc chuyển ca chụp lên trung
 tâm do một tác vụ có thử lại trong plugin của Orthanc đảm nhận, với trạng thái lưu trong cơ sở dữ liệu cục bộ, nên
@@ -2176,7 +2176,7 @@ Thể tích NIfTI ở đầu vào, mặt nạ cùng lưới ở đầu ra & Đ�
 Module điều phối AI gọi MONAI và gửi SEG về PACS & Đạt một phần. Đối tượng SEG ghi nhận phiên bản mô hình; SEG nhiều phân đoạn chưa được kiểm chứng do nhãn của CT-ICH là nhị phân \\
 Khử định danh CT và mặt nạ bằng hàm băm có khoá & Đạt. Mã bệnh nhân được giả danh, UID có dạng \texttt{2.25.\ldots}, thuộc tính \texttt{PatientIdentityRemoved} được thiết lập; mặt nạ khớp với hình ảnh \\
 Chức năng Next Sample mở bản nháp; Submit tạo phiên bản mới & Đạt, kiểm chứng thông qua chính API mà extension sử dụng. Hai lần lưu tạo hai đối tượng SEG riêng biệt, không ghi đè. Chưa kiểm chứng trên giao diện Slicer \\
-Huấn luyện chỉ trên nhãn đã duyệt & Đạt. Bộ dữ liệu của lần huấn luyện thứ hai gồm 73 ca, bao gồm bản đã duyệt và loại trừ bản chưa duyệt cùng các bản nháp \\
+Huấn luyện chỉ trên nhãn đã duyệt & Đạt. Bộ dữ liệu của lần huấn luyện thứ hai bao gồm 73 ca, bao gồm bản đã duyệt và loại trừ bản chưa duyệt cùng các bản nháp \\
 Chỉ phiên bản đã phê duyệt phục vụ suy luận & Đạt. Phiên bản ứng viên không được sử dụng; sau khi phê duyệt v2, máy chủ đang vận hành chuyển từ v1 sang v2 mà không cần khởi động lại \\
 Máy chủ suy luận không lưu hình ảnh & Đạt. Số file trong vùng lưu tạm, kho dữ liệu và bộ đệm không đổi trước và sau khi xử lý ba ca \\
 Bộ đệm của máy chủ nghiên cứu chỉ là bản sao & Đạt. Sau khi xoá 1{,}9~GB bộ đệm trong lúc máy chủ đang vận hành, ca chụp vẫn được truy xuất lại bình thường \\
@@ -2209,7 +2209,7 @@ thay cho máy CT.
 Bảng~\ref{tab:poc-local} tổng hợp các lần kiểm chứng thực hiện ngày 03/12/2026, trừ phần viewer web được bổ sung sau và kiểm chứng ngày 12/12/2026. Do dịch vụ AI mô phỏng trả về
 chính mặt nạ tham chiếu của CT-ICH, các kết quả này kiểm chứng đường đi của dữ liệu và hành vi của các thành phần,
 không kiểm chứng chất lượng mô hình. Tương tự, các số đo thời gian trong môi trường này chỉ mang tính minh hoạ và
-không được dùng để kiểm chứng mục tiêu độ trễ tại Bảng~\ref{tab:latency}, vì chưa gồm thời gian suy luận của mô
+không được dùng để kiểm chứng mục tiêu độ trễ tại Bảng~\ref{tab:latency}, vì chưa bao gồm thời gian suy luận của mô
 hình thật trên GPU.
 
 \begin{table}[H]
@@ -2326,7 +2326,7 @@ cân nhắc:
 \item \emph{Quy tắc nguy kịch do khoa cấu hình:} ngưỡng tổng thể tích và tập phân nhóm kích hoạt mức nguy
       kịch hiện là biến môi trường của dịch vụ kết quả AI, do bộ phận công nghệ thông tin đặt khi triển khai,
       nên mỗi lần thay đổi đòi hỏi triển khai lại và không để lại vết kiểm toán. Hướng mở rộng là một bộ quy
-      tắc gồm ngưỡng tổng thể tích, ngưỡng thể tích theo từng phân nhóm, tập phân nhóm và các dấu hiệu hình
+      tắc bao gồm ngưỡng tổng thể tích, ngưỡng thể tích theo từng phân nhóm, tập phân nhóm và các dấu hiệu hình
       ảnh như di lệch đường giữa, do người phụ trách chuyên môn của khoa thiết lập cho toàn khoa; mỗi lần thay
       đổi tạo một phiên bản mới kèm người thay đổi và thời điểm, và mỗi kết quả ghi lại phiên bản quy tắc đã
       áp dụng. Quy tắc được đặt ở mức khoa chứ không theo từng bác sĩ, vì nếu mỗi bác sĩ tự đặt ngưỡng thì

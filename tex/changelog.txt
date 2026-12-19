@@ -57,3 +57,5 @@
 - Bổ sung tex/check_style.py: công cụ phát hiện khẩu ngữ, thành ngữ, dẫn nhập
   thừa và thuật ngữ không nhất quán trong văn bản báo cáo; chạy trước mỗi lần
   commit có sửa tex/contents.
+- Thống nhất "gồm" thành "bao gồm" (45 vị trí); định nghĩa hai thuật ngữ
+  nghiên cứu tiến cứu và hồi cứu tại lần xuất hiện đầu tiên.

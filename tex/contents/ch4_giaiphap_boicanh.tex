@@ -58,7 +58,7 @@ kiểm thử.
 năm phát triển và được xem là một trong những hiện thực DICOM mã nguồn mở đầy đủ
 nhất. Trên nền bộ công cụ này, \textbf{dcm4chee-arc} cung cấp một kho lưu trữ hình ảnh
 ở quy mô doanh nghiệp, hỗ trợ phong phú các dịch vụ DICOM và DICOMweb cùng các
-cơ chế quản trị dữ liệu. Bù lại, hệ thống đòi hỏi hạ tầng nặng hơn đáng kể, gồm
+cơ chế quản trị dữ liệu. Bù lại, hệ thống đòi hỏi hạ tầng nặng hơn đáng kể, bao gồm
 máy chủ ứng dụng Java và cơ sở dữ liệu riêng, cũng như nhân sự quen thuộc với hệ
 sinh thái Java.
 
@@ -142,7 +142,7 @@ tích kỹ vì nó đi tới cùng kết luận với đề tài từ hướng n
 xuất là mô hình lai trục--nan: mỗi bệnh viện giữ một máy chủ VNA cục bộ tiếp nhận
 hình ảnh qua C-STORE và phục vụ bác sĩ tại chỗ ở tốc độ mạng nội bộ, còn hình ảnh được sao
 chép bất đồng bộ lên kho đối tượng trung tâm qua kênh riêng mà không chặn luồng lâm
-sàng. Một cơ sở dữ liệu trung tâm chỉ chứa siêu dữ liệu, gồm chỉ mục bệnh nhân
+sàng. Một cơ sở dữ liệu trung tâm chỉ chứa siêu dữ liệu, bao gồm chỉ mục bệnh nhân
 chung, vị trí của từng ca chụp và trạng thái đồng bộ, cho phép bác sĩ ở bệnh viện
 này tìm và mở ca chụp thực hiện ở bệnh viện khác; viewer tự định tuyến yêu cầu
 tới bản cục bộ nếu còn trong bộ đệm, hoặc tới kho trung tâm nếu không. Bài viết
@@ -157,7 +157,7 @@ phụ thuộc một nhà mạng.
 của cơ sở thiếu tài nguyên mà còn là thực hành được khuyến nghị ở quy mô lớn; (ii)
 tách chỉ mục khỏi điểm ảnh và phân tầng theo vòng đời là hai điểm đề tài tiếp thu,
 trình bày ở Mục~\ref{sec:tiering} và Mục~\ref{sec:hub}; (iii) khác biệt nằm ở ba giả
-định mà bài viết đặt ra nhưng bối cảnh Việt Nam không bảo đảm, gồm kênh kết nối riêng ổn
+định mà bài viết đặt ra nhưng bối cảnh Việt Nam không bảo đảm, bao gồm kênh kết nối riêng ổn
 định, đội ngũ vận hành chuyên trách, và khả năng đặt dữ liệu tại một vùng đám mây trong
 lãnh thổ quốc gia. Ở Việt Nam, dữ liệu đưa ra
 ngoài lãnh thổ phải qua đánh giá tác động chuyển dữ liệu xuyên biên giới
@@ -236,7 +236,7 @@ Biểu tượng trên worklist; ngoài Hoa Kỳ có khoanh vùng &
 Máy chủ thông dụng, tại chỗ hoặc đám mây &
 FDA K200855 (2020), K221716 (2022); CE loại IIb \\
 Brainomix 360 Triage ICH (Brainomix, Anh) \cite{aip_k231195,aip_k232496,aip_brainomixweb} &
-Tăng tỷ trọng nhu mô; không gồm xuất huyết dưới nhện đơn thuần &
+Tăng tỷ trọng nhu mô; không bao gồm xuất huyết dưới nhện đơn thuần &
 Ứng dụng di động, web, PACS; theo hãng có thể tích và mặt nạ &
 Máy chủ vật lý hoặc ảo, tại chỗ hoặc đám mây &
 FDA K231195, K232496 (2023); CE loại IIa \\
@@ -266,10 +266,10 @@ RSNA và kiểm định trên ca bệnh tại Bệnh viện Đa khoa tỉnh Vĩn
 
 \subsubsection{Bằng chứng đánh giá độc lập}
 
-Hiệu năng trong hồ sơ 510(k) được đo trên các bộ dữ liệu hồi cứu đã được làm giàu với tỷ lệ ca
-dương tính xấp xỉ 50\%, do đó giá trị dự đoán dương tính (positive predictive value, PPV) trong
-thực hành, nơi tỷ lệ ICH thấp hơn nhiều, có xu hướng thấp hơn đáng kể
-\cite{aip_k180647,aip_k193087,aip_voter2021}. Bảng~\ref{tab:ai-products-validation} đối chiếu số
+Hiệu năng trong hồ sơ 510(k) được đo trên các bộ dữ liệu \emph{hồi cứu} (retrospective), tức dữ liệu đã
+tồn tại từ trước và được chọn ra để đánh giá, đồng thời được làm giàu với tỷ lệ ca dương tính xấp xỉ
+50\%. Do đó giá trị dự đoán dương tính (positive predictive value, PPV) trong thực hành, nơi tỷ lệ ICH
+thấp hơn nhiều, có xu hướng thấp hơn đáng kể \cite{aip_k180647,aip_k193087,aip_voter2021}. Bảng~\ref{tab:ai-products-validation} đối chiếu số
 liệu trong hồ sơ cấp phép với các nghiên cứu sau triển khai.
 
 \begin{table}[H]
@@ -361,7 +361,7 @@ trúc tại chỗ vẫn duy trì kết nối tới máy chủ trung tâm của h
 \paragraph{Khác biệt phân bố dữ liệu và giao thức chụp.} Dữ liệu phát triển và kiểm định của các
 sản phẩm chủ yếu đến từ Hoa Kỳ, châu Âu, Israel và Ấn Độ: qER được phát triển trên khoảng 313.000
 ca từ khoảng 20 trung tâm tại Ấn Độ \cite{aip_chilamkurthy2018}, còn bộ kiểm định của Annalise CTB
-gồm năm cơ sở Hoa Kỳ với 76{,}6--82{,}1\% bệnh nhân da trắng và máy CT của GE, Siemens, Toshiba
+bao gồm năm cơ sở Hoa Kỳ với 76{,}6--82{,}1\% bệnh nhân da trắng và máy CT của GE, Siemens, Toshiba
 \cite{aip_k223240}. Hiệu năng có xu hướng giảm khi lát cắt dày hơn: với cùng ngưỡng vận hành, độ
 nhạy phát hiện máu tụ dưới màng cứng/ngoài màng cứng của Annalise CTB giảm từ 91{,}4\% (lát cắt không
 quá 1{,}5\,mm) xuống 82{,}4\% (lát cắt 1{,}5--5\,mm) \cite{aip_k223240}, và độ đặc hiệu của Brainomix
@@ -643,7 +643,7 @@ Ba mẫu ngữ cảnh khác nhau trên nhiều chiều, nhưng với khối AI, 
 \label{sec:legal}
 
 Hình ảnh y tế là dữ liệu cá nhân thuộc nhóm nhạy cảm nhất, và tại Việt Nam việc
-xử lý loại dữ liệu này chịu sự điều chỉnh của một khung pháp lý nhiều tầng gồm
+xử lý loại dữ liệu này chịu sự điều chỉnh của một khung pháp lý nhiều tầng bao gồm
 pháp luật chuyên ngành y tế, pháp luật chung về bảo vệ dữ liệu cá nhân và pháp
 luật về an ninh mạng. Các ràng buộc này mang tính kiến trúc: chúng quyết định
 dữ liệu được lưu trú ở đâu, ai được phép truy cập và những gì bắt buộc phải ghi
@@ -667,7 +667,7 @@ cung cấp thông tin phục vụ chẩn đoán nhưng không được đưa ra 
 (ban hành ngày 06/6/2025, có hiệu lực từ ngày 21/7/2025) thay thế Thông tư
 46/2018/TT-BYT \cite{tt13_2025,mohemr}. Thông tư đặt lộ trình bắt buộc: các bệnh
 viện phải triển khai chậm nhất ngày 30/9/2025, các cơ sở khám bệnh, chữa bệnh khác
-chậm nhất ngày 31/12/2026. Cơ sở phải có hạ tầng gồm máy chủ, thiết bị lưu trữ,
+chậm nhất ngày 31/12/2026. Cơ sở phải có hạ tầng bao gồm máy chủ, thiết bị lưu trữ,
 giải pháp an toàn thông tin và phần mềm quản lý hồ sơ; hệ thống phải đáp ứng tiêu
 chuẩn kỹ thuật về an toàn thông tin và có khả năng phục hồi dữ liệu, hỗ trợ chữ ký
 số hoặc phương thức xác thực hợp pháp khác, và kết nối với cơ sở dữ liệu quốc gia
