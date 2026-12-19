@@ -2186,8 +2186,8 @@ Máy chủ gán nhãn truy xuất trực tiếp từ cổng trung gian (thiết 
 \label{tab:poc-monai}
 \end{table}
 
-Kết quả quan trọng nhất là dòng cuối của Bảng~\ref{tab:poc-monai}. MONAI Label truy xuất được bất kỳ chuỗi
-hình ảnh nào trên máy chủ DICOMweb mà nó được cấu hình, chỉ với điều kiện biết UID. Khi máy chủ đó là cổng trung
+Phép kiểm chứng làm thay đổi thiết kế là phép cuối cùng trong Bảng~\ref{tab:poc-monai}: MONAI Label truy
+xuất được bất kỳ chuỗi hình ảnh nào trên máy chủ DICOMweb mà nó được cấu hình, chỉ với điều kiện biết UID. Khi máy chủ đó là cổng trung
 gian, nơi lưu giữ cả bản còn định danh, ranh giới giữa vùng nghiên cứu và vùng lâm sàng chỉ còn phụ thuộc vào
 việc người dùng không biết UID. Thiết kế vì vậy đã được điều chỉnh: bản khử định danh được ghi sang một
 kho nghiên cứu riêng chỉ chứa dữ liệu đã khử định danh, và máy chủ nghiên cứu chỉ được cấu hình truy xuất
@@ -2219,7 +2219,7 @@ hình thật trên GPU.
 \textbf{Nội dung kiểm chứng} & \textbf{Kết quả} \\
 \midrule
 Kết quả AI trên PACS (FR4) & Đạt. Ca 070 và 081 được kết luận dương tính (30{,}7 và 40{,}9~mL), ca 054 âm tính; SR (chuỗi 901) có trên PACS cho cả ba ca, SEG (chuỗi 900) được tạo cho hai ca dương tính \\
-Chuỗi đến khi module điều phối AI ngừng hoạt động & Đạt. Ca được lưu trong lúc module điều phối AI dừng được phân tích sau khi module điều phối AI hoạt động trở lại; worklist hiển thị ``AI tạm dừng'' khi mất tín hiệu duy trì kết nối \\
+Chuỗi đến khi module điều phối AI ngừng hoạt động & Đạt. Ca được lưu trong lúc module dừng vẫn được phân tích sau khi module hoạt động trở lại; worklist hiển thị ``AI tạm dừng'' khi mất tín hiệu duy trì kết nối \\
 Sắp xếp worklist (FR5) & Đạt. Module liệt kê các ca dương tính chưa xác nhận trước các ca còn lại \\
 Cảnh báo ca nguy kịch (FR5) & Đạt trong phép tự kiểm thử của module (14 phép kiểm thử) với dịch vụ kết quả AI giả lập: dải cảnh báo, thông báo trên thanh trạng thái và âm báo, mỗi ca một lần \\
 Mặt nạ ẩn và xác nhận đọc độc lập (FR6) & Đạt. Ca được mở trong 1{,}6~s với mặt nạ AI ở trạng thái ẩn; trước lần hiển thị mặt nạ đầu tiên của mỗi ca, module yêu cầu bác sĩ xác nhận một lần đã đọc độc lập ca chụp hay chưa \\
