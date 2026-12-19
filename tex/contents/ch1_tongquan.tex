@@ -1,7 +1,7 @@
 \chapter{Tổng quan đề tài}
 \label{chap:overview}
 
-Chương này giới thiệu tổng quan về đề tài. Mục~\ref{sec:problem} trình bày bối cảnh của bài toán: xuất huyết
+Mục~\ref{sec:problem} trình bày bối cảnh của bài toán: xuất huyết
 não là bệnh lý cấp cứu phụ thuộc chặt chẽ vào thời gian chẩn đoán, và một mô hình AI chỉ có giá trị lâm sàng khi
 được tích hợp vào hạ tầng hình ảnh của bệnh viện. Mục~\ref{sec:objectives} xác định mục tiêu tổng quát của đề tài
 và bảy yêu cầu (Y1--Y7) của giai đoạn Đồ án chuyên ngành. Mục~\ref{sec:contents} ánh xạ từng yêu cầu vào chương
@@ -15,8 +15,8 @@ của nhóm, và Mục~\ref{sec:structure} trình bày cấu trúc của báo c�
 Xuất huyết não (intracranial hemorrhage, ICH) là một trong những nguyên nhân hàng đầu gây tử vong và
 tàn phế trên thế giới, đặc biệt tại các quốc gia đang phát triển như Việt Nam
 \cite{feigin2022burden}. Bệnh khởi phát đột ngột và diễn tiến nhanh: khoảng một phần ba số bệnh
-nhân có khối máu tụ lan rộng trong những giờ đầu sau khởi phát \cite{dowlatshahi2011expansion}, do
-đó mỗi giờ trì hoãn can thiệp đều làm suy giảm kết cục chức năng. Trong thực hành lâm sàng, chẩn
+nhân có khối máu tụ lan rộng trong những giờ đầu sau khởi phát \cite{dowlatshahi2011expansion}, nên
+việc phát hiện và xử trí càng muộn thì kết cục chức năng của người bệnh có xu hướng càng xấu. Trong thực hành lâm sàng, chẩn
 đoán xuất huyết não chủ yếu dựa trên chẩn đoán hình ảnh, trước hết là chụp cắt lớp vi tính (CT) sọ
 não không tiêm thuốc cản quang, và trong một số trường hợp chọn lọc là cộng hưởng từ (MRI). Việc
 phân tích hình ảnh đòi hỏi trình độ chuyên môn cao và kinh nghiệm lâu năm của bác sĩ chẩn đoán hình ảnh,
@@ -24,7 +24,8 @@ phân tích hình ảnh đòi hỏi trình độ chuyên môn cao và kinh nghi�
 khi áp lực công việc gia tăng, đặc biệt ngoài giờ hành chính.
 
 Trong bối cảnh chuyển đổi số y tế, các phương pháp học sâu đã cho thấy khả năng phát hiện và phân
-đoạn vùng xuất huyết trên hình ảnh CT với độ chính xác đáng kể. Tuy nhiên, một mô hình có chất lượng tốt
+đoạn vùng xuất huyết trên hình ảnh CT, với độ nhạy và độ đặc hiệu gộp quanh mức 0,90 trong các phân
+tích gộp \cite{aip_agarwal2023,aip_alhasan2025}. Tuy nhiên, một mô hình có chất lượng tốt
 chưa đủ để cấu thành một hệ thống vận hành được trong bệnh viện. Ca chụp cần được luân chuyển từ
 thiết bị chụp tới kho lưu trữ, một bản sao cần được chuyển tới mô hình, và kết quả cần được trả về
 phần mềm mà bác sĩ đang sử dụng để đọc hình ảnh, dưới định dạng mà phần mềm đó hỗ trợ. Dữ liệu hình ảnh y khoa
@@ -130,7 +131,7 @@ giai đoạn 2.
 \section{Phân công công việc}
 \label{sec:roles}
 
-Khối lượng công việc của giai đoạn 1 được phân chia đều cho ba thành viên theo ba mảng chính; mỗi thành viên
+Công việc của giai đoạn 1 được phân chia theo ba mảng chính; mỗi thành viên
 phụ trách một mảng và phối hợp với các thành viên còn lại ở phần tích hợp (Bảng~\ref{tab:roles}). Việc biên
 soạn và rà soát báo cáo được cả nhóm cùng thực hiện.
 

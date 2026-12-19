@@ -65,8 +65,9 @@ Kết quả AI có thể đến được với bác sĩ qua bốn hình thức, 
       Đây là hình thức có bằng chứng rõ ràng nhất về lợi ích quy trình, với điều kiện worklist thực sự được
       sắp xếp lại theo cờ AI thay vì chỉ hiển thị cờ (Mục~\ref{sec:ai-products-world}).
 \item \textbf{Thông báo chủ động}: hệ thống gửi cảnh báo đến bác sĩ trực hoặc nhóm điều trị qua ứng dụng di
-      động hoặc hệ thống nhắn tin của bệnh viện. Hình thức này rút ngắn thời gian phản hồi nhưng có nguy cơ
-      gây mệt mỏi vì cảnh báo khi tỷ lệ dương tính giả cao.
+      động hoặc hệ thống nhắn tin của bệnh viện. Hình thức này rút ngắn thời gian phản hồi nhưng khi tỷ lệ
+      dương tính giả cao thì gây ra hiện tượng mệt mỏi do cảnh báo (alert fatigue), tức người nhận dần bỏ
+      qua cả những cảnh báo đúng.
 \item \textbf{Lớp phủ trên hình ảnh}: vùng nghi ngờ được hiển thị chồng lên hình ảnh CT trong viewer. Lớp phủ có
       thể được lưu dưới dạng hình ảnh chụp thứ cấp (secondary capture), vốn hiển thị được trên mọi viewer
       nhưng không chỉnh sửa được, hoặc dưới dạng đối tượng DICOM SEG, vốn cho phép bật, tắt và hiệu chỉnh
@@ -109,8 +110,10 @@ vết được về phiên bản mô hình đã tạo ra nó \cite{leiner2021vna
 Hiệu năng của một mô hình có xu hướng giảm khi được áp dụng cho máy chụp và phác đồ khác với dữ liệu
 huấn luyện. Một mô hình huấn luyện trên dữ liệu RSNA 2019 \cite{pap_flanders2020} có độ nhạy giảm từ 98,8\% xuống 91,3\% khi
 được đánh giá trên toàn bộ ca CT sọ não tại khoa cấp cứu của một trung tâm khác \cite{pap_salehinejad2021},
-và độ đặc hiệu của một giải pháp học sâu thay đổi từ 47,5\% lên 74,0\% chỉ do khác biệt về kích thước ma
-trận hình ảnh \cite{pap_takala2026}. Ngoài ra, ở tỷ lệ hiện mắc thấp, ngay cả một mô hình có độ đặc hiệu cao
+và trên một nhóm ca có ma trận hình ảnh khác 512$\times$512 điểm ảnh, độ đặc hiệu của một giải pháp học
+sâu chỉ đạt 47,5\%, tăng lên 74,0\% sau khi hình ảnh được chèn viền về đúng kích thước mà mô hình chờ
+đợi; nhóm tác giả lưu ý rằng chênh lệch này không quy hết được cho kích thước ma trận
+\cite{pap_takala2026}. Ngoài ra, ở tỷ lệ hiện mắc thấp, ngay cả một mô hình có độ đặc hiệu cao
 vẫn có giá trị tiên đoán dương hạn chế \cite{aip_voter2021}. Do đó, phần mềm cần cung cấp ba chức năng:
 chạy mô hình ở chế độ im lặng (shadow mode) trên dữ liệu của bệnh viện trước khi hiển thị kết quả cho bác sĩ,
 cho phép điều chỉnh ngưỡng theo từng cơ sở, và ghi nhận phản hồi của bác sĩ về từng kết quả để theo dõi

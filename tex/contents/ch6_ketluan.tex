@@ -1,7 +1,7 @@
 \chapter{Kết luận và kế hoạch giai đoạn 2}
 \label{chap:conclusion}
 
-Chương này tổng kết giai đoạn Đồ án chuyên ngành. Mục~\ref{sec:results} đối chiếu kết quả đạt được với bảy yêu
+Mục~\ref{sec:results} đối chiếu kết quả đạt được với bảy yêu
 cầu Y1--Y7 của giai đoạn 1. Mục~\ref{sec:limits} trình bày các giới hạn của kết quả hiện tại, bao gồm chất lượng
 mô hình thử nghiệm và các nội dung mới dừng ở mức thiết kế. Mục~\ref{sec:phase2} trình bày kế hoạch thực hiện giai
 đoạn 2, gồm các hạng mục công việc, lịch trình dự kiến và rủi ro chính.
@@ -36,9 +36,9 @@ triển khai, cùng với khung pháp lý Việt Nam liên quan (Luật Bảo v�
 Đối với \textbf{kiến trúc} (Y7), đề tài đề xuất một lõi năm tầng dùng chung với hai kịch bản triển khai theo
 vị trí đặt GPU và một cấu hình tối giản cho bối cảnh C, kèm theo các yêu cầu chức năng và phi chức năng, các quyết định lựa chọn thành phần D1--D12, các luồng xử lý, cơ chế khử định danh
 bằng hàm băm có khoá, cơ chế lưu trữ bền, tính sẵn sàng cao và phương án tích hợp 3D Slicer cùng MONAI. Các
-thành phần cốt lõi đã được kiểm chứng sơ bộ trên môi trường staging; quá trình kiểm chứng đã phát hiện và
-khắc phục một lỗ hổng của thiết kế ban đầu, theo đó máy chủ gán nhãn không được phép truy xuất từ nơi lưu
-giữ dữ liệu còn định danh.
+thành phần cốt lõi đã được kiểm chứng sơ bộ trên môi trường staging. Quá trình kiểm chứng đã phát hiện một
+lỗ hổng của thiết kế ban đầu, trong đó máy chủ gán nhãn còn đọc được dữ liệu từ nơi lưu giữ bản còn định
+danh; thiết kế hiện tại cắt đường truy xuất này, và máy chủ gán nhãn chỉ làm việc với kho nghiên cứu.
 
 \section{Giới hạn}
 \label{sec:limits}
@@ -63,7 +63,7 @@ Giai đoạn 2 (Đồ án tốt nghiệp) được thực hiện theo các yêu 
 
 \begin{enumerate}
 \item \textbf{Hiện thực giải pháp phần mềm.} Hoàn thiện module điều phối AI với bảng tác vụ trong
-      PostgreSQL, cơ chế thời hạn thuê và tiến trình quét định kỳ; dựng đối tượng SEG nhiều phân đoạn và SR ghi
+      PostgreSQL, cơ chế thời hạn giữ và tiến trình quét định kỳ; dựng đối tượng SEG nhiều phân đoạn và SR ghi
       thể tích từng phân nhóm; hoàn thiện module ICH Triage trong 3D Slicer; kích hoạt xác thực MONAI Label qua
       Keycloak; hiện thực cơ chế tự động xoá CT của tập huấn luyện sau khi đã được sử dụng để huấn luyện và truy xuất lại từ PACS khi
       cần thiết.

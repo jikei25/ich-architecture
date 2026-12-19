@@ -838,7 +838,7 @@ tầng nghiên cứu và, ở Kịch bản 2, cho dữ liệu đi ra cơ sở GP
 \end{enumerate}
 
 Hình~\ref{fig:deid-flow} thể hiện các bước trên cùng các nhánh từ chối. Trong mã nguồn hiện tại, module điều phối AI
-hiện thực bước 1, 2 và 4: worker từ chối khởi động khi đã cấu hình kho nghiên cứu mà thiếu khoá băm, ca không được
+hiện thực bước 1, 2 và 4: module từ chối khởi động khi đã cấu hình kho nghiên cứu mà thiếu khoá băm, ca không được
 chọn không để lại gì trên kho nghiên cứu, và mọi hình ảnh của ca được khử định danh xong trước khi bất kỳ file nào
 được gửi sang kho nghiên cứu. Bước 3 mới có trong nguyên mẫu tiếp nhận đầu tiên (Mục~\ref{sec:poc}) và chưa được
 chuyển sang module điều phối AI; bước 5 chưa được hiện thực.
@@ -1084,7 +1084,7 @@ liệu và mã độc.
 \midrule
 PACS (dcm4chee) & N+1 nút sau bộ cân bằng tải & Ứng dụng không giữ trạng thái nên nút nào cũng phục vụ được mọi yêu cầu. Tác vụ dở dang được lưu trong PostgreSQL và nút khác tiếp tục; yêu cầu đang xử lý dở được phía gọi gửi lại (máy chụp gửi lại hình ảnh, viewer gửi lại truy vấn) \\
 Cổng trung gian (Orthanc) & Active-active, N+1 nút sau bộ cân bằng tải & Các nút dùng chung chỉ mục PostgreSQL và file trên SeaweedFS, nên không mất dữ liệu; PACS tự thử lại các lần xuất bị gián đoạn. Mỗi nút tự phát hiện chuỗi hình ảnh đã ổn định và trạng thái này không được chia sẻ, nên tác vụ được ghi vào bảng chung, một bản ghi cho mỗi series (Mục~\ref{sec:gateway-nodes}) \\
-module điều phối AI & N nút, dùng chung bảng tác vụ & Tác vụ được nhận kèm thời hạn giữ; khi một worker ngừng, hết thời hạn thì worker khác nhận lại tác vụ, và UID cố định của kết quả làm cho lần gửi lặp không gây hại \\
+Module điều phối AI & N nút, dùng chung bảng tác vụ & Tác vụ được nhận kèm thời hạn giữ; khi một bản sao ngừng, hết thời hạn thì bản sao khác nhận lại tác vụ, và UID cố định của kết quả làm cho lần gửi lặp không gây hại \\
 Dịch vụ kết quả AI & Hai nút, không giữ trạng thái & Chỉ đọc bảng tác vụ và ghi quyết định của bác sĩ vào PostgreSQL; viewer kết nối lại tới nút còn lại \\
 PostgreSQL & Chính và dự phòng (Patroni) & Patroni chuyển sang nút dự phòng trong vài giây; cần cụm etcd ba nút, vì nếu etcd mất đa số thì nút chính chuyển sang chỉ đọc và PACS ngừng nhận hình ảnh \\
 SeaweedFS & Nhân bản qua nhiều nút & Đọc ghi tiếp tục trên các bản sao còn lại; bản sao bị thiếu được tạo lại khi nút trở lại \\
@@ -1287,8 +1287,8 @@ Orthanc được lựa chọn làm cổng trung gian vì đáp ứng đồng th�
 trình, gồm giao diện REST đầy đủ, nhật ký thay đổi lưu trong chỉ mục và plugin Python; chức năng khử định danh theo
 hồ sơ cơ bản của DICOM PS3.15; giao diện DICOMweb cho tầng nghiên cứu; và khả năng dùng chung chỉ mục PostgreSQL giữa
 nhiều nút \cite{orthancbook,orthancscale}. Nguyên mẫu staging đầu tiên chạy phần AI dưới dạng plugin Python; bản
-hiện tại tách phần này thành module điều phối AI, một dịch vụ riêng gọi REST của Orthanc, để worker khởi động lại hay được
-nâng cấp mà không phải khởi động lại cổng, và để số worker tăng giảm độc lập với số nút cổng
+hiện tại tách phần này thành module điều phối AI, một dịch vụ riêng gọi REST của Orthanc, để module này khởi động lại hay được
+nâng cấp mà không phải khởi động lại cổng, và để số bản sao của nó tăng giảm độc lập với số nút cổng
 (Mục~\ref{sec:gateway-nodes}). Phương án để AI truy xuất trực tiếp PACS bị loại vì vi phạm nguyên tắc P3 và
 tạo tải đọc lặp lại lên PACS. MONAI Deploy Informatics Gateway \cite{monaiig} được thiết kế cho việc định tuyến
 dữ liệu tới quy trình AI, nhưng chức năng khử định danh của nó chỉ thay giá trị của một danh sách thẻ được cấu
@@ -1850,7 +1850,7 @@ của bệnh viện, nên cần được đo trên mô hình đã chọn trướ
       trí đã đọc trong nhật ký thay đổi và cơ chế thuê có thời hạn (lease) bảo đảm chuỗi đến trong lúc
       module điều phối AI ngừng hoạt động không bị bỏ sót và mỗi chuỗi chỉ được xử lý một lần
       (Mục~\ref{sec:gateway-nodes}).
-\item[2.3] module điều phối AI nhận tác vụ kèm thời hạn giữ, đọc các lát cắt từ cổng qua REST của Orthanc, tạo
+\item[2.3] Module điều phối AI nhận tác vụ kèm thời hạn giữ, đọc các lát cắt từ cổng qua REST của Orthanc, tạo
       thể tích NIfTI và tải lên máy chủ suy luận (Mục~\ref{sec:aicontract}); máy chủ tiền xử lý theo
       đúng quy trình đã dùng khi huấn luyện, thực thi mô hình đã duyệt trên GPU và trả về mặt nạ vùng
       xuất huyết trên cùng lưới. module điều phối AI kiểm tra lưới của mặt nạ, tính thể tích từng thể và kết
@@ -2133,7 +2133,7 @@ máy chủ mà không hiển thị giá trị, cùng một công cụ nạp các
 Trong môi trường này, module điều phối AI được hiện thực thành một dịch vụ riêng, chạy cùng máy chủ với cổng trung gian.
 Worker theo dõi nhật ký thay đổi của Orthanc và ghi mỗi chuỗi CT thành một tác vụ trong PostgreSQL, với khoá là
 Series Instance UID. Tác vụ sẵn sàng khi PACS thông báo chuỗi đã được gửi đủ (Instance Availability Notification)
-hoặc khi chuỗi ở trạng thái ổn định; worker nhận tác vụ kèm thời hạn giữ, dựng thể tích NIfTI theo
+hoặc khi chuỗi ở trạng thái ổn định; module nhận tác vụ kèm thời hạn giữ, dựng thể tích NIfTI theo
 Mục~\ref{sec:nifti}, gửi tới dịch vụ suy luận, kiểm tra mặt nạ trả về có cùng lưới với thể tích đầu vào, dựng đối
 tượng DICOM SEG và SR bằng thư viện highdicom \cite{highdicom} và gửi về PACS qua cổng. Dịch vụ kết quả AI đọc trạng
 thái tác vụ trực tiếp từ bảng này. Để kiểm tra độc lập phép biến đổi hình học, một dịch vụ suy luận
