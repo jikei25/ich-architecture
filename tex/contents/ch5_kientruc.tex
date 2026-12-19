@@ -509,7 +509,7 @@ Lưu lượng giữa các vùng mặc định bị chặn bởi tường lửa n
 được mở, theo đúng chiều khởi tạo ghi trong bảng; Hình~\ref{fig:vlan-matrix} tóm tắt các kết nối này theo
 cặp VLAN. Hai hệ quả của bảng này quyết định mức cách ly đạt được. Thứ nhất, cổng trung gian không có
 đường nào tới cổng DICOM chính hay giao diện web của PACS, chỉ tới một AE riêng nhận kết quả. Thứ hai,
-vùng nghiên cứu không có kết nối nào tới vùng 30: module điều phối AI yêu cầu cổng khử định danh rồi
+vùng nghiên cứu không có kết nối nào tới vùng 30: Module điều phối AI yêu cầu cổng khử định danh rồi
 ghi bản sao sang kho nghiên cứu thuộc vùng 40, còn máy chủ nghiên cứu chỉ truy xuất kho nghiên cứu.
 
 {\small
@@ -767,7 +767,7 @@ chạy mô hình, sửa, lưu nhãn, huấn luyện) vì vậy thuộc Luồng 3
 nơi AI phải tự chạy khi chuỗi CT đủ hình ảnh. Trong Luồng 2, module điều phối AI (một dịch vụ riêng chạy cạnh cổng trung gian) gọi
 \texttt{POST /infer/hemorrhage\_approved}, tải volume NIfTI lên (tham số
 \texttt{file}) và nhận lại đúng file mặt nạ (\texttt{output=image}), nên hợp đồng ``NIfTI
-vào, mặt nạ ra'' hiện có không đổi. Mặt nạ có một nhãn cho mỗi thể xuất huyết; module điều phối AI
+vào, mặt nạ ra'' hiện có không đổi. Mặt nạ có một nhãn cho mỗi thể xuất huyết; Module điều phối AI
 dựng DICOM SEG với một segment cho mỗi thể có trong mặt nạ, SR ghi thể tích từng thể, và cờ ưu tiên.
 Vì số segment thay đổi theo ca, viewer tìm segment theo nhãn (Segment Label), không theo số thứ tự.
 Mặt nạ phải nằm trên đúng lưới của thể tích đã gửi; ứng dụng MONAI của đề tài đảo ngược các bước đổi
@@ -1747,8 +1747,10 @@ nghiên cứu. Thời hạn mười năm lấy theo Điều 77 của Luật Khá
 ngoại trú được lưu trữ ít nhất 10 năm, hồ sơ của trường hợp tai nạn lao động hoặc tai nạn sinh hoạt ít
 nhất 15 năm, và hồ sơ của người bệnh tâm thần hoặc người bệnh tử vong ít nhất 20 năm \cite{lawmet2023}.
 Mười năm vì vậy là giá trị mặc định cho nhóm ca thông thường, còn quy tắc vòng đời phải cho phép đặt thời
-hạn dài hơn theo từng nhóm hồ sơ; các mốc 15 và 20 năm chưa được hiện thực trong quy tắc vòng đời hiện tại. CT đã khử định danh của tập huấn luyện được xoá khỏi kho nghiên cứu sau khi đã có mô hình được huấn luyện trên hình
-ảnh đó, vì nhu cầu huấn luyện lại trên dữ liệu cũ ít khi phát sinh. CT của tập kiểm định và tập kiểm tra được giữ lâu
+hạn dài hơn theo từng nhóm hồ sơ; các mốc 15 và 20 năm chưa được hiện thực trong quy tắc vòng đời hiện tại.
+
+CT đã khử định danh của tập huấn luyện được xoá khỏi kho nghiên cứu sau khi đã có mô hình được huấn luyện
+trên hình ảnh đó, vì nhu cầu huấn luyện lại trên dữ liệu cũ ít khi phát sinh. CT của tập kiểm định và tập kiểm tra được giữ lâu
 dài, vì mọi mô hình ứng viên đều phải được đánh giá trên cùng các tập này, và số lượng của chúng nhỏ. Khi cần huấn
 luyện lại, hình ảnh được truy xuất lại từ PACS thông qua cổng trung gian và được khử định danh bằng cùng một khoá,
 nhờ đó nhận lại đúng các UID cũ và các nhãn đã có vẫn khớp với hình ảnh. Với ca chụp trong năm đầu, việc truy xuất
@@ -1780,7 +1782,7 @@ Bộ đệm của máy chủ nghiên cứu và máy trạm & Tuỳ máy & Đĩa 
 \end{table}
 
 Theo quyết định D12 (đề xuất), máy chủ nghiên cứu, kho nghiên cứu, registry và quy trình phê duyệt mô hình đều được
-đặt tại bệnh viện, trong vùng mạng 40. Bệnh viện có thể không bố trí được GPU huấn luyện, khi đó máy chủ nghiên cứu phải chuyển
+đặt tại bệnh viện, trong vùng mạng 40. Nếu bệnh viện không bố trí được GPU huấn luyện thì máy chủ nghiên cứu phải chuyển
 tới cơ sở của nhóm AI. Phương án này đòi hỏi ba điều kiện trước khi áp dụng với dữ liệu thực: thoả thuận chia
 sẻ dữ liệu theo Nghị định 356/2025/NĐ-CP, một kết nối VPN chỉ mở vùng mạng 40, và bước xoá vùng khuôn mặt
 trên hình ảnh CT (Mục~\ref{sec:deid}).
@@ -1831,7 +1833,7 @@ chuyên dụng, đặt trong vùng mạng 40 và chỉ truy cập dữ liệu đ
 
 \textbf{Điểm khác biệt.} Không có điểm biến thiên nào được bật: dữ liệu không rời
 bệnh viện cho mục đích AI, nên luồng suy luận không cần bước khử định danh hay mã hoá bổ sung
-và không cần cơ chế đặc biệt để tối ưu độ trễ; module điều phối AI đọc bản sao làm việc trên cổng trung
+và không cần cơ chế đặc biệt để tối ưu độ trễ; Module điều phối AI đọc bản sao làm việc trên cổng trung
 gian và tải thể tích lên máy chủ suy luận qua mạng nội bộ. Cổng trung gian vẫn được duy trì vì các lý do nêu tại
 Mục~\ref{sec:design-decisions}.
 
@@ -1850,7 +1852,7 @@ của bệnh viện, nên cần được đo trên mô hình đã chọn trướ
       chuỗi, PACS chỉ coi một chuỗi là hoàn chỉnh khi không nhận thêm hình ảnh nào trong khoảng
       \texttt{dcmDuration} (10 giây trong môi trường staging); khoảng chờ này là thành phần cố
       định lớn nhất của độ trễ AI (Mục~\ref{sec:hub}).
-\item[2.2] Cổng lưu chuỗi hình ảnh (chỉ mục trong PostgreSQL, file trên SeaweedFS). module điều phối AI đọc
+\item[2.2] Cổng lưu chuỗi hình ảnh (chỉ mục trong PostgreSQL, file trên SeaweedFS). Module điều phối AI đọc
       nhật ký thay đổi của cổng và ghi mỗi chuỗi CT mới thành một tác vụ trong PostgreSQL, với khoá
       duy nhất là Series Instance UID, nên một chuỗi được báo nhiều lần vẫn chỉ sinh một tác vụ. Sau
       mỗi lần xuất, PACS gửi một thông báo IAN (Instance Availability Notification) liệt kê các hình
@@ -1858,13 +1860,13 @@ của bệnh viện, nên cần được đo trên mô hình đã chọn trướ
       Do thông báo IAN có thể không tới, điều kiện chuỗi ổn định, tức không nhận thêm hình ảnh trong
       3 giây, được dùng làm cơ chế dự phòng, và một tiến trình quét định kỳ xử lý các chuỗi bị bỏ sót
       khi cổng khởi động lại. Tác vụ được xử lý theo thứ tự đến trước, phục vụ trước; bảng tác vụ, vị
-      trí đã đọc trong nhật ký thay đổi và cơ chế thuê có thời hạn (lease) bảo đảm chuỗi đến trong lúc
+      trí đã đọc trong nhật ký thay đổi và cơ chế thời hạn giữ bảo đảm chuỗi đến trong lúc
       module điều phối AI ngừng hoạt động không bị bỏ sót và mỗi chuỗi chỉ được xử lý một lần
       (Mục~\ref{sec:gateway-nodes}).
 \item[2.3] Module điều phối AI nhận tác vụ kèm thời hạn giữ, đọc các lát cắt từ cổng qua REST của Orthanc, tạo
       thể tích NIfTI và tải lên máy chủ suy luận (Mục~\ref{sec:aicontract}); máy chủ tiền xử lý theo
       đúng quy trình đã dùng khi huấn luyện, thực thi mô hình đã duyệt trên GPU và trả về mặt nạ vùng
-      xuất huyết trên cùng lưới. module điều phối AI kiểm tra lưới của mặt nạ, tính thể tích từng thể và kết
+      xuất huyết trên cùng lưới. Module điều phối AI kiểm tra lưới của mặt nạ, tính thể tích từng thể và kết
       luận dương tính khi tổng thể tích từ 0{,}1~mL trở lên.
 \item[2.4] module điều phối AI tạo báo cáo DICOM SR và, khi mặt nạ khác rỗng, mặt nạ DICOM SEG kèm
       đủ siêu dữ liệu bắt buộc (Mục~\ref{sec:aicontract}), rồi gửi các đối tượng này vào PACS bằng
@@ -1933,7 +1935,7 @@ riêng hoặc mạng diện rộng riêng), có độ trễ khứ hồi điển 
 mili giây. Kênh này là một vùng mạng tách biệt, không đi qua tường lửa đầu ra hướng Internet, nên
 việc mất kết nối Internet không ảnh hưởng tới AI. Mọi kết nối trên kênh dùng TLS hai chiều với chứng
 chỉ do cơ quan cấp chứng chỉ nội bộ của bệnh viện phát hành, để mỗi bên xác thực được bên
-kia. Chỉ ba loại dữ liệu được phép truyền qua kênh: tensor đã khử định danh và mã hoá đi ra, mặt nạ đi
+kia. Chỉ ba loại dữ liệu được phép truyền qua kênh: tensor đã khử định danh và mã hoá đi ra cùng mặt nạ đi
 về; CT và nhãn đã khử định danh trao đổi giữa kho nghiên cứu tại bệnh viện và máy chủ nghiên cứu tại cơ
 sở bên ngoài, kể cả hình ảnh mà máy trạm gán nhãn tải qua máy chủ nghiên cứu; và bundle đã duyệt
 đi từ registry tại cơ sở bên ngoài về máy chủ suy luận dự phòng tại bệnh viện, nếu máy chủ này
@@ -1947,8 +1949,8 @@ và độ trễ khứ hồi tới 35~ms, thời gian chờ khứ hồi đơn thu
 mà mô hình cần, chỉ cần một lượt truyền; khối lượng của tensor phụ thuộc kích thước vùng cắt và
 kiểu dữ liệu mà mô hình yêu cầu. Tensor là mảng số, không mang thẻ DICOM, nên không chứa thông tin
 hành chính; tuy vậy, hình dạng khuôn mặt có thể được tái tạo từ CT sọ não, nên tensor chỉ được
-gửi đi sau bước xoá vùng khuôn mặt (bước 2.2). Cổng giữ lại bản ghi tác vụ gồm UID của ca gốc và tham
-số cắt, chuẩn hoá để đặt mặt nạ trả về đúng vị trí trên hình ảnh gốc.
+gửi đi sau bước xoá vùng khuôn mặt (bước 2.2). Cổng giữ lại bản ghi tác vụ gồm UID của ca gốc cùng các
+tham số cắt và chuẩn hoá, nhờ đó đặt được mặt nạ trả về đúng vị trí trên hình ảnh gốc.
 
 \textbf{Luồng 2: suy luận AI qua cơ sở bên ngoài.}
 \begin{description}[leftmargin=1.2cm,style=nextline]
@@ -1974,10 +1976,9 @@ số cắt, chuẩn hoá để đặt mặt nạ trả về đúng vị trí tr�
 \end{description}
 
 \textbf{Khi có sự cố.} Theo thiết kế, mọi yêu cầu gửi tới cơ sở bên ngoài đều có thời gian chờ rõ
-ràng và một bộ ngắt mạch (circuit breaker): khi số lỗi liên tiếp vượt ngưỡng, bộ ngắt mạch mở và
-tác vụ mới được chuyển tới máy chủ suy luận dự phòng tại bệnh viện, nếu máy chủ này được triển
-khai; sau một khoảng thời gian, một số tác vụ thử nghiệm được cho phép đi qua để kiểm tra kênh đã phục hồi hay
-chưa. Nếu không có máy chủ dự phòng, tác vụ được giữ trong hàng đợi cùng tensor đã lưu trên
+ràng và một bộ ngắt mạch (circuit breaker). Khi số lỗi liên tiếp vượt ngưỡng, bộ ngắt mạch mở và tác vụ
+mới được chuyển tới máy chủ suy luận dự phòng tại bệnh viện, nếu máy chủ này được triển khai. Sau một
+khoảng thời gian, một số tác vụ thử nghiệm được cho phép đi qua để kiểm tra kênh đã phục hồi hay chưa. Nếu không có máy chủ dự phòng, tác vụ được giữ trong hàng đợi cùng tensor đã lưu trên
 SeaweedFS và được gửi khi kênh phục hồi, theo cùng quy tắc với Kịch bản 1; trong thời gian đó,
 worklist hiển thị trạng thái AI của từng ca và ca được đọc theo thứ tự thông thường. Kết quả đến
 muộn vẫn nâng vị trí của ca trên worklist và vẫn được chuyển sang vùng nghiên cứu. Các cơ chế trên
@@ -2044,7 +2045,7 @@ triển khai.
 
 \textbf{Lựa chọn lưu trữ.} Tại cơ sở C, Orthanc thay cho dcm4chee. Các yêu cầu khiến dcm4chee được lựa chọn
 tại D1, gồm tạo worklist từ HL7, quy tắc xuất kèm ca cũ và hàng đợi xuất cho cổng AI, không phát sinh ở cơ sở
-không có HIS/RIS và không vận hành AI tại chỗ. Ngược lại, yêu cầu tài nguyên thấp và khả năng tự vận hành trở thành
+không có HIS/RIS và không vận hành AI tại chỗ. Thay vào đó, tài nguyên thấp và khả năng tự vận hành trở thành
 yêu cầu chính, và đây là điểm mạnh của Orthanc (Bảng~\ref{tab:d1}). Theo thiết kế, việc chuyển ca chụp lên trung
 tâm do một tác vụ có thử lại trong plugin của Orthanc đảm nhận, với trạng thái lưu trong cơ sở dữ liệu cục bộ, nên
 một lần mất kết nối chỉ làm chậm việc chuyển dữ liệu chứ không làm mất ca chụp.
