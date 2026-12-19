@@ -78,3 +78,18 @@
 - Văn phong: chuẩn hoá Mục 4.1.6.4 và các mục còn lại của Chương 4; thống nhất
   "tùy chỉnh", "hiện tại", "khi cần thiết", "sử dụng"; bỏ "có sẵn" tại 11 vị
   trí, phân biệt nghĩa khả dụng với nghĩa đã bao gồm.
+- Chương 5: chuẩn hoá Bảng 5.2 (thang kiểm chứng năm mức thống nhất, mọi ô Yêu
+  cầu mở đầu bằng động từ, chuyển sang longtable vì bảng dài hơn một trang);
+  sửa ba ô không khớp bằng chứng tại Mục 5.12, gồm FR1, FR3, FR8 và FR9; tách
+  Mục 5.3.6 thành năm đoạn theo năm tầng và bổ sung đoạn về tầng dữ liệu vốn có
+  trong bảng nhưng thiếu trong văn bản.
+- Lược bỏ nội dung trùng lặp giữa các chương: lý do của mục tiêu 3 phút và dẫn
+  chứng Ginat tại Chương 5 (đã có ở tiêu chí C2 và Mục 4.1.6.3); dẫn chứng
+  O'Neill nhắc lại trong Chương 4; lý do một đối tượng SEG không thể rỗng; lý
+  do tách hai máy chủ MONAI Label tại D11; định nghĩa thiên lệch tự động hoá
+  tại nguyên tắc P4; lý do chọn vùng đám mây tại Kịch bản 1; số liệu tần suất
+  truy cập theo tuổi ca chụp; lý do tái tạo khuôn mặt từ CT sọ não tại hai vị
+  trí. Mỗi chỗ được thay bằng tham chiếu tới mục sở hữu nội dung đó.
+- Xoá các chi tiết hiện thực chưa thuộc phạm vi thiết kế: đoạn liệt kê năm phần
+  mã nguồn của nhóm, reverse proxy tại bốn vị trí, và cấu hình CORS của máy chủ
+  OHIF. Rút gọn Mục Vị trí của kho đám mây và Mục Máy chủ nghiên cứu.

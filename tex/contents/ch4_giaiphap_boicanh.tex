@@ -270,6 +270,7 @@ quả trong nước chủ yếu là nghiên cứu học thuật, ví dụ mô h�
 RSNA và kiểm định trên ca bệnh tại Bệnh viện Đa khoa tỉnh Vĩnh Long \cite{aip_luong2020}.
 
 \subsubsection{Bằng chứng đánh giá độc lập}
+\label{sec:ai-evidence}
 
 Hiệu năng trong hồ sơ 510(k) được đo trên các bộ dữ liệu \emph{hồi cứu} (retrospective), tức là dữ liệu đã
 tồn tại từ trước và được tuyển chọn để đánh giá, với tỷ lệ ca dương tính được nâng lên xấp xỉ 50\%.
@@ -411,9 +412,8 @@ chế, chi phí phát sinh theo từng ca chụp trở thành một rào cản �
 
 \paragraph{Tích hợp với PACS và HIS.} Mọi sản phẩm đều giả định hình ảnh được định tuyến tự động bằng
 DICOM từ máy CT hoặc PACS tới phần mềm, và kết quả được đưa ngược về worklist của PACS/RIS
-\cite{aip_k193658,aip_k223240}. Kết quả của O'Neill và cộng sự cho thấy lợi ích về thời gian phụ
-thuộc vào khả năng sắp xếp lại worklist, không chỉ vào việc phát hiện \cite{aip_oneill2021}. Tại
-các bệnh viện chưa có PACS, PACS không hỗ trợ xuất DICOM hoặc không có worklist điện tử liên thông
+\cite{aip_k193658,aip_k223240}. Như Mục~\ref{sec:ai-evidence} đã trình bày, lợi ích về thời gian
+phụ thuộc vào khả năng sắp xếp lại worklist. Tại các bệnh viện chưa có PACS, PACS không hỗ trợ xuất DICOM hoặc không có worklist điện tử liên thông
 với HIS (Mục~\ref{sec:contexts}), giá trị của một phần mềm phân loại ưu tiên có xu hướng suy
 giảm, do không tồn tại kênh nào để cờ ưu tiên tác động tới thứ tự đọc hình ảnh.
 
