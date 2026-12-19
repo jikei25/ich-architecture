@@ -720,10 +720,28 @@ lát mỏng, mặt phẳng trục. Nếu ca chụp không có chuỗi như vậy
 ``không phân tích được'' chứ không bao giờ được coi là âm tính.
 
 \textbf{Đầu ra.} Một lần suy luận sinh ra ba sản phẩm. \emph{Cờ ưu tiên}: suy ra từ mặt
-nạ bằng ngưỡng xác suất và thể tích tối thiểu. Cờ có ba mức: \emph{nguy kịch} khi ca dương tính có tổng thể tích từ 30~mL trở lên,
-là ngưỡng thể tích của thang điểm ICH \cite{hemphill2001ich}, hoặc có xuất huyết ngoài màng cứng, thể
-thường cần can thiệp phẫu thuật khẩn; \emph{khẩn} với các ca dương tính còn lại; và \emph{thường quy}
-với ca âm tính. Hai ngưỡng này là tham số cấu hình và cần được thống nhất với bác sĩ trước khi triển khai. \emph{Mặt nạ phân đoạn} (DICOM SEG): dùng làm lớp phủ trên viewer; chỉ được tạo
+nạ bằng ngưỡng xác suất và thể tích tối thiểu. Cờ có ba mức: \emph{nguy kịch} khi ca dương tính có tổng
+thể tích từ 30~mL trở lên hoặc có xuất huyết ngoài màng cứng; \emph{khẩn} với các ca dương tính còn lại;
+và \emph{thường quy} với ca âm tính. Hai ngưỡng này là tham số cấu hình và cần được thống nhất với bác sĩ
+trước khi triển khai.
+
+\textbf{Cơ sở của ngưỡng 30~mL.} Ngưỡng này được chọn vì nó là mốc tiên lượng được dùng rộng rãi nhất
+trong y văn về xuất huyết não, chứ không phải vì nó là chỉ định phẫu thuật. Thang điểm ICH của Hemphill
+và cộng sự cho một điểm khi thể tích khối máu tụ từ 30~mL trở lên, trong tổng thang 0--6 điểm dự báo tử
+vong trong 30 ngày \cite{hemphill2001ich}; hướng dẫn 2022 của Hiệp hội Tim mạch Hoa Kỳ và Hiệp hội Đột
+quỵ Hoa Kỳ cũng xếp thể tích từ 30~mL trở lên vào nhóm xuất huyết mức trung bình tới nặng, có nguy cơ
+diễn tiến xấu cao hơn \cite{greenberg2022ich}. Với xuất huyết ngoài màng cứng, ngưỡng 30~cm\textsuperscript{3}
+có vai trò mạnh hơn: hướng dẫn phẫu thuật chấn thương sọ não khuyến nghị lấy khối máu tụ ngoài màng cứng
+lớn hơn 30~cm\textsuperscript{3} bất kể điểm Glasgow \cite{bullock2006edh}, nên thể xuất huyết này được
+xếp mức nguy kịch không phụ thuộc thể tích mà mô hình đo được.
+
+Ngưỡng 30~mL không được hiểu là chỉ định mổ cho xuất huyết não tự phát. Thử nghiệm ngẫu nhiên STICH~II
+trên 601 bệnh nhân xuất huyết thuỳ não nông không có máu trong não thất cho thấy phẫu thuật sớm không làm
+giảm tỷ lệ tử vong hay tàn tật ở thời điểm 6 tháng so với điều trị nội khoa ban đầu \cite{mendelow2013stich2};
+quyết định phẫu thuật phụ thuộc vị trí khối máu tụ, điểm Glasgow và diễn tiến lâm sàng, không chỉ vào thể
+tích. Trong hệ thống này, cờ ưu tiên chỉ quyết định thứ tự đọc ca, nên một ngưỡng tiên lượng là đủ: mục
+đích của cờ là đưa ca có nguy cơ diễn tiến xấu cao tới bác sĩ sớm hơn, còn kết luận chẩn đoán và chỉ định
+điều trị vẫn thuộc về bác sĩ. \emph{Mặt nạ phân đoạn} (DICOM SEG): dùng làm lớp phủ trên viewer; chỉ được tạo
 khi mặt nạ khác rỗng, vì một đối tượng SEG không thể có không segment nào.
 \emph{Báo cáo có cấu trúc} (DICOM SR theo mẫu TID 1500): ghi thể tích vùng xuất huyết và
 các số đo, luôn được tạo, kể cả khi ca âm tính; SR là kết quả, SEG là hình minh hoạ.
@@ -1102,9 +1120,10 @@ Mất toàn bộ phòng máy & Dựng lại hạ tầng, khôi phục từ đám
 \label{sec:gateway-nodes}
 
 Theo tài liệu của Orthanc, nhiều nút có thể dùng chung một chỉ mục PostgreSQL kể từ Orthanc 1.9.2 với plugin
-PostgreSQL 4.0, khi tắt khoá độc quyền (\texttt{Lock: false}); từ phiên bản 7.0 của plugin, chế độ giao dịch mặc định
-(\texttt{ReadCommitted}) cho phép các nút ghi đồng thời, và các giao dịch xung đột được tự động thực hiện lại
-\cite{orthancscale}. Khi file hình ảnh được lưu trên SeaweedFS, mỗi nút
+PostgreSQL 4.0, khi tắt khoá độc quyền (\texttt{Lock: false}). Khi đó các giao dịch ghi được tuần tự hoá, nên
+nhiều nút cùng ghi trở thành điểm nghẽn. Chế độ giao dịch \texttt{ReadCommitted}, cho phép các nút ghi đồng
+thời và tự động thực hiện lại các giao dịch xung đột, có từ plugin PostgreSQL 6.0 cùng Orthanc 1.12.3, và là
+mặc định từ plugin 7.0 \cite{orthancscale}. Khi file hình ảnh được lưu trên SeaweedFS, mỗi nút
 không lưu giữ trạng thái riêng, do đó bộ cân bằng tải có thể chuyển yêu cầu tới bất kỳ nút nào; đối với giao
 thức DICOM, bộ cân bằng tải hoạt động ở chế độ TCP để mỗi liên kết được duy trì trên một nút. Tuy nhiên, mỗi
 nút vẫn lưu giữ riêng danh sách tác vụ (job) và trạng thái ổn định của chuỗi hình ảnh; trạng thái ổn định bị
@@ -1560,7 +1579,10 @@ tỷ lệ đánh giá đúng giảm từ 82{,}3\% xuống 45{,}5\% ở nhóm gi�
 ở nhóm ít kinh nghiệm~\cite{dratsch2023automationbias}. Tổng quan hệ thống của Goddard và cộng sự cũng
 ghi nhận rằng áp lực thời gian và khối lượng công việc làm thiên lệch tăng lên, còn việc nhấn mạnh trách
 nhiệm của người dùng giúp giảm thiên lệch~\cite{goddard2012automationbias}; cả hai yếu tố đều hiện diện
-khi đọc ca cấp cứu.
+khi đọc ca cấp cứu. Sai sót do chấp nhận cũng đã được đo trong điều kiện lâm sàng thực tế: trong nghiên
+cứu tiến cứu nêu trên, khi bác sĩ được AI thông báo, độ đặc hiệu giảm từ 99{,}8\% xuống 99{,}3\%
+($p = 0{,}004$) trong khi độ nhạy gần như không đổi (98{,}6\% so với 98{,}9\%), tức bác sĩ có xu hướng
+chấp nhận thêm các vùng dương tính giả mà AI đánh dấu~\cite{savage2024ich}.
 
 Do đó, module ICH Triage áp dụng nguyên tắc đọc độc lập trước (Hình~\ref{fig:reading-flow}): bác sĩ hình
 thành nhận định của mình trước khi thấy kết quả AI, rồi dùng kết quả AI như ý kiến của người đọc thứ hai
@@ -1707,7 +1729,11 @@ hình.
 
 Bảng~\ref{tab:data-location} liệt kê mọi vị trí mà dữ liệu xuất hiện trong hệ thống. Hai bản sao được lưu
 trữ lâu dài là hồ sơ lâm sàng (tại chỗ trong một năm, trên lớp Archive của đám mây tới mười năm) và nhãn trong kho
-nhãn. CT đã khử định danh của tập huấn luyện được xoá khỏi kho nghiên cứu sau khi đã có mô hình được huấn luyện trên hình
+nghiên cứu. Thời hạn mười năm lấy theo Điều 77 của Luật Khám bệnh, chữa bệnh: hồ sơ bệnh án nội trú và
+ngoại trú được lưu trữ ít nhất 10 năm, hồ sơ của trường hợp tai nạn lao động hoặc tai nạn sinh hoạt ít
+nhất 15 năm, và hồ sơ của người bệnh tâm thần hoặc người bệnh tử vong ít nhất 20 năm \cite{lawmet2023}.
+Mười năm vì vậy là giá trị mặc định cho nhóm ca thông thường, còn quy tắc vòng đời phải cho phép đặt thời
+hạn dài hơn theo từng nhóm hồ sơ; các mốc 15 và 20 năm chưa được hiện thực trong quy tắc vòng đời hiện tại. CT đã khử định danh của tập huấn luyện được xoá khỏi kho nghiên cứu sau khi đã có mô hình được huấn luyện trên hình
 ảnh đó, vì nhu cầu huấn luyện lại trên dữ liệu cũ ít khi phát sinh. CT của tập kiểm định và tập kiểm tra được giữ lâu
 dài, vì mọi mô hình ứng viên đều phải được đánh giá trên cùng các tập này, và số lượng của chúng nhỏ. Khi cần huấn
 luyện lại, hình ảnh được truy xuất lại từ PACS thông qua cổng trung gian và được khử định danh bằng cùng một khoá,
