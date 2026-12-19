@@ -12,7 +12,7 @@ Module điều phối AI gửi yêu cầu tới máy chủ suy luận bằng m�
       kiểu \texttt{int16} và ma trận affine theo quy ước RAS (Mục~\ref{sec:nifti}).
 \item \textbf{Đầu ra:} file NIfTI được nén gzip, kiểu \texttt{uint8}, có cùng kích thước và cùng ma trận affine với
       đầu vào; giá trị 0 biểu thị không xuất huyết, còn các giá trị khác 0 biểu thị vùng xuất huyết theo bảng nhãn
-      được cấu hình: bảng nhị phân dùng giá trị 1 cho xuất huyết nói chung, bảng theo phân nhóm dùng các
+      được cấu hình: bảng nhị phân sử dụng giá trị 1 cho xuất huyết nói chung, bảng theo phân nhóm sử dụng các
       giá trị 1 đến 5 cho IVH, IPH, SAH, EDH và SDH. Trường \texttt{descrip} trong phần đầu file ghi
       phiên bản mô hình, ví dụ \texttt{hemorrhage v2}.
 \item \textbf{Kiểm tra tại cổng trung gian:} mặt nạ có lưới khác với đầu vào bị từ chối; đối tượng SEG được dựng
@@ -45,6 +45,6 @@ Nghiên cứu & Kho nghiên cứu (Orthanc), MONAI Label nghiên cứu & 8043, 8
 \label{tab:staging}
 \end{table}
 
-Các mật khẩu và khoá được sinh một lần vào một file bí mật dùng chung cho mọi máy chủ, không được hiển thị ra màn
+Các mật khẩu và khoá được sinh một lần vào một file bí mật sử dụng chung cho mọi máy chủ, không được hiển thị ra màn
 hình, và việc bổ sung khoá mới về sau không làm thay đổi các khoá đã có. Dữ liệu thử nghiệm là bộ dữ liệu công khai
 CT-ICH \cite{ctich}; môi trường staging không chứa dữ liệu bệnh nhân thực. Các thành phần của môi trường staging sẽ được tiếp tục phát triển thành hệ thống hoàn chỉnh trong giai đoạn 2.

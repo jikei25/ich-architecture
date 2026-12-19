@@ -33,7 +33,7 @@ Vì vậy đề tài chọn phân đoạn làm dạng đầu ra của khối AI.
 \label{sec:integration}
 
 Giá trị lâm sàng của một mô hình phụ thuộc không chỉ vào độ chính xác của mô hình, mà còn vào hai điều
-kiện của khâu tích hợp: kết quả phải sẵn sàng trước thời điểm bác sĩ bắt đầu đọc ca chụp, và phải hiện
+kiện của quá trình tích hợp: kết quả phải sẵn sàng trước thời điểm bác sĩ bắt đầu đọc ca chụp, và phải hiện
 diện trong chính hệ thống mà bác sĩ sử dụng để đọc. Hai điều kiện này được quyết định bởi hai thuộc tính
 của từng phương thức tích hợp, bao gồm chủ thể khởi tạo việc suy luận và hệ thống tiếp nhận kết quả. Bốn
 phương thức dưới đây được trình bày theo mức độ gắn kết tăng dần với quy trình đọc hình ảnh sẵn có của bệnh viện.
@@ -46,7 +46,7 @@ phương thức dưới đây được trình bày theo mức độ gắn kết 
       do đó không tác động tới thứ tự đọc.
 \item[(2) Tích hợp trong sản phẩm của nhà cung cấp] Chức năng AI được nhà cung cấp tích hợp sẵn vào PACS hoặc
       viewer của mình. Việc suy luận được thực hiện tự động và kết quả được hiển thị trong chính hệ thống
-      mà bác sĩ đang sử dụng, nên phương thức này đáp ứng đồng thời cả hai điều kiện nêu trên. Đổi lại,
+      mà bác sĩ đang sử dụng, nên phương thức này đáp ứng đồng thời cả hai điều kiện nêu trên. Tuy nhiên,
       bệnh viện phụ thuộc chặt chẽ vào nhà cung cấp: khả năng bổ sung mô hình của bên thứ ba, kể cả mô
       hình do chính bệnh viện phát triển, phụ thuộc vào việc nhà cung cấp có mở giao diện tương ứng hay
       không.
@@ -83,7 +83,7 @@ thái của nó được biểu diễn bằng một workitem DICOM UPS \cite{ihe
 cách mã hoá kết quả AI dưới dạng các đối tượng DICOM, bao gồm SEG, SR và bản đồ tham số, cùng các yêu cầu
 hiển thị tối thiểu đối với một viewer được xem là sẵn sàng cho AI \cite{iheair}. Cả hai hồ sơ hiện ở
 trạng thái triển khai thử nghiệm (trial implementation), nên mức độ hỗ trợ của các sản phẩm thương mại
-còn chưa đồng đều. Đề tài tuân thủ AIR ở khâu biểu diễn kết quả, với SEG và SR theo IOD của DICOM, nhưng
+còn chưa đồng đều. Đề tài tuân thủ AIR ở bước biểu diễn kết quả, với SEG và SR theo IOD của DICOM, nhưng
 không hiện thực cơ chế DICOM UPS của AIW-I mà quản lý tác vụ bằng một bảng trạng thái riêng
 (Mục~\ref{sec:gateway-nodes}), vì cơ chế UPS yêu cầu cả PACS lẫn các thành phần AI cùng hỗ trợ dịch vụ
 này, điều kiện chưa được đáp ứng trong phạm vi đề tài.
@@ -132,7 +132,7 @@ Phần lớn sản phẩm thương mại được cấp phép dưới dạng mô
 hình. Hướng ngược lại là vòng phản hồi có con người tham gia (human-in-the-loop): bác sĩ hoặc người gán
 nhãn hiệu chỉnh kết quả của mô hình, bản hiệu chỉnh được lưu làm dữ liệu huấn luyện, và mô hình mới chỉ
 được đưa vào sử dụng sau khi được phê duyệt. MONAI Label là một khung phần mềm cho cơ chế này: máy chủ
-cung cấp mô hình suy luận và chiến lược chọn ca cần gán nhãn, còn client trên 3D Slicer hoặc OHIF cho
+cung cấp mô hình suy luận và chiến lược lựa chọn ca cần gán nhãn, còn client trên 3D Slicer hoặc OHIF cho
 phép hiệu chỉnh mặt nạ có AI trợ giúp, qua đó giảm chi phí tạo mặt nạ mức voxel \cite{pap_diazpinto2024}.
 Vòng phản hồi chỉ an toàn khi đi kèm quản lý phiên bản mô hình, vì mỗi kết quả lưu trong PACS cần truy
 vết được về phiên bản mô hình đã tạo ra nó \cite{leiner2021vnai}.
@@ -208,8 +208,8 @@ gửi bản sao ca chụp sang cổng trung gian; một dịch vụ triển khai
 NIfTI, gửi yêu cầu tới máy chủ suy luận và trả kết quả về PACS. Phương thức này đáp ứng C1 và C3 với chi phí thấp
 nhất, vì không đòi hỏi thay đổi PACS hoặc máy chụp. Cổng trung gian và module điều phối AI đảm nhận một phần vai trò
 của nền tảng điều phối, bao gồm hàng đợi tác vụ, quản lý phiên bản mô hình đã phê duyệt và ghi nhật ký, nhưng
-không xây dựng đầy đủ một nền tảng điều phối đa mô hình, vì đề tài chỉ hướng tới một bài toán. Tác vụ suy
-luận được khởi tạo ngay khi chuỗi hình ảnh được tiếp nhận đầy đủ, không chờ đợi bác sĩ mở ca, qua đó phục vụ C2.
+không xây dựng đầy đủ một nền tảng điều phối đa mô hình, vì đề tài chỉ giải quyết một bài toán. Tác vụ suy
+luận được khởi tạo ngay khi chuỗi hình ảnh được tiếp nhận đầy đủ, không chờ đợi bác sĩ mở ca chụp, qua đó phục vụ C2.
 
 Về dạng đầu ra, nền tảng lựa chọn \textbf{mặt nạ phân đoạn theo phân nhóm}. Mọi thông tin còn lại được suy
 ra từ mặt nạ, bao gồm thể tích của từng phân nhóm, cờ ưu tiên và lớp phủ hiển thị. Mặt nạ được lưu trữ trong PACS
@@ -229,7 +229,7 @@ viện, do module điều phối AI điều phối qua cổng trung gian (Mục~
 chỗ cho độ trễ thấp nhất; ở phương thức lai, việc đạt C2 còn phụ thuộc đường truyền tới cơ sở đặt GPU.
 
 Về cơ chế cải tiến, nền tảng áp dụng \textbf{vòng phản hồi có con người tham gia} dựa trên MONAI Label và
-3D Slicer, với kho nghiên cứu có quản lý phiên bản và bước phê duyệt trước khi một mô hình mới được dùng cho
+3D Slicer, với kho nghiên cứu có quản lý phiên bản và bước phê duyệt trước khi một mô hình mới được sử dụng cho
 suy luận lâm sàng (Mục~\ref{sec:slicer-monai}). Lựa chọn này đáp ứng C5.
 
 Nền tảng không ràng buộc vào một kiến trúc mạng cụ thể. Mô hình chỉ cần nhận một thể tích NIfTI và trả về
@@ -246,7 +246,7 @@ bệnh viện khác với dữ liệu huấn luyện. Nhóm thứ ba là rủi r
 trong đó kết quả sai có thể ảnh hưởng tới kết luận chẩn đoán.
 
 Các biện pháp giảm thiểu tuân theo một nguyên tắc chung: kết quả AI không được phép thay thế phán
-đoán của bác sĩ ở bất kỳ khâu nào, nên mọi biện pháp đều nhằm giữ quyền quyết định cuối cùng cho bác
+đoán của bác sĩ ở bất kỳ bước nào, nên mọi biện pháp đều nhằm giữ quyền quyết định cuối cùng cho bác
 sĩ và bảo đảm khả năng truy vết của từng kết quả.
 Bảng~\ref{tab:risks} trình bày từng rủi ro cùng biện pháp tương ứng.
 
@@ -257,7 +257,7 @@ Bảng~\ref{tab:risks} trình bày từng rủi ro cùng biện pháp tương �
 \toprule
 \textbf{Rủi ro} & \textbf{Biện pháp giảm thiểu} \\
 \midrule
-Viewer sẵn có của bệnh viện không hiển thị được đối tượng DICOM SEG; hệ quả là bác sĩ không quan sát được vùng tổn thương mà mô hình xác định & Triển khai 3D Slicer tại máy trạm đọc hình ảnh (Mục~\ref{sec:viewer-choice}); bổ sung hình ảnh chụp thứ cấp khi cần bảo đảm tương thích với viewer thế hệ cũ \\
+Viewer sẵn có của bệnh viện không hiển thị được đối tượng DICOM SEG; hệ quả là bác sĩ không quan sát được vùng tổn thương mà mô hình xác định & Triển khai 3D Slicer tại máy trạm đọc hình ảnh (Mục~\ref{sec:viewer-choice}); bổ sung hình ảnh chụp thứ cấp khi cần thiết để bảo đảm tương thích với viewer thế hệ cũ \\
 Độ nhạy và độ đặc hiệu thực tế thấp hơn số liệu công bố, do máy chụp, phác đồ chụp và phân bố bệnh lý tại bệnh viện khác với dữ liệu huấn luyện; hệ quả là ca xuất huyết bị bỏ sót không được nâng mức ưu tiên & Vận hành ở chế độ song song không hiển thị trên dữ liệu của chính bệnh viện để đo độ nhạy, độ đặc hiệu và giá trị tiên đoán dương trước khi công bố kết quả cho bác sĩ; hiệu chỉnh ngưỡng theo số liệu đo được tại cơ sở; theo dõi hiệu năng liên tục sau khi đưa vào vận hành \\
 Tỷ lệ dương tính giả cao gây mệt mỏi do cảnh báo; hệ quả là bác sĩ dần bỏ qua cả những cảnh báo đúng & Chỉ sắp xếp lại worklist, không gửi thông báo chủ động; hiệu chỉnh ngưỡng theo giá trị tiên đoán dương đo được tại cơ sở \\
 Thiên lệch tự động hoá khi bác sĩ dựa vào kết quả của mô hình; hệ quả là tổn thương mà mô hình không đánh dấu có nguy cơ bị bỏ qua & Lớp phủ không tự hiển thị; trước khi hiển thị, yêu cầu bác sĩ xác nhận đã đọc độc lập ca chụp hay chưa và ghi nhận câu trả lời vào nhật ký; mỗi kết quả mang trạng thái chưa xác nhận cùng tên và phiên bản của mô hình đã sinh ra nó, và chỉ trở thành kết luận chẩn đoán sau khi bác sĩ xác nhận (Mục~\ref{sec:reading-flow}) \\

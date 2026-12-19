@@ -69,3 +69,12 @@
   hành động ghi vào kho.
 - Văn phong: thay các cụm văn nói tại 36 vị trí trên sáu chương; bổ sung mười
   mẫu nhận dạng mới vào tex/check_style.py.
+- Chương 4: chuẩn hoá Bảng 4.1 (mỗi ô Phát hiện nêu bệnh lý kèm mức phân nhóm,
+  ô Đầu ra nêu dạng kết quả, ô Triển khai nêu vị trí máy chủ) và Bảng 4.3 (xếp
+  theo bốn nhóm chức năng, cột Giải pháp mở đầu bằng loại thành phần, cột Điểm
+  yếu nêu hệ quả); đổi tên Mục 4.1.6.5 thành "Định hướng giải pháp của đề tài";
+  đổi tên Mục 4.3.4 thành "Các yêu cầu phi chức năng chung"; nêu rõ nghĩa vụ
+  pháp lý và rủi ro bị xử phạt thay cho cụm "rủi ro chế tài".
+- Văn phong: chuẩn hoá Mục 4.1.6.4 và các mục còn lại của Chương 4; thống nhất
+  "tùy chỉnh", "hiện tại", "khi cần thiết", "sử dụng"; bỏ "có sẵn" tại 11 vị
+  trí, phân biệt nghĩa khả dụng với nghĩa đã bao gồm.

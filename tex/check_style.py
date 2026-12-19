@@ -45,6 +45,17 @@ RULES = [
     (r'(mô hình|hệ thống|nền tảng|máy chủ|PACS) (chờ đợi|mong muốn|nghĩ rằng|hiểu rằng)',
      'bỏ nhân cách hoá, nêu thuộc tính kỹ thuật'),
     (r'\bbị \w+ bởi\b', 'chuyển sang thể chủ động'),
+    # "được gọi là/theo" names a thing; "gọi ra ngoài mạng" is the networking term.
+    (r'\bgọi (?!là\b|theo\b|ra ngoài\b)(REST|API|máy chủ|dịch vụ|mô hình|MONAI|Orthanc|xuất)',
+     'gửi yêu cầu tới, truy cập, hoặc kích hoạt'),
+    (r'\b(người|phía|bên) gọi\b', 'bên gửi yêu cầu'),
+    (r'\btrọn gói\b', 'hoàn chỉnh (thương mại) hoặc tích hợp sẵn (kỹ thuật)'),
+    (r'\bgắn liền với\b|\bgắn chặt với\b', 'tích hợp chặt chẽ với'),
+    (r'\bĐổi lại,|\bBù lại,', 'Tuy nhiên,'),
+    (r'\bfile nhị phân duy nhất\b', 'chương trình thực thi duy nhất'),
+    # Resource weight only; "gánh nặng", "chế tài nặng" and clinical severity are correct.
+    (r'(?<!gánh )(?<!chế tài )(?<!tới )(?<!gọn )\b(hạ tầng|hệ thống|truy vấn) (nhẹ|nặng)\b',
+     'nêu yêu cầu tài nguyên cụ thể'),
     # "kết quả trở lại thành <đối tượng>" describes format conversion, not routing.
     (r'\bkết quả quay (về|lại)\b|\bkết quả trở lại (?!thành)', 'kết quả được trả về'),
     (r'\bcần phải\b|\bphải cần\b', 'cần, hoặc phải'),

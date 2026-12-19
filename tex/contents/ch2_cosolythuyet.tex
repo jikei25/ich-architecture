@@ -4,7 +4,7 @@
 Mục~\ref{sec:clinical}
 đáp ứng yêu cầu Y1, trình bày định nghĩa và các phân nhóm của xuất huyết não, các phương thức chẩn đoán hình ảnh,
 kỹ thuật cửa sổ hiển thị cùng hệ quả của kỹ thuật này đối với việc lưu trữ hình ảnh, và quy trình lâm sàng mà nền tảng
-hướng tới hỗ trợ. Mục~\ref{sec:dicom} trình bày chuẩn DICOM như một ràng buộc kiến trúc, bao gồm mô hình thông tin,
+của đề tài hỗ trợ. Mục~\ref{sec:dicom} trình bày chuẩn DICOM như một ràng buộc kiến trúc, bao gồm mô hình thông tin,
 các dịch vụ mạng, DICOMweb, cú pháp truyền và nén hình ảnh, các cơ chế tích hợp với hệ thống thông tin bệnh viện (HL7,
 FHIR, các hồ sơ IHE) và các vấn đề của khử định danh. Mục~\ref{sec:nifti} trình bày phép chuyển đổi giữa chuỗi
 hình ảnh DICOM và thể tích NIfTI mà mô hình AI sử dụng, cùng cách đưa mặt nạ kết quả trở lại thành đối tượng DICOM SEG
@@ -50,7 +50,7 @@ tương phản thấp, dễ nhầm với cấu trúc mạch máu bình thường
 \subsection{Các phương thức chẩn đoán hình ảnh}
 
 \textbf{CT không tiêm thuốc cản quang} là phương thức tuyến đầu \cite{greenberg2022guideline} và là đối tượng
-mà nền tảng này hướng tới. Máu cấp tính tăng đậm độ so với nhu mô não do quá
+xử lý của nền tảng này. Máu cấp tính tăng đậm độ so với nhu mô não do quá
 trình co cục máu đông làm cô đặc protein haemoglobin, và chênh lệch đậm độ này
 đo được trực tiếp bằng đơn vị Hounsfield (HU): xuất huyết cấp thường đo được
 50--70~HU so với 20--40~HU của nhu mô bình thường. CT có ba ưu thế trong bối
@@ -69,7 +69,7 @@ sao độ nhạy của các mô hình giảm rõ với xuất huyết bán cấp
 
 \textbf{MRI} cho độ nhạy vượt trội với các ổ xuất huyết nhỏ, bán cấp và mạn
 tính, đặc biệt trên các chuỗi xung gradient-echo và susceptibility-weighted,
-vốn phát hiện được các sản phẩm thoái giáng thuận từ của haemoglobin. Tuy vậy,
+vốn phát hiện được các sản phẩm thoái giáng thuận từ của haemoglobin. Tuy nhiên,
 đây vẫn là phương thức tuyến hai trong bối cảnh cấp cứu: thời gian thu nhận hình ảnh
 lâu hơn đáng kể, chỉ sẵn có ở các trung tâm lớn, và không phù hợp với bệnh nhân
 huyết động không ổn định. Do đó, đề tài này ưu tiên CT nhưng vẫn giữ kiến trúc
@@ -102,7 +102,7 @@ lệch cường độ hiển thị $\Delta \approx 0{,}375$ trên thang $[0,1]$,
 trên 256 mức xám; cửa sổ dưới màng cứng còn $\Delta \approx 0{,}15$; còn cửa sổ
 xương chỉ còn $\Delta \approx 0{,}011$, chưa tới ba mức xám, và khối máu tụ gần như
 không phân biệt được với mô xung quanh. Ngược lại, cửa sổ nhu mô não bão hoà mọi
-giá trị trên 80~HU thành màu trắng, nên không dùng được để đánh giá xương hay tách
+giá trị trên 80~HU thành màu trắng, nên không sử dụng được để đánh giá xương hay tách
 một khối tụ sát xương sọ khỏi bản xương.
 
 \begin{figure}[H]
@@ -114,7 +114,7 @@ vùng mô mềm, với $\Delta$ là chênh lệch cường độ hiển thị gi
 \label{fig:windowing}
 \end{figure}
 
-Điều này dẫn tới một hệ quả kỹ thuật trực tiếp đối với cách lưu trữ dữ liệu. Vì
+Điều này dẫn đến một hệ quả kỹ thuật trực tiếp đối với cách lưu trữ dữ liệu. Vì
 cửa sổ được chọn tuỳ theo điều bác sĩ đang tìm, hệ thống phải giữ nguyên dữ
 liệu điểm ảnh DICOM gốc cùng các thuộc tính \texttt{RescaleSlope} và
 \texttt{RescaleIntercept}, để viewer có thể áp dụng bất kỳ cửa sổ nào tại
@@ -126,11 +126,11 @@ năng chuyển cửa sổ ngay trong lúc đọc.
 
 Một ca cấp tính điển hình diễn ra như sau. Bệnh nhân đến khoa cấp cứu; bác sĩ
 chỉ định chụp CT sọ não; ca chụp được thực hiện trên thiết bị và truyền về
-PACS; nó đi vào worklist, tức là danh sách ca chờ bác sĩ đọc; một bác sĩ chẩn
+PACS; nó đi vào worklist, tức là danh sách ca chụp chờ bác sĩ đọc; một bác sĩ chẩn
 đoán hình ảnh đọc và ra kết quả; bác sĩ điều trị xử trí dựa trên kết quả đó.
 Khoảng thời gian giữa lúc chụp
 và lúc có kết quả chính là nơi độ trễ tích tụ, và một phần đáng kể độ trễ ấy
-bắt nguồn từ khâu luân chuyển hình ảnh chứ không phải từ bản thân việc đọc.
+bắt nguồn từ quá trình luân chuyển hình ảnh chứ không phải từ bản thân việc đọc.
 
 Một nền tảng quản lý hình ảnh có thể rút ngắn chuỗi quy trình này ở những điểm sau:
 
@@ -144,7 +144,7 @@ Một nền tảng quản lý hình ảnh có thể rút ngắn chuỗi quy trì
     \item \textbf{Đọc từ xa.} Khi cơ sở không có bác sĩ chẩn đoán hình ảnh tại
           chỗ, hình ảnh chuyển được tới bác sĩ ở nơi khác. Khả năng này đặc biệt
           quan trọng ngoài giờ hành chính và ở tuyến dưới.
-    \item \textbf{Loại bỏ khâu chuyển dữ liệu thủ công.} Việc ghi đĩa quang hay
+    \item \textbf{Loại bỏ bước chuyển dữ liệu thủ công.} Việc ghi đĩa quang hay
           chép ổ đĩa di động để chuyển hình ảnh vừa chậm, vừa dễ thất lạc, vừa khó
           kiểm soát về mặt bảo mật.
 \end{itemize}
@@ -179,7 +179,7 @@ không chỉ đơn thuần là một định dạng file. Nó đồng thời đ�
           (Instance);
     \item một \textbf{định dạng file} trong đó dữ liệu điểm ảnh và siêu dữ liệu
           không thể tách rời, được mang trong cùng một đối tượng; và
-    \item một họ \textbf{giao thức mạng} dùng để truy vấn, truy xuất và truyền
+    \item một họ \textbf{giao thức mạng} được sử dụng để truy vấn, truy xuất và truyền
           tải các đối tượng đó.
 \end{itemize}
 
@@ -203,7 +203,7 @@ phần tử mà đề tài này phụ thuộc vào.
 \texttt{(0020,000E)} & SeriesInstanceUID & Định danh một chuỗi hình ảnh trong một ca chụp \\
 \texttt{(0008,0018)} & SOPInstanceUID & Định danh một đối tượng hình ảnh đơn lẻ \\
 \texttt{(0008,0050)} & AccessionNumber & Mã chỉ định do HIS/RIS cấp; khoá liên kết ca chụp với chỉ định và kết quả đọc (Mục~\ref{sec:his}) \\
-\texttt{(0008,0060)} & Modality & \texttt{CT}, \texttt{MR}, \ldots; dùng để định tuyến \\
+\texttt{(0008,0060)} & Modality & \texttt{CT}, \texttt{MR}, \ldots; được sử dụng để định tuyến \\
 \texttt{(0028,1052)} & RescaleIntercept & Chuyển giá trị lưu trữ sang đơn vị Hounsfield \\
 \texttt{(0028,1053)} & RescaleSlope & Chuyển giá trị lưu trữ sang đơn vị Hounsfield \\
 \texttt{(0028,1050)} & WindowCenter & Cửa sổ hiển thị mặc định \\
@@ -225,7 +225,7 @@ phép chuyển đổi là
 trong đó $p$ là giá trị được lưu trữ. Áp dụng Công thức~\ref{eq:hu} trước mọi
 thao tác cửa sổ là điều kiện để hình ảnh hiển thị nhất quán giữa các máy chụp
 khác nhau và để các phép đo đậm độ có ý nghĩa so sánh được, bởi các nhà sản
-xuất khác nhau dùng cách mã hoá giá trị lưu trữ khác nhau cho cùng một mức suy
+xuất khác nhau sử dụng cách mã hoá giá trị lưu trữ khác nhau cho cùng một mức suy
 giảm vật lý.
 
 \subsection{Các dịch vụ mạng}
@@ -307,11 +307,11 @@ HTJ2K & \texttt{1.2.840.10008.1.2.4.203} & Cho phép cả nén có mất mát l�
 \end{table}
 
 Từ Mục~\ref{sec:windowing}, yêu cầu đối với nền tảng là rõ ràng: bản lưu trữ phục
-vụ chẩn đoán chỉ được dùng cú pháp không mất mát. Nén có mất mát làm thay đổi giá
+vụ chẩn đoán chỉ được sử dụng cú pháp không mất mát. Nén có mất mát làm thay đổi giá
 trị điểm ảnh, và vì phép cửa sổ khuếch đại các chênh lệch nhỏ về HU thành chênh
 lệch lớn về cường độ hiển thị (Hình~\ref{fig:windowing}), sai số nén vốn khó thấy
 trên hình ảnh thông thường có thể trở nên đáng kể khi đọc trong cửa sổ hẹp. Nén có mất
-mát vì vậy chỉ được dùng cho hình ảnh thu nhỏ và hình ảnh xem trước. Với hình ảnh CT, nén không
+mát vì vậy chỉ được sử dụng cho hình ảnh thu nhỏ và hình ảnh xem trước. Với hình ảnh CT, nén không
 mất mát thường chỉ giảm dung lượng vài lần, nhưng như vậy đã đủ thay đổi đáng kể
 thời gian truyền qua đường truyền chậm (Hình~\ref{fig:transfer}) và dung lượng
 lưu trữ dài hạn (Hình~\ref{fig:storage}).
@@ -319,7 +319,7 @@ lưu trữ dài hạn (Hình~\ref{fig:storage}).
 Trong nhóm không mất mát, HTJ2K \cite{dicomsup235} có hai đặc điểm liên quan tới
 đề tài. Thứ nhất, nó giữ các tính năng của JPEG 2000, như khả năng mở rộng theo độ phân
 giải, nhưng thay bộ mã hoá khối bằng một thuật toán có thông lượng cao hơn đáng
-kể, loại bỏ nhược điểm chính khiến JPEG 2000 ít được dùng trong hiển thị thời gian
+kể, loại bỏ nhược điểm chính khiến JPEG 2000 ít được sử dụng trong hiển thị thời gian
 thực. Thứ hai, với biến thể RPCL, viewer có thể hiển thị một phiên bản độ phân
 giải thấp của lát cắt ngay khi nhận được phần đầu của luồng bit và làm nét dần khi
 phần còn lại đến. Cornerstone3D, lớp hiển thị của OHIF từ phiên bản 3, hỗ trợ kiểu
@@ -423,7 +423,7 @@ khác dấu ở hai trục đầu tiên:
 \begin{equation}
   A_{\mathrm{RAS}} = \operatorname{diag}(-1,-1,1,1)\, A_{\mathrm{LPS}}.
 \end{equation}
-Việc bỏ qua phép đổi dấu này dẫn tới hình ảnh và mặt nạ bị lật theo trục trái phải, khiến một khối máu tụ ở
+Việc bỏ qua phép đổi dấu này dẫn đến hình ảnh và mặt nạ bị lật theo trục trái phải, khiến một khối máu tụ ở
 bán cầu trái được báo cáo ở bán cầu phải. Đây là một lỗi nghiêm trọng và khó phát hiện khi chỉ quan sát
 từng lát cắt riêng lẻ.
 

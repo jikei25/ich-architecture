@@ -25,7 +25,7 @@ lại worklist kèm lớp phủ có thể bật, tắt, và vòng phản hồi c
 
 Đối với \textbf{giải pháp phần mềm} (Y4, Y5), báo cáo đã phân tích các hệ thống PACS thương mại và mã nguồn
 mở, các viewer, các thành phần AI như MONAI, các dịch vụ đám mây và các phần mềm AI phân loại ưu tiên
-xuất huyết não đã được cấp phép. Khoảng trống mà đề tài hướng tới là một nền tảng mở, có khả năng tích hợp
+xuất huyết não đã được cấp phép. Khoảng trống mà đề tài giải quyết là một nền tảng mở, có khả năng tích hợp
 vào PACS sẵn có, lưu giữ dữ liệu tại chỗ, và có vòng gán nhãn, huấn luyện lại trên chính dữ liệu của bệnh
 viện.
 
@@ -33,7 +33,7 @@ viện.
 triển khai, cùng với khung pháp lý Việt Nam liên quan (Luật Bảo vệ dữ liệu cá nhân năm 2025, Nghị định
 356/2025/NĐ-CP, Luật Khám bệnh, chữa bệnh và Thông tư 13/2025/TT-BYT), từ đó xác lập tám yêu cầu thiết kế.
 
-Đối với \textbf{kiến trúc} (Y7), đề tài đề xuất một lõi năm tầng dùng chung với hai kịch bản triển khai theo
+Đối với \textbf{kiến trúc} (Y7), đề tài đề xuất một lõi năm tầng sử dụng chung với hai kịch bản triển khai theo
 vị trí đặt GPU và một cấu hình tối giản cho bối cảnh C, kèm theo các yêu cầu chức năng và phi chức năng, các quyết định lựa chọn thành phần D1--D12, các luồng xử lý, cơ chế khử định danh
 bằng hàm băm có khoá, cơ chế lưu trữ bền, tính sẵn sàng cao và phương án tích hợp 3D Slicer cùng MONAI. Các
 thành phần cốt lõi đã được kiểm chứng sơ bộ trên môi trường staging. Quá trình kiểm chứng đã phát hiện một
@@ -49,7 +49,7 @@ danh; thiết kế hiện tại cắt đường truy xuất này, và máy chủ
 \item Nội dung về 3D Slicer (module ICH Triage, đăng nhập OIDC) được xây dựng dựa trên tài liệu và chưa được
       kiểm chứng thực nghiệm; chức năng gán nhãn mới được kiểm chứng thông qua giao diện lập trình mà extension
       sử dụng.
-\item Bố trí hai phòng máy, cân bằng tải, vận hành nhiều nút Orthanc với bảng tác vụ dùng chung và chuyển đổi
+\item Bố trí hai phòng máy, cân bằng tải, vận hành nhiều nút Orthanc với bảng tác vụ sử dụng chung và chuyển đổi
       dự phòng hiện ở mức thiết kế; nguyên mẫu được vận hành trên một máy chủ với một nút cho mỗi thành phần.
 \item Cấu hình tối giản cho bối cảnh C và bước xoá vùng khuôn mặt hiện mới ở mức thiết kế.
 \item Kiến trúc chưa được triển khai thử nghiệm tại bệnh viện, do đó các giả định về hạ tầng và quy trình tại
@@ -79,7 +79,7 @@ Giai đoạn 2 (Đồ án tốt nghiệp) được thực hiện theo các yêu 
 \item \textbf{Phân tích và thảo luận} kết quả đánh giá, đối chiếu với các yêu cầu phi chức năng và các nguyên
       tắc thiết kế đã đề ra.
 \item \textbf{Đề xuất cải tiến}, ví dụ chiến lược lựa chọn ca kế tiếp dựa trên độ bất định của mô hình, hoặc
-      cơ chế phân công ca theo người gán nhãn nhằm tránh trùng lặp khi nhiều người làm việc đồng thời.
+      cơ chế phân công ca chụp theo người gán nhãn nhằm tránh trùng lặp khi nhiều người làm việc đồng thời.
 \end{enumerate}
 
 Bảng~\ref{tab:timeline} trình bày lịch trình dự kiến của giai đoạn 2, tính theo tuần của học kỳ thực hiện Đồ án
@@ -96,7 +96,7 @@ tốt nghiệp. Việc huấn luyện mô hình do nhóm AI thực hiện song s
 2--8 & Phối hợp với nhóm AI huấn luyện mô hình phân đoạn theo phân nhóm trên GPU & MONAI bundle tuân thủ hợp đồng AI \\
 4--7 & Module ICH Triage trong 3D Slicer, đăng nhập OIDC, xác thực MONAI Label qua Keycloak & Module Slicer, cấu hình xác thực \\
 8--10 & Mở rộng môi trường staging thành nhiều nút; xây dựng các kịch bản sự cố & Môi trường đánh giá, kịch bản sự cố \\
-11--12 & Đánh giá thực nghiệm: chất lượng phân đoạn, độ trễ đầu cuối, thời gian mở ca trên Slicer và OHIF, RPO và RTO & Số liệu đánh giá \\
+11--12 & Đánh giá thực nghiệm: chất lượng phân đoạn, độ trễ đầu cuối, thời gian mở ca chụp trên Slicer và OHIF, RPO và RTO & Số liệu đánh giá \\
 13--14 & Phân tích kết quả và đề xuất cải tiến & Chương phân tích và đề xuất \\
 15 & Hoàn thiện báo cáo và chuẩn bị bảo vệ & Báo cáo Đồ án tốt nghiệp \\
 \bottomrule
