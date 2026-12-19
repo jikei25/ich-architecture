@@ -1008,7 +1008,7 @@ Thảm hoạ trên cả khu vực & Một chu kỳ sao chép của rclone & Vài
 \subsection{Phân tầng lưu trữ theo vòng đời}
 \label{sec:tiering}
 
-Tần suất truy cập hình ảnh y khoa giảm theo tuổi của ca chụp một cách khá dự đoán được: cao
+Tần suất truy cập hình ảnh y khoa giảm theo tuổi của ca chụp theo một quy luật ổn định: cao
 trong vài tháng đầu cho việc đọc và tái khám, giảm mạnh sau 6--12 tháng và hiếm khi được
 truy cập sau vài năm \cite{awspacs2026}, trong khi thời hạn lưu trữ kéo dài tới 10 năm.
 Giữ toàn bộ dữ liệu trên phương tiện đắt nhất là lãng phí; ngược lại, đưa ca chụp của
@@ -1171,7 +1171,7 @@ khi chuỗi ổn định đã được kiểm chứng; cổng trung gian vẫn c
 
 Các cơ chế trên bảo đảm hệ thống chịu được sự cố của một nút, nhưng mọi thành phần vẫn được đặt trong cùng
 một phòng máy: khi mất phòng máy, hệ thống phải được khôi phục từ đám mây trong nhiều ngày
-(Bảng~\ref{tab:failures}). Đối với mục tiêu sẵn sàng rất cao, đề tài đề xuất bổ sung một phòng máy thứ hai
+(Bảng~\ref{tab:failures}). Đối với yêu cầu không gián đoạn việc đọc ngay cả khi mất toàn bộ một phòng máy, đề tài đề xuất bổ sung một phòng máy thứ hai
 trong khuôn viên bệnh viện, đặt tại toà nhà khác và được kết nối bằng hai tuyến cáp quang độc lập. Mỗi phòng
 máy có năng lực đáp ứng toàn bộ tải. Các thành phần không lưu trạng thái (bộ cân bằng tải, nút PACS, nút cổng
 trung gian, module điều phối AI, máy chủ suy luận) được vận hành tại cả hai phòng. PostgreSQL có nút chính tại một phòng
@@ -2048,8 +2048,8 @@ Cấu hình này hiện mới ở mức thiết kế và chưa được kiểm c
 \section{Kiểm chứng sơ bộ}
 \label{sec:poc}
 
-Mục này trình bày kết quả của hai nguyên mẫu và của các lần kiểm chứng chức năng trên môi trường cục bộ
-(Mục~\ref{sec:poc-local}). Nguyên mẫu thứ nhất kiểm chứng đường tiếp nhận và định tuyến với
+Kiến trúc đã được kiểm chứng ở ba mức: hai nguyên mẫu và một đợt kiểm chứng chức năng trên môi trường cục
+bộ (Mục~\ref{sec:poc-local}). Nguyên mẫu thứ nhất kiểm chứng đường tiếp nhận và định tuyến với
 dữ liệu tổng hợp; nguyên mẫu thứ hai, xây dựng trên môi trường staging, kiểm chứng module điều phối AI,
 MONAI Label, kho nghiên cứu và registry với bộ dữ liệu công khai CT-ICH \cite{pap_hssayeni2020,ctich}. Bảng~\ref{tab:poc-env} mô tả môi
 trường của nguyên mẫu thứ hai. Mọi phép đo được thực hiện trên một máy, không có tải đồng thời và không bật TLS;
