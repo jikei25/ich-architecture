@@ -59,3 +59,13 @@
   commit có sửa tex/contents.
 - Thống nhất "gồm" thành "bao gồm" (45 vị trí); định nghĩa hai thuật ngữ
   nghiên cứu tiến cứu và hồi cứu tại lần xuất hiện đầu tiên.
+- Chương 3: đánh số bốn phương thức tích hợp (1) đến (4); viết lại mục Nền
+  tảng điều phối AI theo đúng lập luận của Leiner và cộng sự; bổ sung cơ sở
+  của mục tiêu độ trễ vào tiêu chí C2 và bỏ mức 90 giây không có căn cứ; viết
+  lại Mục 3.2.3 với đoạn phân nhóm rủi ro và nêu hậu quả cho từng rủi ro.
+- Thuật ngữ: "chế độ im lặng" thành "chế độ song song không hiển thị" kèm định
+  nghĩa; thống nhất "worklist" thay cho "danh sách chờ đọc"; "quy trình đọc"
+  thành "quy trình đọc hình ảnh"; "lưu" thành "lưu trữ" tại các vị trí chỉ
+  hành động ghi vào kho.
+- Văn phong: thay các cụm văn nói tại 36 vị trí trên sáu chương; bổ sung mười
+  mẫu nhận dạng mới vào tex/check_style.py.

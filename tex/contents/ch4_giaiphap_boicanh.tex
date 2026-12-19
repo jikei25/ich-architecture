@@ -183,7 +183,7 @@ triage and notification, CADt), quy định tại 21 CFR 892.2080, thiết bị 
 QAS \cite{aip_cfr8922080}. Aidoc BriefCase (K180647, cấp phép ngày 01/8/2018) là một trong những thiết
 bị đầu tiên được cấp phép cho chỉ định ICH theo quy định này, và trở thành thiết bị đối chứng
 (predicate) cho nhiều sản phẩm sau \cite{aip_k180647,aip_k193087,aip_k200921}. Hồ sơ 510(k) của nhóm QAS
-có chung một số ràng buộc về phạm vi sử dụng: phần mềm hoạt động song song với quy trình đọc
+có chung một số ràng buộc về phạm vi sử dụng: phần mềm hoạt động song song với quy trình đọc hình ảnh
 chuẩn, không đánh dấu hay định vị tổn thương trên hình ảnh gốc, không loại bỏ ca nào khỏi danh sách
 đọc, và chỉ cung cấp hình ảnh xem trước nén không dùng cho mục đích chẩn đoán
 \cite{aip_k180647,aip_k200921,aip_k200855}. Như vậy, đầu ra được cấp phép của nhóm sản phẩm này
@@ -261,12 +261,12 @@ Weissflog và cộng sự, phần lớn các sản phẩm này chưa có nghiên
 loại ưu tiên đột quỵ, với khả năng nhận diện xuất huyết trong não trên NCCT được hãng giới thiệu
 như một chức năng đi kèm \cite{aip_methinksce}. Trong phạm vi tra cứu của đề tài, chưa tìm thấy
 công bố về một sản phẩm AI thương mại phát hiện ICH do doanh nghiệp Việt Nam phát triển; các kết
-quả trong nước chủ yếu là nghiên cứu học thuật, chẳng hạn mô hình được huấn luyện trên dữ liệu
+quả trong nước chủ yếu là nghiên cứu học thuật, ví dụ mô hình được huấn luyện trên dữ liệu
 RSNA và kiểm định trên ca bệnh tại Bệnh viện Đa khoa tỉnh Vĩnh Long \cite{aip_luong2020}.
 
 \subsubsection{Bằng chứng đánh giá độc lập}
 
-Hiệu năng trong hồ sơ 510(k) được đo trên các bộ dữ liệu \emph{hồi cứu} (retrospective), tức dữ liệu đã
+Hiệu năng trong hồ sơ 510(k) được đo trên các bộ dữ liệu \emph{hồi cứu} (retrospective), tức là dữ liệu đã
 tồn tại từ trước và được chọn ra để đánh giá, đồng thời được làm giàu với tỷ lệ ca dương tính xấp xỉ
 50\%. Do đó giá trị dự đoán dương tính (positive predictive value, PPV) trong thực hành, nơi tỷ lệ ICH
 thấp hơn nhiều, có xu hướng thấp hơn đáng kể \cite{aip_k180647,aip_k193087,aip_voter2021}. Bảng~\ref{tab:ai-products-validation} đối chiếu số
@@ -324,7 +324,7 @@ chứ không chỉ như thước đo chất lượng mô hình. Trong nghiên c�
 diện ở 63 trong 844 ca, nên với độ đặc hiệu 74{,}0\%, số ca dương tính giả (203 ca) lớn gấp nhiều lần
 số ca dương tính thật và PPV chỉ còn 21{,}3\% \cite{aip_antulov2026}; cùng một mô hình, khi chạy trên
 nhóm bệnh nhân đã được chọn lọc với tỷ lệ mắc cao hơn, sẽ cho PPV cao hơn hẳn. Quan sát này ràng buộc
-trực tiếp thiết kế: hệ thống trong đề tài chạy trên mọi ca CT sọ não không tiêm thuốc cản quang, tức trên nhóm
+trực tiếp thiết kế: hệ thống trong đề tài chạy trên mọi ca CT sọ não không tiêm thuốc cản quang, tức là trên nhóm
 có tỷ lệ mắc thấp, nên số cảnh báo dương tính giả sẽ nhiều hơn số ca xuất huyết thật. Vì vậy cờ ưu tiên
 chỉ được dùng để sắp xếp thứ tự đọc chứ không dùng để loại ca khỏi danh sách, và kết quả âm tính của AI
 không bao giờ làm giảm mức ưu tiên của một ca.
@@ -398,7 +398,7 @@ trên AWS Marketplace: 6 USD cho mỗi ca chụp, cho mỗi thuật toán, tại
 tháng \cite{aip_awsaidoc}. Tính theo tỷ giá xấp xỉ 25.000--26.000 đồng/USD, mức này tương đương
 khoảng 28--30\% giá dịch vụ chụp CT đến 32 dãy không tiêm thuốc cản quang theo Thông tư
 22/2023/TT-BYT (532.000 đồng) \cite{aip_tt22}. Đối với bệnh viện tuyến huyện có ngân sách hạn
-chế, chi phí phát sinh trên từng ca chụp như vậy là một rào cản đáng kể.
+chế, chi phí phát sinh trên từng ca chụp trở thành một rào cản đáng kể.
 
 \paragraph{Tích hợp với PACS và HIS.} Mọi sản phẩm đều giả định hình ảnh được định tuyến tự động bằng
 DICOM từ máy CT hoặc PACS tới phần mềm, và kết quả được đưa ngược về worklist của PACS/RIS
@@ -414,7 +414,7 @@ Khoảng trống mà đề tài hướng tới là một nền tảng mở, tri�
 sản phẩm thương mại không có. Thứ nhất, dữ liệu định danh không rời khỏi bệnh viện. Thứ hai, kết quả
 AI được trả về dưới dạng DICOM SEG và SR chuẩn, nhờ đó bác sĩ kiểm tra và hiệu chỉnh được trên 3D
 Slicer. Thứ ba, các mặt nạ đã hiệu chỉnh được đưa vào vòng gán nhãn của MONAI Label để huấn luyện
-lại mô hình trên dữ liệu và giao thức chụp của chính bệnh viện. Mô hình tích hợp (PACS đẩy bản sao ca chụp, AI nâng mức ưu tiên, kết quả quay về PACS) được
+lại mô hình trên dữ liệu và giao thức chụp của chính bệnh viện. Mô hình tích hợp (PACS đẩy bản sao ca chụp, AI nâng mức ưu tiên, kết quả được trả về PACS) được
 kế thừa từ các sản phẩm thương mại. Đồng thời, các sản phẩm thương mại đã trải qua đánh giá
 đa trung tâm và được cơ quan quản lý cấp phép, còn nền tảng của đề tài chưa có bằng chứng lâm sàng
 tương đương; vì vậy, nền tảng được định vị là công cụ hỗ trợ và nghiên cứu, và việc
@@ -470,7 +470,7 @@ chủ động đối với hạ tầng của chính mình.
 \textbf{Khả năng tuỳ biến.} Quy trình làm việc khác nhau giữa các khoa chẩn đoán
 hình ảnh, từ cách phân luồng ca chụp đến biểu mẫu kết quả.
 Sản phẩm thương mại chỉ cho phép cấu hình trong khuôn khổ nhà sản xuất định sẵn,
-còn những yêu cầu nằm ngoài khuôn khổ đó thường phải chờ bản cập nhật hoặc trả
+còn những yêu cầu nằm ngoài khuôn khổ đó thường phải chờ đợi bản cập nhật hoặc trả
 phí phát triển riêng.
 
 \textbf{Hạ tầng và nhân lực vận hành.} Ở chiều ngược lại, các giải pháp mã nguồn
@@ -488,8 +488,8 @@ gián đoạn hiếm khi được tính đến.
 \textbf{Chủ quyền dữ liệu.} Các dịch vụ lưu trữ hình ảnh trên đám mây đòi hỏi dữ liệu
 hình ảnh rời khỏi phạm vi cơ sở y tế, làm phát sinh những ràng buộc mà
 Mục~\ref{sec:legal} cho thấy không đơn thuần mang tính hợp đồng theo pháp luật
-Việt Nam. Khả năng lưu trữ và xử lý hoàn toàn tại chỗ vì vậy là một yêu cầu
-thực chất chứ không phải tuỳ chọn.
+Việt Nam. Khả năng lưu trữ và xử lý hoàn toàn tại chỗ vì vậy là một yêu cầu bắt buộc
+chứ không phải một tuỳ chọn.
 
 \textbf{Gánh nặng tích hợp của các thành phần mã nguồn mở.} Hệ sinh thái mã
 nguồn mở tránh được chi phí cấp phép nhưng chỉ cung cấp các thành phần rời rạc,
@@ -601,7 +601,7 @@ tầng, mà ở việc tích hợp với một hệ thống PACS sẵn có và �
 độ cao. Hệ thống không được làm xáo trộn quy trình làm việc đã định hình, phải
 duy trì thông lượng lớn và phải tích hợp với phần mềm xem hình ảnh hiện hữu thay vì
 thay thế nó. Lợi ích nằm ở việc bổ sung những năng lực mà hệ thống sẵn có còn
-thiếu, chẳng hạn truy cập hình ảnh qua trình duyệt hay chia sẻ ca chụp giữa các
+thiếu, ví dụ truy cập hình ảnh qua trình duyệt hay chia sẻ ca chụp giữa các
 khoa, mà không làm thay đổi quy trình đang vận hành.
 
 \textbf{Bối cảnh B (bệnh viện tuyến tỉnh).} Có hệ thống PACS nhưng có thể là
@@ -756,8 +756,8 @@ Chương~\ref{chap:architecture}:
     \item \textbf{Truy vết.} Mọi hành vi truy cập và tiết lộ dữ liệu bệnh nhân
           đều được ghi vào nhật ký chỉ ghi thêm, với mức chi tiết đủ để tái lập
           ai đã truy cập dữ liệu nào và vào thời điểm nào.
-    \item \textbf{Mã hoá.} Dữ liệu được mã hoá khi truyền, điều mà DICOM cổ
-          điển đòi hỏi phải dùng TLS hoặc đường hầm, và mã hoá khi lưu trữ.
+    \item \textbf{Mã hoá.} Dữ liệu được mã hoá khi truyền, yêu cầu mà DICOM cổ
+          điển chỉ đáp ứng được qua TLS hoặc đường hầm, và mã hoá khi lưu trữ.
     \item \textbf{Thời hạn lưu trữ.} Thời hạn lưu trữ có thể cấu hình theo yêu
           cầu áp dụng, kèm cơ chế xoá có căn cứ khi hết hạn.
     \item \textbf{Sự đồng ý và giới hạn mục đích.} Dữ liệu thu thập phục vụ

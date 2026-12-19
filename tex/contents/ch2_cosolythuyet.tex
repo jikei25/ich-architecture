@@ -81,7 +81,7 @@ huyết động không ổn định. Do đó, đề tài này ưu tiên CT nhưn
 Hình ảnh CT lưu trữ các giá trị suy giảm tia trong một dải rộng hơn nhiều so với khả
 năng hiển thị của bất kỳ màn hình nào và rộng hơn nhiều so với khả năng phân
 biệt của mắt người. Vì vậy, khi đọc trên lâm sàng người ta áp dụng một
-\emph{cửa sổ} (window), tức một ánh xạ tuyến tính từ một khoảng HU được chọn
+\emph{cửa sổ} (window), tức là một ánh xạ tuyến tính từ một khoảng HU được chọn
 sang các mức xám khả dụng, loại bỏ mọi giá trị nằm ngoài khoảng đó. Một cửa sổ
 được xác định bởi tâm cửa sổ (level) $L$ và độ rộng cửa sổ $W$; một điểm ảnh có
 giá trị suy giảm $x$ được ánh xạ sang cường độ hiển thị
@@ -98,7 +98,7 @@ xương sọ vốn bị bão hoà trong cửa sổ nhu mô não, và cửa sổ 
 
 Hình~\ref{fig:windowing} minh hoạ định lượng vì sao cần nhiều cửa sổ. Với cùng
 chênh lệch khoảng 30~HU giữa máu cấp và nhu mô não, cửa sổ nhu mô não tạo ra chênh
-lệch cường độ hiển thị $\Delta \approx 0{,}375$ trên thang $[0,1]$, tức khoảng 96
+lệch cường độ hiển thị $\Delta \approx 0{,}375$ trên thang $[0,1]$, tức là khoảng 96
 trên 256 mức xám; cửa sổ dưới màng cứng còn $\Delta \approx 0{,}15$; còn cửa sổ
 xương chỉ còn $\Delta \approx 0{,}011$, chưa tới ba mức xám, và khối máu tụ gần như
 không phân biệt được với mô xung quanh. Ngược lại, cửa sổ nhu mô não bão hoà mọi
@@ -126,8 +126,9 @@ năng chuyển cửa sổ ngay trong lúc đọc.
 
 Một ca cấp tính điển hình diễn ra như sau. Bệnh nhân đến khoa cấp cứu; bác sĩ
 chỉ định chụp CT sọ não; ca chụp được thực hiện trên thiết bị và truyền về
-PACS; nó đi vào danh sách chờ đọc; một bác sĩ chẩn đoán hình ảnh đọc và ra kết
-quả; bác sĩ điều trị xử trí dựa trên kết quả đó. Khoảng thời gian giữa lúc chụp
+PACS; nó đi vào worklist, tức là danh sách ca chờ bác sĩ đọc; một bác sĩ chẩn
+đoán hình ảnh đọc và ra kết quả; bác sĩ điều trị xử trí dựa trên kết quả đó.
+Khoảng thời gian giữa lúc chụp
 và lúc có kết quả chính là nơi độ trễ tích tụ, và một phần đáng kể độ trễ ấy
 bắt nguồn từ khâu luân chuyển hình ảnh chứ không phải từ bản thân việc đọc.
 
@@ -136,7 +137,7 @@ Một nền tảng quản lý hình ảnh có thể rút ngắn chuỗi quy trì
 \begin{itemize}
     \item \textbf{Truyền hình ảnh từ thiết bị về kho lưu trữ.} Ca chụp vừa hoàn tất
           được tự động chuyển về kho lưu trữ tập trung và sẵn sàng để đọc ngay,
-          thay vì chờ thao tác thủ công tại máy trạm của thiết bị.
+          thay vì chờ đợi thao tác thủ công tại máy trạm của thiết bị.
     \item \textbf{Truy cập hình ảnh từ nhiều vị trí.} Bác sĩ mở được ca chụp từ
           khoa phòng hoặc từ một máy tính bất kỳ trong bệnh viện, không nhất
           thiết phải có mặt tại phòng đọc chuyên dụng.
@@ -269,8 +270,8 @@ bao gồm WADO-RS (truy xuất), STOW-RS (lưu trữ) và QIDO-RS (truy vấn) \
 với đề tài này vì một lý do thực tiễn: các viewer chạy trên trình duyệt không
 thể mở liên kết mạng DICOM thuần, nên một giao diện lâm sàng dạng web đòi hỏi
 DICOMweb ở phía máy chủ. DICOMweb cũng kết hợp tự nhiên với hạ tầng HTTP thông
-thường, bao gồm TLS, xác thực bằng bearer-token và reverse proxy, điều mà giao
-thức cổ điển không làm được.
+thường, bao gồm TLS, xác thực bằng bearer-token và reverse proxy, những cơ chế mà
+giao thức cổ điển không hỗ trợ.
 
 Kiến trúc đề xuất phản ánh trực tiếp yêu cầu này. PACS dcm4chee đồng thời cung cấp cổng DICOM cổ điển để tiếp nhận ca chụp từ thiết bị và giao diện DICOMweb cho viewer; cổng trung gian Orthanc \cite{jodogne2018orthanc} cũng cung cấp cả hai giao thức, DICOM để tiếp nhận bản sao do PACS gửi sang và DICOMweb để phục vụ các thành phần AI. Cách bố trí song giao thức này cho phép một viewer hiện đại vận hành song song với các thiết bị chỉ hỗ trợ giao thức DICOM cổ điển.
 
@@ -449,7 +450,7 @@ mọi mặt nạ có lưới khác với thể tích đầu vào thay vì cố g
 
 Để phần mềm đọc hình ảnh có thể hiển thị, mặt nạ được chuyển thành đối tượng \emph{DICOM Segmentation}
 (SEG). Mỗi khung (frame) của SEG tham chiếu tới lát nguồn tương ứng thông qua SOP Instance UID; mỗi
-phân đoạn mang mã thuật ngữ chuẩn (chẳng hạn mã SNOMED CT cho ``Hemorrhage'') cùng thông tin về thuật
+phân đoạn mang mã thuật ngữ chuẩn (ví dụ mã SNOMED CT cho ``Hemorrhage'') cùng thông tin về thuật
 toán đã tạo ra nó, bao gồm tên, phiên bản và loại thuật toán (tự động hoặc thủ công). Thể tích của từng
 phân nhóm xuất huyết có thể được ghi vào một đối tượng \emph{Structured Report} (SR) theo mẫu TID 1500.
 Nhờ đó, kết quả AI là dữ liệu DICOM chuẩn, được PACS lưu trữ cùng ca chụp và được mọi viewer hỗ trợ

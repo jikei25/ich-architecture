@@ -36,6 +36,20 @@ RULES = [
     (r'(đọc|xem|lưu|gửi|truyền|tải|hiển thị|chụp) ảnh(?![\wàáảãạăắằẳẵặâấầẩẫậèéẻẽẹêếềểễệìíỉĩịòóỏõọôốồổỗộơớờởỡợùúủũụưứừửữựỳýỷỹỵđ])', 'hình ảnh'),
     (r'(?<![\w])tệp(?![\w])', 'file'),
     (r'thời hạn thuê|cơ chế thuê', 'thời hạn giữ'),
+    (r'\bchẳng hạn\b', 'ví dụ'),
+    # "vì vậy là" is grammatical ("vì vậy" + copula); only the standalone
+    # discourse markers are colloquial.
+    (r'(?<!vì )\bnhư vậy là\b|(?<![\w])thế là\b|\bthì ra\b|\bhoá ra\b', 'nêu thẳng quan hệ nhân quả'),
+    (r'\b(là )?điều mà\b|\bcái mà\b|\bviệc mà\b', 'nêu danh từ chỉ đúng đối tượng được nhắc tới'),
+    (r'\b(quy|đổ|dồn|gán) hết (được )?cho\b', 'nêu quan hệ nhân quả bằng động từ chính xác'),
+    (r'(mô hình|hệ thống|nền tảng|máy chủ|PACS) (chờ đợi|mong muốn|nghĩ rằng|hiểu rằng)',
+     'bỏ nhân cách hoá, nêu thuộc tính kỹ thuật'),
+    (r'\bbị \w+ bởi\b', 'chuyển sang thể chủ động'),
+    # "kết quả trở lại thành <đối tượng>" describes format conversion, not routing.
+    (r'\bkết quả quay (về|lại)\b|\bkết quả trở lại (?!thành)', 'kết quả được trả về'),
+    (r'\bcần phải\b|\bphải cần\b', 'cần, hoặc phải'),
+    (r'\bđể mà\b|\bnhằm để\b', 'để, hoặc nhằm'),
+    (r'\bcó thể sẽ\b|\bcó lẽ sẽ\b', 'bỏ một trong hai từ'),
     (r'—', 'dấu gạch nối, dấu phẩy hoặc dấu hai chấm'),
 ]
 
