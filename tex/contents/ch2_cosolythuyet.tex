@@ -213,7 +213,7 @@ phần tử mà đề tài này phụ thuộc vào.
 \label{tab:tags}
 \end{table}
 
-Giá trị điểm ảnh được lưu trữ bản thân chúng không phải là đơn vị Hounsfield;
+Bản thân giá trị điểm ảnh được lưu trong file không phải là đơn vị Hounsfield;
 phép chuyển đổi là
 
 \begin{equation}
@@ -225,8 +225,7 @@ trong đó $p$ là giá trị được lưu trữ. Áp dụng Công thức~\ref{
 thao tác cửa sổ là điều kiện để hình ảnh hiển thị nhất quán giữa các máy chụp
 khác nhau và để các phép đo đậm độ có ý nghĩa so sánh được, bởi các nhà sản
 xuất khác nhau dùng cách mã hoá giá trị lưu trữ khác nhau cho cùng một mức suy
-giảm vật lý. Bỏ qua bước này thì cùng một mô, khi chụp trên hai thiết bị khác
-hãng, sẽ hiển thị khác nhau trên viewer.
+giảm vật lý.
 
 \subsection{Các dịch vụ mạng}
 
@@ -307,8 +306,8 @@ mất mát thường chỉ giảm dung lượng vài lần, nhưng như vậy đ
 thời gian truyền qua đường truyền chậm (Hình~\ref{fig:transfer}) và dung lượng
 lưu trữ dài hạn (Hình~\ref{fig:storage}).
 
-Trong nhóm không mất mát, HTJ2K \cite{dicomsup235} đáng được chú ý vì hai lý do.
-Thứ nhất, nó giữ các tính năng của JPEG 2000, như khả năng mở rộng theo độ phân
+Trong nhóm không mất mát, HTJ2K \cite{dicomsup235} có hai đặc điểm liên quan tới
+đề tài. Thứ nhất, nó giữ các tính năng của JPEG 2000, như khả năng mở rộng theo độ phân
 giải, nhưng thay bộ mã hoá khối bằng một thuật toán có thông lượng cao hơn đáng
 kể, loại bỏ nhược điểm chính khiến JPEG 2000 ít được dùng trong hiển thị thời gian
 thực. Thứ hai, với biến thể RPCL, viewer có thể hiển thị một phiên bản độ phân
@@ -365,8 +364,8 @@ là một định danh trực tiếp phải bị loại bỏ khi khử định d
 \label{sec:deid}
 
 Vì các định danh được nhúng ngay trong bản thân đối tượng hình ảnh, việc chia sẻ một
-đối tượng DICOM đồng nghĩa với chia sẻ danh tính bệnh nhân, trừ khi có hành động
-chủ động ngăn chặn. DICOM PS3.15 Phụ lục E \cite{dicomps315} định nghĩa các Hồ sơ bảo mật
+đối tượng DICOM đồng nghĩa với chia sẻ danh tính bệnh nhân, trừ khi các thẻ chứa
+định danh được loại bỏ hoặc thay thế trước khi gửi đi. DICOM PS3.15 Phụ lục E \cite{dicomps315} định nghĩa các Hồ sơ bảo mật
 (Confidentiality Profile) quy định thuộc tính nào phải bị loại bỏ, thay thế hoặc
 giữ lại tuỳ theo mục đích sử dụng.
 
@@ -387,8 +386,8 @@ Ba khó khăn thường tái diễn trong thực tế và phải được xử l
           nguyên mà các định danh gốc vẫn không khôi phục được.
 \end{enumerate}
 
-Hơn nữa, khử định danh cần được hiểu là giảm thiểu rủi ro chứ không phải loại bỏ
-rủi ro. Hình ảnh CT sọ não chứa cấu trúc khuôn mặt của bệnh nhân, và việc dựng bề mặt
+Ngay cả khi ba khó khăn trên đã được xử lý, khử định danh vẫn chỉ giảm thiểu rủi
+ro chứ không loại bỏ được rủi ro. Hình ảnh CT sọ não chứa cấu trúc khuôn mặt của bệnh nhân, và việc dựng bề mặt
 từ một khối hình ảnh đã khử định danh có thể tạo ra một khuôn mặt nhận diện được; khả
 năng này đã được ghi nhận trong y văn \cite{schwarz2019identification} và có nghĩa là dữ liệu hình ảnh phải được
 đối xử như dữ liệu cá nhân ngay cả sau khi đã loại bỏ các thẻ. Giá trị pháp lý
@@ -399,9 +398,10 @@ của kết luận này theo pháp luật Việt Nam được bàn luận ở M�
 
 DICOM lưu mỗi lát cắt dưới dạng một đối tượng riêng biệt, kèm theo vị trí và hướng của lát đó trong
 hệ toạ độ bệnh nhân. Trong khi đó, phần lớn các công cụ học sâu cho hình ảnh y khoa, trong đó có MONAI, xử
-lý dữ liệu dưới dạng một \emph{khối thể tích} duy nhất, thường được lưu theo định dạng NIfTI. Vì nền
-tảng phải thực hiện phép chuyển đổi giữa hai dạng biểu diễn này theo cả hai chiều, các vấn đề trình bày
-dưới đây quyết định trực tiếp tính đúng đắn của kết quả AI.
+lý dữ liệu dưới dạng một \emph{khối thể tích} duy nhất, thường được lưu theo định dạng NIfTI. Nền
+tảng vì vậy phải chuyển đổi giữa hai dạng biểu diễn này theo cả hai chiều, và phép chuyển đổi đó quyết
+định trực tiếp tính đúng đắn của kết quả AI: một sai sót về thứ tự lát cắt, về hướng trục hay về lưới
+voxel đều làm kết quả bị gán sai vị trí giải phẫu mà không gây lỗi ở bất kỳ bước nào.
 
 \subsection{Định dạng NIfTI}
 
@@ -434,9 +434,9 @@ lẫn toạ độ thế giới.
 \subsection{Mặt nạ kết quả và đối tượng DICOM SEG}
 
 Mô hình trả về một mặt nạ ở định dạng NIfTI. Mặt nạ này chỉ có giá trị khi nằm trên \emph{cùng lưới}
-với thể tích đầu vào, tức là có cùng kích thước và cùng ma trận affine. Do mô hình thường đổi hướng và
-lấy mẫu lại hình ảnh trước khi suy luận, các phép biến đổi này phải được đảo ngược trên kết quả; cổng trung
-gian từ chối mọi mặt nạ có lưới khác với thể tích đầu vào thay vì cố gắng hiệu chỉnh.
+với thể tích đầu vào, tức là có cùng kích thước và cùng ma trận affine. Mô hình đổi hướng và lấy mẫu lại hình ảnh
+trước khi suy luận, nên các phép biến đổi này phải được đảo ngược trên kết quả; cổng trung gian từ chối
+mọi mặt nạ có lưới khác với thể tích đầu vào thay vì cố gắng hiệu chỉnh.
 
 Để phần mềm đọc hình ảnh có thể hiển thị, mặt nạ được chuyển thành đối tượng \emph{DICOM Segmentation}
 (SEG). Mỗi khung (frame) của SEG tham chiếu tới lát nguồn tương ứng thông qua SOP Instance UID; mỗi
