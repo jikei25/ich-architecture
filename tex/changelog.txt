@@ -43,3 +43,11 @@
 - Phụ lục ghi bảng nhãn đầu ra theo đúng hai bảng trong mã nguồn (nhị phân
   và theo phân nhóm) thay vì chỉ nêu dải giá trị 1 đến 5.
 - Thống nhất dấu thập phân sang dạng {,} ở 52 vị trí.
+- Viết lại Mục 3.1.2: nêu tiêu chí phân nhóm (ai khởi tạo suy luận, kết quả
+  trả về đâu), sắp bốn nhóm theo mức gắn kết tăng dần, ghi đúng phạm vi bằng
+  chứng của Sohn và cộng sự (100 nhũ ảnh số hoá, mô hình mật độ mô tuyến vú,
+  hai nguồn trễ lớn nhất là nạp mô hình và chờ ca chụp ổn định), và nói rõ
+  đề tài theo AIR nhưng không hiện thực DICOM UPS của AIW-I.
+- Định nghĩa khoảng chờ ổn định của chuỗi hình ảnh tại Chương 2, nơi mô tả
+  C-STORE, vì đây là hệ quả của việc giao thức không có thông điệp báo kết
+  thúc chuỗi; các chương sau tham chiếu định nghĩa này.

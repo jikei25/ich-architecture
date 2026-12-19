@@ -29,32 +29,52 @@ liệu để dựng mặt nạ, nên việc bổ sung phân đoạn về sau đ�
 Vì vậy đề tài chọn phân đoạn làm dạng đầu ra của khối AI.
 
 \subsection{Phương thức tích hợp vào quy trình đọc hình ảnh}
+\label{sec:integration}
 
-Các phương thức tích hợp AI vào quy trình chẩn đoán hình ảnh có thể được phân thành bốn nhóm.
+Một mô hình chính xác chỉ có giá trị lâm sàng khi kết quả của nó đến được với bác sĩ đúng lúc và đúng
+chỗ. Vì vậy, điều phân biệt các phương thức tích hợp không phải là chất lượng mô hình mà là \emph{ai
+khởi tạo việc suy luận} và \emph{kết quả được trả về đâu}. Bốn nhóm dưới đây được sắp theo mức độ gắn
+kết tăng dần với quy trình đọc sẵn có.
 
 \begin{description}[leftmargin=0.8cm,style=nextline]
-\item[Ứng dụng độc lập] Bác sĩ tải ca chụp lên một phần mềm riêng hoặc một trang web để nhận kết quả.
-      Phương thức này đơn giản về kỹ thuật nhưng tách rời khỏi worklist và viewer của bệnh viện, do đó
-      kết quả không tác động được đến thứ tự đọc và có xu hướng ít được sử dụng trong thực tế.
-\item[Tích hợp trong sản phẩm của nhà cung cấp] Chức năng AI được nhúng vào PACS hoặc viewer của một
-      nhà cung cấp cụ thể. Trải nghiệm người dùng liền mạch, nhưng bệnh viện phụ thuộc chặt chẽ vào nhà
-      cung cấp đó, và việc bổ sung mô hình của bên thứ ba phụ thuộc vào chính sách của nhà cung cấp.
-\item[Định tuyến DICOM tới máy chủ AI] Ca chụp được chuyển tiếp từ máy chụp hoặc PACS sang một máy chủ AI
-      qua giao thức DICOM chuẩn, và kết quả được gửi ngược lại PACS dưới dạng đối tượng DICOM. Sohn và
-      cộng sự đã chứng minh rằng một máy chủ DICOM kèm GPU đặt trong mạng nội bộ bệnh viện có thể tích hợp
-      mô hình học máy vào PACS mà không làm thay đổi quy trình đọc hiện có \cite{sohn2020pipeline}.
-\item[Nền tảng điều phối AI] Một lớp trung gian độc lập với nhà cung cấp tiếp nhận ca chụp, lựa chọn mô
-      hình phù hợp, quản lý phiên bản mô hình và phân phối kết quả. Leiner và cộng sự mô tả một hạ tầng
-      như vậy tại Trung tâm Y khoa Đại học Utrecht và chỉ ra rằng việc thiếu hạ tầng độc lập với nhà cung
-      cấp là một rào cản chính đối với việc đưa AI vào sử dụng lâm sàng \cite{leiner2021vnai}.
+\item[Ứng dụng độc lập] Bác sĩ chủ động tải ca chụp lên một phần mềm riêng hoặc một trang web để nhận
+      kết quả. Phương thức này đơn giản nhất về kỹ thuật, nhưng việc suy luận do bác sĩ khởi tạo nên kết
+      quả chỉ xuất hiện sau khi bác sĩ đã chọn ca, tức sau thời điểm mà một cơ chế phân loại ưu tiên cần
+      tác động. Kết quả cũng nằm ngoài worklist và viewer của bệnh viện, nên không thay đổi được thứ tự
+      đọc.
+\item[Tích hợp trong sản phẩm của nhà cung cấp] Chức năng AI được nhúng sẵn vào PACS hoặc viewer của một
+      nhà cung cấp. Việc suy luận chạy tự động và kết quả hiện ngay trong công cụ mà bác sĩ đang dùng, nên
+      đây là phương thức ít ma sát nhất đối với người dùng. Đổi lại, bệnh viện phụ thuộc chặt chẽ vào nhà
+      cung cấp đó: việc bổ sung mô hình của bên thứ ba, kể cả mô hình do chính bệnh viện phát triển, phụ
+      thuộc vào chính sách mở giao diện của nhà cung cấp.
+\item[Định tuyến DICOM tới máy chủ AI] PACS hoặc máy chụp chủ động chuyển tiếp ca chụp sang một máy chủ AI
+      bằng giao thức DICOM, và kết quả quay về PACS dưới dạng đối tượng DICOM. Vì cả hai chiều đều đi qua
+      giao thức mà mọi hệ thống chẩn đoán hình ảnh đã hỗ trợ, phương thức này không đòi hỏi giao diện riêng
+      của nhà cung cấp nào. Sohn và cộng sự đã hiện thực mô hình này bằng một máy chủ DICOM kèm GPU đặt
+      trong mạng nội bộ của một bệnh viện, với lược đồ tích hợp không phụ thuộc hệ thống công nghệ thông
+      tin của bệnh viện lẫn framework học máy, và cho phép nạp mô hình mới bằng thao tác đơn giản. Nhóm
+      tác giả đánh giá tiến cứu trên 100 ca chụp nhũ ảnh số hoá với một mô hình phân loại mật độ mô tuyến
+      vú và kết luận rằng mô hình được triển khai mà không làm gián đoạn quy trình đọc hiện có; hai nguồn
+      trễ lớn nhất mà họ đo được là thời gian nạp mô hình và thời gian chờ ca chụp ổn định
+      \cite{sohn2020pipeline}. Bằng chứng này thuộc về nguyên lý tích hợp chứ chưa phải về CT sọ não ba
+      chiều, nhưng kết luận về hai nguồn trễ thì áp dụng cho mọi phương thức dựa trên định tuyến DICOM
+      (Mục~\ref{sec:hub}).
+\item[Nền tảng điều phối AI] Một lớp trung gian độc lập với nhà cung cấp tiếp nhận ca chụp, chọn mô hình
+      phù hợp, quản lý phiên bản mô hình và phân phối kết quả cho nhiều hệ thống đích. Về bản chất, đây là
+      phương thức thứ ba được mở rộng cho nhiều mô hình và nhiều nguồn dữ liệu cùng lúc. Leiner và cộng sự
+      mô tả một hạ tầng như vậy tại Trung tâm Y khoa Đại học Utrecht và chỉ ra rằng chính việc thiếu một
+      hạ tầng độc lập với nhà cung cấp, chứ không phải việc thiếu mô hình, là rào cản chính đối với việc
+      đưa AI vào sử dụng lâm sàng \cite{leiner2021vnai}.
 \end{description}
 
-Hai hồ sơ tích hợp của IHE chuẩn hoá phương thức thứ ba và thứ tư. Hồ sơ AI Workflow for Imaging
-(AIW-I) mô tả việc yêu cầu, quản lý và thực hiện tác vụ suy luận trên hình ảnh, trong đó mỗi tác vụ và trạng
-thái của nó được biểu diễn bằng một workitem DICOM UPS \cite{iheaiwi}. Hồ sơ AI Results (AIR) quy định
-cách mã hoá kết quả AI dưới dạng các đối tượng DICOM (SEG, SR, bản đồ tham số) và các yêu cầu hiển thị tối
-thiểu đối với một viewer được xem là sẵn sàng cho AI \cite{iheair}. Cả hai hồ sơ hiện ở trạng thái
-triển khai thử nghiệm (trial implementation), do đó hỗ trợ của các sản phẩm thương mại còn chưa đồng đều.
+Hai hồ sơ tích hợp của IHE chuẩn hoá hai nhóm sau. Hồ sơ AI Workflow for Imaging (AIW-I) mô tả việc yêu
+cầu, quản lý và thực hiện tác vụ suy luận trên hình ảnh, trong đó mỗi tác vụ và trạng thái của nó được
+biểu diễn bằng một workitem DICOM UPS \cite{iheaiwi}. Hồ sơ AI Results (AIR) quy định cách mã hoá kết quả
+AI dưới dạng các đối tượng DICOM (SEG, SR, bản đồ tham số) cùng các yêu cầu hiển thị tối thiểu đối với một
+viewer được xem là sẵn sàng cho AI \cite{iheair}. Cả hai hiện ở trạng thái triển khai thử nghiệm (trial
+implementation), nên mức hỗ trợ của các sản phẩm thương mại còn chưa đồng đều; đề tài vì vậy tuân theo
+tinh thần của AIR ở phần biểu diễn kết quả (SEG và SR chuẩn) nhưng không hiện thực DICOM UPS của AIW-I,
+mà dùng một bảng tác vụ riêng (Mục~\ref{sec:gateway-nodes}).
 
 \subsection{Phương thức trình bày kết quả}
 

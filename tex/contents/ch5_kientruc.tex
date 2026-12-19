@@ -1091,7 +1091,7 @@ liệu và mã độc.
 \textbf{Thành phần} & \textbf{Mô hình} & \textbf{Khi một nút gặp sự cố} \\
 \midrule
 PACS (dcm4chee) & N+1 nút sau bộ cân bằng tải & Ứng dụng không giữ trạng thái nên nút nào cũng phục vụ được mọi yêu cầu. Tác vụ dở dang được lưu trong PostgreSQL và nút khác tiếp tục; yêu cầu đang xử lý dở được phía gọi gửi lại (máy chụp gửi lại hình ảnh, viewer gửi lại truy vấn) \\
-Cổng trung gian (Orthanc) & Active-active, N+1 nút sau bộ cân bằng tải & Các nút dùng chung chỉ mục PostgreSQL và file trên SeaweedFS, nên không mất dữ liệu; PACS tự thử lại các lần xuất bị gián đoạn. Mỗi nút tự phát hiện chuỗi hình ảnh đã ổn định và trạng thái này không được chia sẻ, nên tác vụ được ghi vào bảng chung, một bản ghi cho mỗi series (Mục~\ref{sec:gateway-nodes}) \\
+Cổng trung gian (Orthanc) & Active-active, N+1 nút sau bộ cân bằng tải & Các nút dùng chung chỉ mục PostgreSQL và file trên SeaweedFS, nên không mất dữ liệu; PACS tự thử lại các lần xuất bị gián đoạn. Mỗi nút tự phát hiện chuỗi hình ảnh đã ổn định (Mục~\ref{sec:dimse}) và trạng thái này không được chia sẻ, nên tác vụ được ghi vào bảng chung, một bản ghi cho mỗi series (Mục~\ref{sec:gateway-nodes}) \\
 Module điều phối AI & N nút, dùng chung bảng tác vụ & Tác vụ được nhận kèm thời hạn giữ; khi một bản sao ngừng, hết thời hạn thì bản sao khác nhận lại tác vụ, và UID cố định của kết quả làm cho lần gửi lặp không gây hại \\
 Dịch vụ kết quả AI & Hai nút, không giữ trạng thái & Chỉ đọc bảng tác vụ và ghi quyết định của bác sĩ vào PostgreSQL; viewer kết nối lại tới nút còn lại \\
 PostgreSQL & Chính và dự phòng (Patroni) & Patroni chuyển sang nút dự phòng trong vài giây; cần cụm etcd ba nút, vì nếu etcd mất đa số thì nút chính chuyển sang chỉ đọc và PACS ngừng nhận hình ảnh \\

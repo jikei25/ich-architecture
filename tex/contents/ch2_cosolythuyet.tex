@@ -228,6 +228,7 @@ xuất khác nhau dùng cách mã hoá giá trị lưu trữ khác nhau cho cùn
 giảm vật lý.
 
 \subsection{Các dịch vụ mạng}
+\label{sec:dimse}
 
 Các thao tác mạng của DICOM được xây dựng trên các \emph{lớp dịch vụ} (service
 class), trong đó một bên đóng vai trò Service Class User (SCU, bên yêu cầu) và
@@ -242,6 +243,14 @@ liên quan ở đây gồm:
     \item[C-MOVE] yêu cầu một nút gửi các đối tượng hình ảnh phù hợp tới một bên thứ ba.
     \item[C-ECHO] kiểm tra kết nối, tương đương lệnh ping trong DICOM.
 \end{description}
+
+C-STORE truyền từng đối tượng hình ảnh một cách độc lập và không có thông điệp nào
+báo rằng một chuỗi hình ảnh đã được gửi xong. Bên nhận vì vậy không biết chuỗi đã
+đầy đủ hay máy chụp còn đang gửi tiếp, và trên thực tế phải suy ra điều đó bằng
+\emph{khoảng chờ ổn định}: chuỗi được coi là hoàn chỉnh khi không có hình ảnh mới
+nào của chuỗi đó đến trong một khoảng thời gian định trước. Khoảng chờ này là một
+thành phần cố định của độ trễ đối với mọi xử lý tự động đặt sau PACS
+(Mục~\ref{sec:integration}, Mục~\ref{sec:flow}).
 
 Các thao tác này chạy trên một liên kết TCP tại cổng thường được đánh số 104 hoặc
 11112, và định danh các bên tham gia bằng \emph{Application Entity Title} (AE
