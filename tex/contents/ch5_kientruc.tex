@@ -1017,7 +1017,7 @@ Thảm hoạ trên cả khu vực & Một chu kỳ sao chép của rclone & Vài
 \subsection{Phân tầng lưu trữ theo vòng đời}
 \label{sec:tiering}
 
-Tần suất truy cập hình ảnh y khoa giảm theo tuổi của ca chụp theo một quy luật ổn định: cao
+Tần suất truy cập hình ảnh y khoa giảm dần theo tuổi của ca chụp: cao
 trong vài tháng đầu cho việc đọc và tái khám, giảm mạnh sau 6--12 tháng và hiếm khi được
 truy cập sau vài năm \cite{awspacs2026}, trong khi thời hạn lưu trữ kéo dài tới 10 năm.
 Giữ toàn bộ dữ liệu trên phương tiện đắt nhất là lãng phí; ngược lại, đưa ca chụp của
@@ -1047,10 +1047,10 @@ Hình ảnh được giữ tại chỗ trong một năm thay vì chỉ 90 ngày,
 là những ca được so sánh và tái khám nhiều nhất, nên việc giữ tại chỗ loại bỏ thời gian khôi phục từ đám mây cho
 gần như mọi lần so sánh. Thứ hai, trong năm đầu mỗi ca vừa có bản tại chỗ được nhân bản giữa các nút, vừa có bản trên đám mây,
 qua đó đáp ứng quy tắc 3-2-1 tại Mục~\ref{sec:durability}. Thứ ba, hình ảnh cần cho việc huấn luyện lại trong năm đầu được lấy trực tiếp từ PACS mà
-không phải khôi phục từ lớp Archive. Đánh đổi được chấp nhận là dung lượng tại chỗ lớn gấp khoảng bốn lần so với
-ngưỡng 90 ngày, và sau một năm lớp Archive trên đám mây là bản duy nhất của file hình ảnh; rủi ro này được giảm thiểu
-bằng việc nhà cung cấp lưu lớp Archive trên nhiều vùng sẵn sàng và bằng cơ chế khoá ghi một lần, còn chỉ mục của ca
-chụp vẫn nằm tại chỗ.
+không phải khôi phục từ lớp Archive. Đánh đổi được chấp nhận gồm hai điểm: dung lượng tại chỗ lớn gấp khoảng bốn lần so với
+ngưỡng 90 ngày, và sau một năm lớp Archive trên đám mây là bản duy nhất của file hình ảnh. Rủi ro thứ hai
+được giảm thiểu bằng việc nhà cung cấp lưu lớp Archive trên nhiều vùng sẵn sàng và bằng cơ chế khoá ghi
+một lần, còn chỉ mục của ca chụp vẫn nằm tại chỗ.
 
 Ba quyết định đi kèm việc phân tầng. \emph{Chỉ mục luôn ở tại chỗ}: dù file hình ảnh đã chuyển
 lên đám mây, chỉ mục của mọi ca trong 10 năm vẫn nằm trong PostgreSQL tại bệnh viện, nên
@@ -1061,9 +1061,8 @@ chụp, để bác sĩ so sánh được ngay khi ca mới đến. \emph{Xoá c�
 theo L6, việc xoá được ghi vào nhật ký truy vết và không áp dụng cho ca đang bị giữ.
 
 Hình~\ref{fig:storage} ước lượng quy mô dữ liệu, chỉ tính riêng CT sọ não với 100~MB
-mỗi ca sau khi nén không mất mát. Điểm quan trọng là phần lưu tại chỗ \emph{không}
-tăng theo thời gian: nó dừng ở mức một năm dữ liệu, trong khi toàn bộ phần tăng trưởng
-dồn vào lớp Archive trên đám mây. Toàn bộ khoa chẩn đoán hình ảnh, gồm các vùng chụp
+mỗi ca sau khi nén không mất mát. Phần lưu tại chỗ \emph{không} tăng theo thời gian: nó dừng ở mức
+một năm dữ liệu, trong khi toàn bộ phần tăng trưởng dồn vào lớp Archive trên đám mây. Toàn bộ khoa chẩn đoán hình ảnh, gồm các vùng chụp
 khác, MRI và X-quang, sẽ lớn hơn nhiều lần; con số cần được tính lại theo thống kê thực
 tế của từng cơ sở khi triển khai.
 
@@ -1139,10 +1138,10 @@ nhiều nút cùng ghi trở thành điểm nghẽn. Chế độ giao dịch \te
 thời và tự động thực hiện lại các giao dịch xung đột, có từ plugin PostgreSQL 6.0 cùng Orthanc 1.12.3, và là
 mặc định từ plugin 7.0 \cite{orthancscale}. Khi file hình ảnh được lưu trên SeaweedFS, mỗi nút
 không lưu giữ trạng thái riêng, do đó bộ cân bằng tải có thể chuyển yêu cầu tới bất kỳ nút nào; đối với giao
-thức DICOM, bộ cân bằng tải hoạt động ở chế độ TCP để mỗi liên kết được duy trì trên một nút. Tuy nhiên, mỗi
-nút vẫn lưu giữ riêng danh sách tác vụ (job) và trạng thái ổn định của chuỗi hình ảnh; trạng thái ổn định bị
-quên khi nút khởi động lại, và tác vụ của một nút không được nút khác tiếp quản khi nút đó gặp sự cố. Ngược
-lại, nhật ký thay đổi (\texttt{/changes}) nằm trong chỉ mục dùng chung, nên mọi nút đều thấy cùng một danh sách
+thức DICOM, bộ cân bằng tải hoạt động ở chế độ TCP để mỗi liên kết được duy trì trên một nút. Hai loại trạng thái của Orthanc lại không được chia sẻ giữa các nút:
+danh sách tác vụ (job) và trạng thái ổn định của chuỗi hình ảnh. Trạng thái ổn định bị quên khi nút khởi
+động lại, và tác vụ của một nút không được nút khác tiếp quản khi nút đó gặp sự cố. Nhật ký thay đổi
+(\texttt{/changes}) thì ngược lại, nằm trong chỉ mục dùng chung, nên mọi nút đều thấy cùng một danh sách
 sự kiện. Từ các đặc điểm trên, ba quy tắc thiết kế được xác lập:
 
 \begin{enumerate}[leftmargin=1.2cm]
@@ -1180,8 +1179,8 @@ khi chuỗi ổn định đã được kiểm chứng; cổng trung gian vẫn c
 
 Các cơ chế trên bảo đảm hệ thống chịu được sự cố của một nút, nhưng mọi thành phần vẫn được đặt trong cùng
 một phòng máy: khi mất phòng máy, hệ thống phải được khôi phục từ đám mây trong nhiều ngày
-(Bảng~\ref{tab:failures}). Đối với yêu cầu không gián đoạn việc đọc ngay cả khi mất toàn bộ một phòng máy, đề tài đề xuất bổ sung một phòng máy thứ hai
-trong khuôn viên bệnh viện, đặt tại toà nhà khác và được kết nối bằng hai tuyến cáp quang độc lập. Mỗi phòng
+(Bảng~\ref{tab:failures}). Để việc đọc không gián đoạn ngay cả khi mất toàn bộ một phòng máy, đề tài đề xuất bổ sung một phòng máy
+thứ hai trong khuôn viên bệnh viện, đặt tại toà nhà khác và được kết nối bằng hai tuyến cáp quang độc lập. Mỗi phòng
 máy có năng lực đáp ứng toàn bộ tải. Các thành phần không lưu trạng thái (bộ cân bằng tải, nút PACS, nút cổng
 trung gian, module điều phối AI, máy chủ suy luận) được vận hành tại cả hai phòng. PostgreSQL có nút chính tại một phòng
 và nút dự phòng đồng bộ tại phòng còn lại, nhờ đó không mất giao dịch đã được xác nhận. SeaweedFS lưu mỗi file
@@ -1189,8 +1188,9 @@ một bản tại mỗi phòng (cấu hình nhân bản \texttt{100}, tức mộ
 nhỏ tại địa điểm thứ ba nắm giữ phiếu bầu thứ ba cho etcd và SeaweedFS, nhằm ngăn hai phòng máy đồng thời tự
 xác lập vai trò nút chính khi mất kết nối với nhau. Kho nghiên cứu và máy chủ nghiên cứu không nằm trên đường chẩn
 đoán, do đó chỉ được vận hành tại một phòng và được khởi động tại phòng còn lại trên cùng dữ liệu khi cần
-thiết. Đề xuất này chưa được kiểm chứng thực nghiệm và cần được áp dụng đồng thời cho tầng lâm sàng; nếu không,
-phòng máy thứ nhất vẫn là điểm lỗi duy nhất của toàn bệnh viện. Vì hai phòng máy cùng nằm trong một khuôn viên,
+thiết. Đề xuất này chưa được kiểm chứng thực nghiệm, và nó chỉ có tác dụng khi mạng của khoa chẩn đoán hình ảnh
+cũng có đường tới cả hai phòng máy; nếu phòng đọc chỉ nối tới phòng máy thứ nhất, phòng máy đó vẫn là điểm
+lỗi duy nhất trên đường chẩn đoán. Vì hai phòng máy cùng nằm trong một khuôn viên,
 phòng thứ hai không bảo vệ được trước thảm hoạ trên cả khu vực; trường hợp đó vẫn dựa vào bản sao trên đám mây,
 đặt ở vùng khác với bệnh viện.
 
@@ -1308,8 +1308,8 @@ hình ảnh có nguy cơ chứa chữ trên điểm ảnh bị loại bỏ (Mụ
 
 dcm4chee cũng cung cấp chức năng khử định danh khi xuất dữ liệu \cite{dcm4cheedeid}, trong đó UID mới được
 tính một cách tất định từ UID gốc. Tuy nhiên, phép tính này không sử dụng khoá bí mật: bất kỳ ai nắm được UID
-gốc đều có thể tính lại UID mới, và mã bệnh nhân được băm theo cách tương tự có thể bị dò ngược do mã bệnh nhân
-của bệnh viện thường là chuỗi số ngắn. Vì lý do đó, khử định danh được đặt tại cổng trung gian với hàm băm có
+gốc đều có thể tính lại UID mới. Mã bệnh nhân được băm theo cách tương tự cũng có thể bị dò ngược, vì mã
+này ở các bệnh viện thường là chuỗi số ngắn. Vì lý do đó, khử định danh được đặt tại cổng trung gian với hàm băm có
 khoá do bệnh viện quản lý.
 
 \subsection{Kho đối tượng (D3)}
@@ -1354,10 +1354,11 @@ liệu và đổi điểm truy cập.
 
 \subsection{Cơ sở dữ liệu và chuyển đổi dự phòng (D4, D5)}
 
-PostgreSQL được lựa chọn làm cơ sở dữ liệu duy nhất cho chỉ mục và hàng đợi của PACS, chỉ mục của cổng trung
-gian, bảng tác vụ và kết quả AI, quyết định của bác sĩ và Keycloak, mỗi bên một cơ sở dữ liệu và một vai trò riêng. MySQL và MariaDB đều được dcm4chee và Orthanc hỗ trợ, nhưng chế độ nhiều nút ghi đồng
-thời mà cổng trung gian cần được tài liệu hoá cho plugin PostgreSQL của Orthanc, và image chính thức của dcm4chee
-được xây dựng cho PostgreSQL \cite{orthancbook}. Oracle và SQL Server bị loại vì phát sinh phí bản quyền và vẫn đòi
+PostgreSQL được lựa chọn làm hệ quản trị cơ sở dữ liệu duy nhất, phục vụ chỉ mục và hàng đợi của PACS, chỉ
+mục của cổng trung gian, bảng tác vụ và kết quả AI, quyết định của bác sĩ và Keycloak; mỗi bên có một cơ sở
+dữ liệu và một vai trò riêng. MySQL và MariaDB đều được dcm4chee và Orthanc hỗ trợ, nhưng chế độ nhiều nút
+ghi đồng thời mà cổng trung gian cần chỉ được tài liệu hoá cho plugin PostgreSQL của Orthanc, và image chính
+thức của dcm4chee được xây dựng cho PostgreSQL \cite{orthancbook}. Oracle và SQL Server bị loại vì phát sinh phí bản quyền và vẫn đòi
 hỏi một hệ quản trị thứ hai cho Orthanc. Chi phí được chấp nhận là mọi cơ sở dữ liệu dùng chung một cặp nút chính và
 dự phòng, nên một truy vấn nặng của phía AI có thể làm chậm chỉ mục của PACS; rủi ro này được giảm bằng giới hạn
 số kết nối cho từng ứng dụng và giám sát, và khi tải AI ảnh hưởng tới PACS, cơ sở dữ liệu của phía AI được tách
