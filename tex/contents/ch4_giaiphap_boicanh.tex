@@ -238,12 +238,12 @@ FDA K200921 (2020); CE loại IIb \\
 CINA-ICH (Avicenna.AI, Pháp) \cite{aip_k200855,aip_avicennaweb} &
 ICH, năm phân nhóm; kèm tắc mạch máu lớn (large vessel occlusion, LVO) trên CTA &
 Cờ ưu tiên mức ca chụp, hiển thị trên worklist; tại thị trường áp dụng dấu CE có thêm khoanh vùng tổn thương &
-Máy chủ thông dụng, đặt tại bệnh viện hoặc trên đám mây &
+Máy chủ thông dụng đặt tại bệnh viện, worklist chạy tại chỗ &
 FDA K200855 (2020); CE loại IIb \\
 Brainomix 360 Triage ICH (Brainomix, Anh) \cite{aip_k231195} &
 ICH, không phân nhóm; không bao gồm xuất huyết dưới nhện đơn thuần &
-Cờ ưu tiên mức ca chụp, gửi tới PACS, ứng dụng di động và ứng dụng web &
-Máy chủ vật lý hoặc máy chủ ảo, đặt tại bệnh viện hoặc trên đám mây &
+Cờ ưu tiên mức ca chụp, gửi tới bác sĩ chuyên khoa qua ứng dụng di động và giao diện web &
+Máy chủ vật lý hoặc máy chủ ảo thông dụng &
 FDA K231195 (2023); CE loại IIa \\
 Annalise Enterprise CTB (Annalise.ai, Úc) \cite{aip_k223240} &
 ICH, bốn phân nhóm xuất huyết cấp &
@@ -262,7 +262,7 @@ Bên cạnh các sản phẩm trên, nhiều hãng tại châu Á cũng đã đ�
 phát hiện ICH, bao gồm DeepCT của Deep01 (Đài Loan, K182875), JLK ICH của JLK (Hàn Quốc, K243363),
 Heuron ICH của Heuron (Hàn Quốc, K233247), Hyper Insight-ICH của SK Inc.\ (Hàn Quốc, K240353) và
 uAI Easy Triage ICH của United Imaging Intelligence (Trung Quốc, K242292); tuy nhiên, theo
-Weissflog và cộng sự, phần lớn các sản phẩm này chưa có nghiên cứu lâm sàng công khai
+Weissflog và cộng sự, chỉ DeepCT và JLK ICH có nghiên cứu lâm sàng được công bố
  \cite{aip_weissflog2026}. Trong phạm vi tra cứu của đề tài, chưa tìm thấy
 công bố về một sản phẩm AI thương mại phát hiện ICH do doanh nghiệp Việt Nam phát triển; các kết
 quả trong nước chủ yếu là nghiên cứu học thuật, ví dụ mô hình được huấn luyện trên dữ liệu
@@ -317,7 +317,7 @@ khả năng tổng quát hoá, từ đó nêu nhu cầu chuẩn hoá thiết k�
 quả giữa các cơ sở \cite{aip_voter2021}. Trên 4.946 ca tại
 18 bệnh viện (một trung tâm chính và 17 bệnh viện kết nối chẩn đoán từ xa), Kundisch và cộng sự ghi nhận các ca dương tính giả chủ yếu liên quan đến vôi
 hoá, xảo ảnh do cứng hoá chùm tia (beam hardening) và u nội sọ, trong khi gần một nửa số ca âm
-tính giả có nhiễu hình ảnh; đồng thời phần mềm phát hiện thêm 29 ca ICH bị bỏ sót trong báo cáo,
+tính giả có xảo ảnh, dù mối liên quan này không có ý nghĩa thống kê; đồng thời phần mềm phát hiện thêm 29 ca ICH bị bỏ sót trong báo cáo,
 phần lớn ngoài giờ hành chính \cite{aip_kundisch2021}. Nghiên cứu có quy mô lớn nhất hiện có cho thấy độ
 nhạy giảm rõ rệt với xuất huyết bán cấp (45{,}5\%), mạn tính (54{,}8\%) và tổn thương nhỏ không quá
 10\,mm (74{,}8\%) \cite{aip_chavoshi2025}. Ở mức tổng hợp, phân tích gộp của Agarwal và cộng sự
@@ -405,8 +405,9 @@ yêu cầu thực hiện thủ tục phân loại rủi ro và đăng ký lưu h
 thoả thuận theo từng hợp đồng. Một trong số ít mức giá công khai là gói ``Clinical AI Starter'' của
 Aidoc trên AWS Marketplace: 6 USD cho mỗi ca chụp, cho mỗi thuật toán, tại mỗi cơ sở, với hợp đồng 12
 tháng \cite{aip_awsaidoc}. Tính theo tỷ giá xấp xỉ 25.000--26.000 đồng/USD, mức này tương đương
-khoảng 28--30\% giá dịch vụ chụp CT đến 32 dãy không tiêm thuốc cản quang theo Thông tư
-22/2023/TT-BYT (532.000 đồng) \cite{aip_tt22}. Đối với bệnh viện tuyến huyện có ngân sách hạn
+khoảng 28--30\% giá dịch vụ chụp CT đến 32 dãy không tiêm thuốc cản quang (532.000 đồng) theo Thông tư
+22/2023/TT-BYT \cite{aip_tt22}; thông tư này đã hết hiệu lực từ ngày 01/01/2025, nên con số chỉ dùng để
+minh hoạ bậc độ lớn của chi phí. Đối với bệnh viện tuyến huyện có ngân sách hạn
 chế, chi phí phát sinh theo từng ca chụp trở thành một rào cản đối với việc triển khai.
 
 \paragraph{Tích hợp với PACS và HIS.} Mọi sản phẩm đều giả định hình ảnh được định tuyến tự động bằng
