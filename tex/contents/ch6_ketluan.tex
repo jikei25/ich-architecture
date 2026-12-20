@@ -36,7 +36,7 @@ triển khai, cùng với khung pháp lý Việt Nam liên quan (Luật Bảo v�
 Đối với \textbf{kiến trúc} (Y7), đề tài đề xuất một lõi năm tầng sử dụng chung với hai kịch bản triển khai theo
 vị trí đặt GPU và một cấu hình tối giản cho bối cảnh C, kèm theo các yêu cầu chức năng và phi chức năng, các quyết định lựa chọn thành phần D1--D12, các luồng xử lý, cơ chế khử định danh
 bằng hàm băm có khoá, cơ chế lưu trữ bền, tính sẵn sàng cao và phương án tích hợp 3D Slicer cùng MONAI. Các
-thành phần cốt lõi đã được kiểm chứng sơ bộ trên môi trường staging. Quá trình kiểm chứng đã phát hiện một
+thành phần cốt lõi đã được kiểm chứng sơ bộ trên môi trường cục bộ. Quá trình kiểm chứng đã phát hiện một
 lỗ hổng của thiết kế ban đầu, trong đó máy chủ gán nhãn còn đọc được dữ liệu từ nơi lưu giữ bản còn định
 danh; thiết kế hiện tại cắt đường truy xuất này, và máy chủ gán nhãn chỉ làm việc với kho nghiên cứu.
 
@@ -55,6 +55,29 @@ danh; thiết kế hiện tại cắt đường truy xuất này, và máy chủ
 \item Kiến trúc chưa được triển khai thử nghiệm tại bệnh viện, do đó các giả định về hạ tầng và quy trình tại
       Chương~\ref{chap:solutions} chưa được kiểm chứng với người dùng thực tế.
 \end{itemize}
+
+Năm hạng mục sau đã có trong thiết kế nhưng chưa được hiện thực, và mỗi hạng mục xử lý một rủi ro cụ thể,
+nên cần được hoàn thành trước khi triển khai thực tế. Thứ nhất, xác thực qua Keycloak cho dịch vụ kết quả
+AI, DICOMweb của PACS và MONAI Label: bản hiện thực chưa có bước đăng nhập, nên mọi máy trong vùng mạng
+đọc hình ảnh đều có thể gửi quyết định của bác sĩ và quyết định không gắn được với một người dùng đã xác
+thực. Thứ hai, gửi cờ ưu tiên tới HIS/RIS: luồng này đã có trong thiết kế nhưng chưa được hiện thực trong
+mã nguồn, và phụ thuộc vào việc HIS/RIS của bệnh viện có nhận cờ qua HL7 ORU hoặc FHIR hay không. Thứ ba,
+lưu câu trả lời xác nhận đọc độc lập ở phía máy chủ: câu trả lời hiện chỉ nằm trong nhật ký của máy trạm,
+nên không kiểm toán được và không đo được tỷ lệ kết quả AI được xem trước khi bác sĩ đọc độc lập
+(Mục~\ref{sec:reading-flow}). Thứ tư, xoá vùng khuôn mặt (Mục~\ref{sec:archdeid}) trước khi dữ liệu rời
+bệnh viện, như tensor suy luận và dữ liệu huấn luyện trong Kịch bản~2. Thứ năm, xoá định kỳ bộ đệm DICOM
+trên máy trạm Slicer, vì dữ liệu định danh hiện được lưu trên máy đọc mà không có thời hạn.
+
+Năm nội dung sau phụ thuộc vào hạ tầng và tổ chức của bệnh viện tiếp nhận, nên chỉ xác định được khi
+triển khai thực tế. Thứ nhất, mọi máy CT của bệnh viện có gửi chuỗi tái tạo lát mỏng về PACS hay không;
+nếu không, mô hình 3D không có đầu vào phù hợp. Thứ hai, HIS/RIS hiện tại có nhận và hiển thị cờ ưu tiên
+qua HL7 ORU hoặc FHIR hay không. Thứ ba, thời gian chờ chuỗi hoàn chỉnh và chu kỳ quét tác vụ của PACS
+phải được đo lại trên máy CT thật. Thứ tư, ở Kịch bản 2, băng thông tối thiểu của kênh và việc ưu tiên lưu
+lượng phân loại phải được tính lại khi mô hình được lựa chọn, vì kích thước tensor phụ thuộc mô hình và
+kênh còn mang lưu lượng gán nhãn cùng huấn luyện; nếu cơ sở bên ngoài là một trung tâm dữ liệu thuê, hợp
+đồng xử lý dữ liệu phải ràng buộc mục đích sử dụng, quyền kiểm tra và nghĩa vụ thông báo sự cố, dù dữ liệu
+đã được khử định danh. Thứ năm, cơ chế xác thực và ghi nhật ký cho việc kỹ sư AI truy cập máy huấn luyện
+từ xa qua cùng kênh cần được đặc tả chi tiết.
 
 \section{Kế hoạch giai đoạn 2}
 \label{sec:phase2}
@@ -81,6 +104,62 @@ Giai đoạn 2 (Đồ án tốt nghiệp) được thực hiện theo các yêu 
 \item \textbf{Đề xuất cải tiến}, ví dụ chiến lược lựa chọn ca kế tiếp dựa trên độ bất định của mô hình, hoặc
       cơ chế phân công ca chụp theo người gán nhãn nhằm tránh trùng lặp khi nhiều người làm việc đồng thời.
 \end{enumerate}
+
+Ngoài các hạng mục trên, các hướng mở rộng về chức năng sau đang được cân nhắc cho giai đoạn 2 hoặc các
+giai đoạn tiếp theo.
+
+\begin{itemize}
+\item \emph{Dữ liệu cho huấn luyện:} ca bị bác bỏ với lý do bỏ sót xuất huyết hiện chỉ được gắn nhãn
+      \texttt{needs-annotation} và chờ đợi người gán nhãn. Hướng mở rộng là cho phép bác sĩ vẽ mặt nạ ngay trong
+      module ICH Triage, bắt đầu từ một mặt nạ rỗng, vì bác sĩ đang mở đúng ca đó và đã xác định được vị trí
+      tổn thương; bản vẽ có thể được chuyển theo cùng đường của bản hiệu chỉnh hiện có, từ PACS qua cổng sang kho nghiên cứu với trạng
+      thái chưa duyệt. Ngoài ra, bước phân xử nhãn có thể được giao cho bác sĩ có kinh nghiệm và kèm phép đo
+      mức đồng thuận giữa người đọc, để xác định mức tin cậy của nhãn trước khi nhãn được đưa vào huấn luyện.
+\item \emph{Giám sát mô hình sau triển khai:} chất lượng mô hình có xu hướng suy giảm khi bệnh viện thay thế
+      máy CT hoặc thay đổi quy trình chụp, và sự suy giảm này không tự bộc lộ trên worklist. Tỷ lệ bác bỏ
+      đã được dịch vụ kết quả AI cung cấp; thiếu sót hiện nay là phân tầng tỷ lệ này theo hãng máy CT, độ dày
+      lát cắt và điện áp ống phát tia lấy từ thẻ DICOM. Khi mô hình ứng viên chạy ở chế độ song song không hiển thị
+      (Mục~\ref{sec:local-validation}, Hình~\ref{fig:lifecycle}), kết quả của mô hình này được so sánh với quyết
+      định xác nhận, hiệu chỉnh và bác bỏ thực tế của bác sĩ, để quyết định phê duyệt dựa trên dữ liệu của chính bệnh viện chứ không chỉ
+      trên tập kiểm tra.
+\item \emph{Truy cập trực tiếp kho nghiên cứu khi số người gán nhãn tăng:} extension MONAILabel hiện tải hình ảnh
+      qua máy chủ nghiên cứu (\texttt{/datastore/image}) và lưu nhãn qua \texttt{PUT /datastore/label}, nên
+      toàn bộ lưu lượng hình ảnh của người gán nhãn đi qua máy chủ này. Phương án cho máy trạm gán nhãn tải
+      hình ảnh trực tiếp từ kho nghiên cứu bằng token ngắn hạn, giới hạn theo từng ca (tương tự presigned URL), đã
+      được xem xét và tạm hoãn vì ba lý do: máy chủ nghiên cứu vẫn phải tải hình ảnh để suy luận tương tác và
+      huấn luyện, nên phương án chỉ giảm tải một phần; máy trạm và máy chủ đọc hai bản sao khác nhau, tạo
+      nguy cơ lệch hình học giữa hình ảnh và nhãn; và extension phải được tách nhánh để hỗ trợ cơ chế này.
+      Phương án nên được xem xét lại khi số người gán nhãn làm việc đồng thời tăng tới mức máy chủ nghiên cứu
+      trở thành điểm nghẽn về băng thông.
+\item \emph{Giá trị lâm sàng:} so sánh thể tích khối máu tụ với lần chụp trước của cùng bệnh nhân để cảnh
+      báo khối máu tụ lan rộng, một yếu tố tiên lượng xấu \cite{dowlatshahi2011expansion}. Do dịch vụ kết quả
+      AI không lưu định danh bệnh nhân, phép so sánh cần được thực hiện tại cổng trung gian trên ca cũ do PACS
+      gửi theo quy tắc xuất ca cũ, và ngưỡng tăng thể tích cần được thống nhất với bác sĩ. Ngoài ra, thể tích
+      và vị trí lấy từ SR có thể được điền sẵn vào mẫu báo cáo để giảm thời gian soạn báo cáo.
+\item \emph{Đầu ra theo phân nhóm:} mô hình hiện tại chỉ phân đoạn vùng xuất huyết nói chung, còn thể tích
+      theo phân nhóm trong môi trường kiểm thử do một dịch vụ AI mô phỏng cung cấp, được ước lượng từ nhãn
+      theo lát cắt của bộ dữ liệu CT-ICH. Vì vậy, tiêu chí nguy kịch theo xuất huyết ngoài màng cứng, số liệu
+      theo phân nhóm và mặt nạ nhiều phân đoạn đã được hiện thực ở mức hợp đồng dữ liệu nhưng chỉ có giá trị
+      lâm sàng khi mô hình phân đoạn theo phân nhóm của nhóm AI, nêu tại hạng mục 2 ở trên, được phê duyệt và nạp
+      làm \texttt{hemorrhage\_\allowbreak approved}.
+\item \emph{Quy tắc nguy kịch do khoa cấu hình:} ngưỡng tổng thể tích và tập phân nhóm kích hoạt mức nguy
+      kịch hiện là biến môi trường của dịch vụ kết quả AI, do bộ phận công nghệ thông tin đặt khi triển khai,
+      nên mỗi lần thay đổi đòi hỏi triển khai lại và không để lại vết kiểm toán. Hướng mở rộng là một bộ quy
+      tắc bao gồm ngưỡng tổng thể tích, ngưỡng thể tích theo từng phân nhóm, tập phân nhóm và các dấu hiệu hình
+      ảnh như di lệch đường giữa, do người phụ trách chuyên môn của khoa thiết lập cho toàn khoa; mỗi lần thay
+      đổi tạo một phiên bản mới kèm người thay đổi và thời điểm, và mỗi kết quả ghi lại phiên bản quy tắc đã
+      áp dụng. Quy tắc được đặt ở mức khoa chứ không theo từng bác sĩ, vì nếu mỗi bác sĩ tự đặt ngưỡng thì
+      cùng một ca chụp có thể mang mức ưu tiên khác nhau và thứ tự worklist không còn nhất quán giữa các bác
+      sĩ. Hạng mục này phụ thuộc vào xác thực và phân quyền theo vai trò, vì chỉ khi đó hệ thống mới xác định
+      được người có quyền thay đổi quy tắc; các tiêu chí theo phân nhóm và di lệch đường giữa còn phụ thuộc
+      vào việc mô hình xuất ra các thông tin tương ứng.
+\item \emph{Rút ngắn thời gian chờ chuỗi hình ảnh hoàn chỉnh tại PACS:} module điều phối AI đã coi chuỗi là sẵn sàng
+      ngay khi nhận thông báo IAN từ dcm4chee, với khoảng chờ ổn định 3~giây trên cổng làm phương án dự
+      phòng; tuy nhiên PACS vẫn chỉ coi một chuỗi là hoàn chỉnh sau khoảng 10~giây không nhận thêm hình ảnh,
+      vì C-STORE không có tín hiệu kết thúc chuỗi. Nếu máy CT gửi MPPS với trạng thái hoàn tất, PACS có thể
+      coi chuỗi là hoàn chỉnh ngay khi nhận thông báo này và chỉ sử dụng khoảng chờ cho các máy CT không gửi
+      MPPS. Hạng mục này phụ thuộc vào câu trả lời của bệnh viện về khả năng gửi MPPS của từng máy CT.
+\end{itemize}
 
 Bảng~\ref{tab:timeline} trình bày lịch trình dự kiến của giai đoạn 2, tính theo tuần của học kỳ thực hiện Đồ án
 tốt nghiệp. Việc huấn luyện mô hình do nhóm AI thực hiện song song với các hạng mục phần mềm.

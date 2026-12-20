@@ -14,7 +14,7 @@ của nhóm, và Mục~\ref{sec:structure} trình bày cấu trúc của báo c�
 
 Xuất huyết não (intracranial hemorrhage, ICH) là một trong những nguyên nhân hàng đầu gây tử vong và
 tàn phế trên thế giới, đặc biệt tại các quốc gia đang phát triển như Việt Nam
-\cite{feigin2022burden}. Bệnh khởi phát đột ngột và diễn tiến nhanh: khoảng một phần ba số bệnh
+ \cite{feigin2022burden}. Bệnh khởi phát đột ngột và diễn tiến nhanh: khoảng một phần ba số bệnh
 nhân có khối máu tụ lan rộng trong những giờ đầu sau khởi phát \cite{dowlatshahi2011expansion}, nên
 việc phát hiện và xử trí càng muộn thì kết cục chức năng của người bệnh có xu hướng càng xấu. Trong thực hành lâm sàng, chẩn
 đoán xuất huyết não chủ yếu dựa trên chẩn đoán hình ảnh, trước hết là chụp cắt lớp vi tính (CT) sọ
@@ -120,9 +120,9 @@ giai đoạn 2.
 \item \textbf{Tài liệu kiến trúc trực tuyến},
       bao gồm sơ đồ kiến trúc tương tác cho hai kịch bản triển khai, sơ đồ tuần tự, bảng quyết định D1--D12
       và báo cáo đánh giá việc sử dụng 3D Slicer cùng MONAI.
-\item \textbf{Môi trường staging}, bao gồm năm nhóm dịch vụ được triển khai bằng
-      Docker Compose (PACS, cổng trung gian, cơ sở dữ liệu, lưu trữ đối tượng và vùng nghiên cứu), cùng
-      công cụ nạp dữ liệu CT-ICH vào PACS.
+\item \textbf{Môi trường kiểm chứng cục bộ}, bao gồm năm nhóm dịch vụ được triển khai bằng
+      Docker Compose trên một máy (PACS, cổng trung gian, cơ sở dữ liệu, lưu trữ đối tượng và vùng
+      nghiên cứu), cùng công cụ nạp dữ liệu CT-ICH vào PACS.
 \item \textbf{Các nguyên mẫu kiểm chứng}, bao gồm module điều phối AI triển khai với cổng trung gian Orthanc (chuyển đổi DICOM sang
       NIfTI, chuyển đổi mặt nạ sang DICOM SEG và SR, khử định danh), ứng dụng MONAI Label vận hành dưới dạng hai
       máy chủ, kho nghiên cứu có quản lý phiên bản và kho mô hình có bước phê duyệt.
@@ -150,6 +150,22 @@ Phạm Nguyễn Gia Khang -- 2311464 & Cơ sở lý thuyết (Chương~\ref{chap
 \caption{Phân công công việc của nhóm.}
 \label{tab:roles}
 \end{table}
+
+\section{Vai trò của công cụ trí tuệ nhân tạo trong quá trình thực hiện}
+\label{sec:ai-assistance}
+
+Nhóm sử dụng các công cụ trí tuệ nhân tạo hội thoại trong quá trình thực hiện giai đoạn 1, ở ba
+nhóm công việc. Thứ nhất, thảo luận và phản biện phương án kiến trúc, trong đó công cụ đóng vai
+trò đặt câu hỏi về các giả định và nêu các phương án thay thế để nhóm cân nhắc. Thứ hai, tìm kiếm
+và tóm tắt tài liệu tham khảo, bao gồm tiêu chuẩn kỹ thuật, hồ sơ cấp phép thiết bị y tế và các
+nghiên cứu đánh giá sau triển khai. Thứ ba, phác thảo mã nguồn mẫu cho các nguyên mẫu kiểm chứng
+và sinh bản nháp của một số sơ đồ trong báo cáo.
+
+Mọi nội dung do công cụ tạo ra đều được nhóm kiểm tra trước khi đưa vào báo cáo hoặc vào mã nguồn.
+Cụ thể, mỗi trích dẫn được đối chiếu với tài liệu gốc để xác nhận nội dung và nguồn, mỗi đoạn mã
+được đọc và chạy thử trong môi trường cục bộ trước khi sử dụng, và các số liệu được kiểm tra lại
+tại nguồn công bố. Quyết định cuối cùng về kiến trúc, về lựa chọn thành phần và về nội dung báo
+cáo thuộc về nhóm thực hiện.
 
 \section{Cấu trúc báo cáo}
 \label{sec:structure}

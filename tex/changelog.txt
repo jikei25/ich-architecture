@@ -93,3 +93,19 @@
 - Xoá các chi tiết hiện thực chưa thuộc phạm vi thiết kế: đoạn liệt kê năm phần
   mã nguồn của nhóm, reverse proxy tại bốn vị trí, và cấu hình CORS của máy chủ
   OHIF. Rút gọn Mục Vị trí của kho đám mây và Mục Máy chủ nghiên cứu.
+- Chuyển nội dung giải thích sang chương sở hữu nó: cơ sở của ngưỡng thể
+  tích 30 mL thành Mục Thể tích khối máu tụ và mức độ nặng ở Chương 2; phần
+  giải thích thiên lệch tự động hoá cùng dẫn chứng Goddard, Dratsch và Savage
+  sang Mục Rủi ro và biện pháp giảm thiểu ở Chương 3; sáu hướng mở rộng chức
+  năng và năm điều kiện trước khi triển khai sang Chương 6. Chương 5 nay chỉ
+  giữ phần hiện thực kỹ thuật và tham chiếu tới các mục trên.
+- Xoá Mục 5.3.6 Quyết định thiết kế vì trùng với các quyết định D1, D2, D3 và
+  D11; nội dung riêng của mục được gộp vào chính bốn quyết định đó, nhờ đó bỏ
+  được tham chiếu vòng giữa D11 và mục này.
+- Bổ sung sơ đồ tuần tự Luồng 2 của Kịch bản 2 và hai hình chụp giao diện 3D
+  Slicer thật (bảng điều khiển ICH Triage kèm worklist, và lớp phủ SEG trên bốn
+  khung nhìn), thay cho phần mô tả bằng văn bản.
+- Thư mục tham khảo chỉ giữ bài báo, sách, tiêu chuẩn, hồ sơ FDA và văn bản
+  pháp luật: bỏ trích dẫn tới tài liệu phần mềm nguồn mở, và với các khẳng định
+  dựa trên chính tài liệu đó thì nêu tên nguồn ngay trong câu. Các văn bản pháp
+  luật bỏ đường dẫn tới trang thương mại, chỉ giữ số hiệu và ngày ban hành.

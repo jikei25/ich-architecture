@@ -1,0 +1,32 @@
+% Sequence of Flow 2 in scenario 2. Built by build.sh into fig_seq_s2.pdf.
+\documentclass[border=4pt]{standalone}
+\input{preamble.tex}
+\usepackage[underline=false, rounded corners=true]{pgf-umlsd}
+\catcode`\_=12
+\begin{document}
+\sffamily\small
+\begin{sequencediagram}
+\tikzset{inststyle/.style={rectangle, draw, rounded corners=2pt, line width=0.6pt, fill=white, align=center,
+         minimum height=11mm, inner xsep=2mm}}
+\newinst{pacs}{\twol{PACS}{cơ sở chính}}
+\newinst[2.6]{gw}{\twol{Cổng trung gian AI}{cơ sở chính}}
+\newinst[2.6]{inf}{\twol{Máy chủ suy luận}{cơ sở 2}}
+\newinst[2.6]{api}{\twol{Dịch vụ kết quả AI}{cơ sở chính}}
+\newinst[2.6]{view}{\twol{Trạm đọc}{cơ sở chính}}
+
+\mess{pacs}{2.1 · C-STORE chuỗi CT theo quy tắc xuất}{gw}
+\begin{callself}{gw}{2.2 · khử định danh: lọc hình ảnh có chữ trên điểm ảnh, xoá vùng khuôn mặt, bỏ mọi thẻ DICOM}{}
+\end{callself}
+\begin{callself}{gw}{2.3 · cắt quanh vùng sọ não, chuẩn hoá khoảng cách điểm ảnh, mã hoá tensor}{}
+\end{callself}
+\begin{callself}{gw}{2.4 · lưu tensor trên SeaweedFS; bản ghi tác vụ trong PostgreSQL sử dụng chung}{}
+\end{callself}
+\mess{gw}{2.4 · gRPC qua kênh N8, TLS hai chiều: một tensor cho mỗi ca}{inf}
+\mess{inf}{2.5 · mặt nạ cùng lưới và phiên bản mô hình}{gw}
+\begin{callself}{gw}{2.6 · đặt mặt nạ về toạ độ ca gốc; tạo SEG và SR}{}
+\end{callself}
+\mess{gw}{2.6 · C-STORE tới AE AI_RESULTS}{pacs}
+\mess{gw}{ghi kết quả vào bảng tác vụ}{api}
+\mess{api}{2.6 · thông báo kết quả và cờ ưu tiên, phát từ cơ sở chính}{view}
+\end{sequencediagram}
+\end{document}

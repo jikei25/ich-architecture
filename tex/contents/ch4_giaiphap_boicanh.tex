@@ -40,17 +40,18 @@ thời tích hợp bộ thông dịch Lua cho phép định nghĩa các hành vi
 ảnh mới đến. Nhờ yêu cầu
 tài nguyên thấp, Orthanc phù hợp cả khi đóng vai trò PACS đầy đủ tại một cơ sở
 nhỏ lẫn khi đóng vai trò cổng tích hợp đặt cạnh một PACS sẵn có tại cơ sở lớn
-\cite{jodogne2018orthanc}.
+ \cite{jodogne2018orthanc}.
 
 Đặc tính quyết định của Orthanc đối với đề tài là hệ sinh thái plugin, cho phép
-bổ sung những chức năng mà phần lõi không cung cấp, không cần thay đổi phần lõi \cite{orthancbook}. Plugin
+bổ sung những chức năng mà phần lõi không cung cấp, không cần thay đổi phần lõi, theo tài liệu chính thức
+của Orthanc. Plugin
 PostgreSQL thay SQLite mặc định bằng một cơ sở dữ liệu có khả năng chịu tải cao hơn
 trong vai trò chỉ mục, đồng thời cho phép nhiều phiên bản Orthanc sử dụng chung chỉ mục. Plugin lưu trữ đối tượng ghi
 dữ liệu điểm ảnh lên kho lưu trữ tương thích S3, Azure Blob hoặc Google Cloud Storage thay
 vì hệ thống file cục bộ. Plugin DICOMweb cung cấp WADO-RS, STOW-RS và QIDO-RS. Plugin
 phân quyền nâng cao chuyển mọi quyết định cấp quyền cho một dịch vụ web bên ngoài,
 và dự án orthanc-auth-service hiện thực sẵn dịch vụ này trên nền máy chủ định danh
-Keycloak, kèm cơ chế chia sẻ ca chụp bằng token \cite{orthancauth,keycloak}. Tổ hợp
+Keycloak, kèm cơ chế chia sẻ ca chụp bằng token. Tổ hợp
 này khắc phục được một phần đáng kể các hạn chế về quản trị nêu ở
 Mục~\ref{sec:solutions-analysis}, nhưng việc tích hợp các plugin thành một hệ thống
 thống nhất vẫn đòi hỏi thiết kế và kiểm thử riêng.
@@ -100,23 +101,22 @@ cần, và là tham chiếu trực tiếp cho thiết kế ở Chương~\ref{cha
 
 \textbf{KHEOPS} là nền tảng chia sẻ hình ảnh DICOM, tổ chức ca chụp theo ``album'' và
 cấp quyền truy cập bằng token gắn với một album hoặc một ca chụp, có thể giới hạn
-quyền và thời hạn; dữ liệu được truy cập qua DICOMweb và mở bằng OHIF hoặc Weasis
-\cite{kheops}. Mô hình token phạm vi hẹp này phù hợp với kịch bản gửi một ca chụp cho
+quyền và thời hạn; dữ liệu được truy cập qua DICOMweb và mở bằng OHIF hoặc Weasis. Mô hình token phạm vi hẹp này phù hợp với kịch bản gửi một ca chụp cho
 bác sĩ tuyến trên mà không cấp quyền truy cập toàn bộ kho hình ảnh.
 
 \textbf{Karnak}, của cùng nhóm phát triển, là cổng DICOM chuyên dụng về khử định danh
 và định tuyến hình ảnh theo các hồ sơ của DICOM PS3.15, với giao diện cấu hình quy tắc khử
-định danh cho từng dự án \cite{karnak}. Đây là tham chiếu cho bước khử định danh
+định danh cho từng dự án. Đây là tham chiếu cho bước khử định danh
 tại cổng trung gian của kiến trúc đề xuất.
 
 \textbf{MONAI Deploy Informatics Gateway} tiếp nhận dữ liệu qua DICOM DIMSE,
 DICOMweb và FHIR, gom các đối tượng thành ca chụp, phát sự kiện kích hoạt quy trình
-xử lý và gửi kết quả ngược về PACS \cite{monaiig}. Tập chức năng này gần như trùng với cổng
+xử lý và gửi kết quả ngược về PACS. Tập chức năng này gần như trùng với cổng
 trung gian của kiến trúc đề xuất, nên thành phần này được đánh giá như một phương án cho vị trí đó
 (Mục~\ref{sec:decisions}). Tuy nhiên, thành phần này yêu cầu thêm hàng đợi thông điệp và kho đối tượng, vượt quá
 năng lực của thiết bị tích hợp sẵn ở bối cảnh C.
 
-\textbf{MONAI Label} là máy chủ gán nhãn có AI hỗ trợ của dự án MONAI \cite{monailabel}.
+\textbf{MONAI Label} là máy chủ gán nhãn có AI hỗ trợ của dự án MONAI.
 Mỗi ứng dụng MONAI Label khai báo các mô hình suy luận, công cụ tương tác (SAM,
 scribbles), chiến lược lựa chọn ca kế tiếp (active learning) và tác vụ huấn luyện, đồng thời
 cung cấp các thành phần này thông qua REST. Nguồn dữ liệu của MONAI Label có thể là một tập file hình ảnh cục bộ hoặc giao diện
@@ -130,10 +130,10 @@ hàng đợi, xử lý theo lô hay cơ chế sẵn sàng cao của một máy c
 \label{sec:cloud}
 
 Các nhà cung cấp đám mây lớn đều có dịch vụ quản lý hình ảnh y khoa: AWS HealthImaging
-\cite{awshealthimaging}, kho DICOM của Google Cloud Healthcare API
-\cite{gcphealthcare}, và dịch vụ DICOM của Azure Health Data Services, vốn phát
+ \cite{awshealthimaging}, kho DICOM của Google Cloud Healthcare API
+ \cite{gcphealthcare}, và dịch vụ DICOM của Azure Health Data Services, vốn phát
 triển từ dự án mã nguồn mở Medical Imaging Server for DICOM của Microsoft
-\cite{msdicom}. Cả ba đều cung cấp DICOMweb, tự mở rộng quy mô và tính phí theo
+ \cite{msdicom}. Cả ba đều cung cấp DICOMweb, tự mở rộng quy mô và tính phí theo
 dung lượng cùng lưu lượng. Các dịch vụ này thay thế tầng lưu trữ, không thay thế
 viewer hay quy trình đọc hình ảnh.
 
@@ -188,13 +188,13 @@ bị đầu tiên được cấp phép cho chỉ định ICH theo quy định n�
 có chung một số ràng buộc về phạm vi sử dụng: phần mềm hoạt động song song với quy trình đọc hình ảnh
 chuẩn, không đánh dấu hay định vị tổn thương trên hình ảnh gốc, không loại bỏ ca chụp nào khỏi danh sách
 đọc, và chỉ cung cấp hình ảnh xem trước nén không sử dụng cho mục đích chẩn đoán
-\cite{aip_k180647,aip_k200921,aip_k200855}. Như vậy, đầu ra được cấp phép của nhóm sản phẩm này
+ \cite{aip_k180647,aip_k200921,aip_k200855}. Như vậy, đầu ra được cấp phép của nhóm sản phẩm này
 là một cờ ưu tiên ở mức ca chụp (study-level), không phải mặt nạ phân vùng.
 
 Chức năng định lượng thể tích khối máu tụ, khi có, thường được cấp phép riêng. Ví dụ, Viz ICH+
 (K232363, ngày 05/02/2024) được phân loại theo 21 CFR 892.2050 với mã sản phẩm QIH (phần mềm
 xử lý hình ảnh tự động), khác với sản phẩm phân loại ưu tiên Viz ICH ban đầu
-\cite{aip_k232363,aip_k193658}. Phạm vi đầu ra được cấp phép tại Hoa Kỳ và tại các thị trường khác có thể khác nhau: theo nhà sản xuất,
+ \cite{aip_k232363,aip_k193658}. Phạm vi đầu ra được cấp phép tại Hoa Kỳ và tại các thị trường khác có thể khác nhau: theo nhà sản xuất,
 CINA-ICH khoanh vùng tổn thương trên hình ảnh tại các thị trường áp dụng dấu CE, trong khi tại Hoa Kỳ
 chỉ cung cấp phân loại ưu tiên và thông báo \cite{aip_avicennaweb}.
 
@@ -262,7 +262,7 @@ phát hiện ICH, bao gồm DeepCT của Deep01 (Đài Loan, K182875), JLK ICH c
 Heuron ICH của Heuron (Hàn Quốc, K233247), Hyper Insight-ICH của SK Inc.\ (Hàn Quốc, K240353) và
 uAI Easy Triage ICH của United Imaging Intelligence (Trung Quốc, K242292); tuy nhiên, theo
 Weissflog và cộng sự, phần lớn các sản phẩm này chưa có nghiên cứu lâm sàng công khai
-\cite{aip_weissflog2026}. Methinks (Tây Ban Nha) được cấp dấu CE năm 2023 cho bộ phần mềm phân
+ \cite{aip_weissflog2026}. Methinks (Tây Ban Nha) được cấp dấu CE năm 2023 cho bộ phần mềm phân
 loại ưu tiên đột quỵ, trong đó khả năng nhận diện xuất huyết trong não trên NCCT được hãng mô tả
 như một chức năng bổ sung \cite{aip_methinksce}. Trong phạm vi tra cứu của đề tài, chưa tìm thấy
 công bố về một sản phẩm AI thương mại phát hiện ICH do doanh nghiệp Việt Nam phát triển; các kết
@@ -299,9 +299,9 @@ qER & 1.320 ca: 96{,}98\% / 93{,}92\% \cite{aip_k200921} &
 Nghiên cứu phát triển do hãng tài trợ: AUC 0{,}94 trên CQ500 \cite{aip_chilamkurthy2018} \\
 CINA-ICH & 814 ca: 91{,}4\% / 97{,}5\% \cite{aip_k200855} &
 Cùng bộ dữ liệu, có đồng tác giả từ hãng: tỷ lệ phát hiện khối máu tụ dưới 5\,mL là 71{,}8\%
-\cite{aip_mclouth2021} \\
+ \cite{aip_mclouth2021} \\
 Brainomix Triage ICH & 341 ca: 89{,}2\% / 91{,}4\%; độ nhạy với xuất huyết dưới nhện 35{,}7\%
-\cite{aip_k231195} & 160 bệnh nhân đột quỵ: 91\% / 89\% \cite{aip_schmitt2022} \\
+ \cite{aip_k231195} & 160 bệnh nhân đột quỵ: 91\% / 89\% \cite{aip_schmitt2022} \\
 Annalise CTB & 3.363 ca, 5 cơ sở Hoa Kỳ, phân tầng theo độ dày lát cắt \cite{aip_k223240} &
 Chưa tìm thấy nghiên cứu độc lập được công bố \\
 \bottomrule
@@ -324,7 +324,7 @@ nhạy giảm rõ rệt với xuất huyết bán cấp (45{,}5\%), mạn tính 
 10\,mm (74{,}8\%) \cite{aip_chavoshi2025}. Ở mức tổng hợp, phân tích gộp của Agarwal và cộng sự
 cho độ nhạy và độ đặc hiệu gộp cùng bằng 0{,}90, nhưng 15 trong số 16 nghiên cứu được đánh giá là
 có nguy cơ sai lệch cao
-\cite{aip_agarwal2023}; phân tích gộp của Alhasan và cộng sự trên 16 nghiên cứu về hệ thống
+ \cite{aip_agarwal2023}; phân tích gộp của Alhasan và cộng sự trên 16 nghiên cứu về hệ thống
 thương mại cho độ nhạy 0{,}899 và độ đặc hiệu 0{,}951, với độ nhạy trong thực hành thấp hơn khoảng
 7--8\% so với điều kiện kiểm định \cite{aip_alhasan2025}.
 
@@ -340,7 +340,7 @@ quả âm tính của AI không làm giảm mức ưu tiên của một ca chụ
 
 Về thời gian xử lý, các hồ sơ 510(k) báo cáo thời gian thông báo từ dưới một phút đến khoảng
 4{,}5 phút, so với khoảng 38 đến 73 phút theo quy trình chuẩn
-\cite{aip_k180647,aip_k193658,aip_k200921}. Tuy nhiên, các so sánh này giả định rằng bác sĩ hành động
+ \cite{aip_k180647,aip_k193658,aip_k200921}. Tuy nhiên, các so sánh này giả định rằng bác sĩ hành động
 ngay khi nhận được thông báo. O'Neill và cộng sự cho thấy thông báo bật lên hoặc chỉ gắn cờ trên
 worklist không làm thay đổi thời gian chờ và thời gian trả kết quả, và chỉ khi danh sách đọc được
 sắp xếp lại chủ động theo cờ AI thì thời gian chờ mới giảm có ý nghĩa \cite{aip_oneill2021}.
@@ -366,13 +366,13 @@ mây đặt ở nước ngoài có xu hướng phát sinh nghĩa vụ lập hồ
 rủi ro bị xử phạt nếu nghĩa vụ này không được thực hiện. Các sản phẩm có phương án triển khai tại
 chỗ (qER, CINA, Brainomix) làm giảm rủi ro này, nhưng một số kiến trúc tại chỗ vẫn duy trì kết nối
 tới máy chủ trung tâm của nhà cung cấp, như trường hợp RAPID
-\cite{aip_k193087}.
+ \cite{aip_k193087}.
 
 \paragraph{Khác biệt phân bố dữ liệu và giao thức chụp.} Dữ liệu phát triển và kiểm định của các
 sản phẩm chủ yếu đến từ Hoa Kỳ, châu Âu, Israel và Ấn Độ: qER được phát triển trên khoảng 313.000
 ca từ khoảng 20 trung tâm tại Ấn Độ \cite{aip_chilamkurthy2018}, còn bộ kiểm định của Annalise CTB
 bao gồm năm cơ sở Hoa Kỳ với 76{,}6--82{,}1\% bệnh nhân da trắng và máy CT của GE, Siemens, Toshiba
-\cite{aip_k223240}. Hiệu năng có xu hướng giảm khi lát cắt dày hơn: với cùng ngưỡng vận hành, độ
+ \cite{aip_k223240}. Hiệu năng có xu hướng giảm khi lát cắt dày hơn: với cùng ngưỡng vận hành, độ
 nhạy phát hiện máu tụ dưới màng cứng/ngoài màng cứng của Annalise CTB giảm từ 91{,}4\% (lát cắt không
 quá 1{,}5\,mm) xuống 82{,}4\% (lát cắt 1{,}5--5\,mm) \cite{aip_k223240}, và độ đặc hiệu của Brainomix
 Triage ICH giảm từ 94{,}2\% xuống 76{,}5\% khi lát cắt từ 3\,mm trở lên \cite{aip_k231195}. Theo giả định của đề tài, nhiều bệnh viện tuyến tỉnh và tuyến
@@ -412,7 +412,7 @@ chế, chi phí phát sinh theo từng ca chụp trở thành một rào cản �
 
 \paragraph{Tích hợp với PACS và HIS.} Mọi sản phẩm đều giả định hình ảnh được định tuyến tự động bằng
 DICOM từ máy CT hoặc PACS tới phần mềm, và kết quả được đưa ngược về worklist của PACS/RIS
-\cite{aip_k193658,aip_k223240}. Như Mục~\ref{sec:ai-evidence} đã trình bày, lợi ích về thời gian
+ \cite{aip_k193658,aip_k223240}. Như Mục~\ref{sec:ai-evidence} đã trình bày, lợi ích về thời gian
 phụ thuộc vào khả năng sắp xếp lại worklist. Tại các bệnh viện chưa có PACS, PACS không hỗ trợ xuất DICOM hoặc không có worklist điện tử liên thông
 với HIS (Mục~\ref{sec:contexts}), giá trị của một phần mềm phân loại ưu tiên có xu hướng suy
 giảm, do không tồn tại kênh nào để cờ ưu tiên tác động tới thứ tự đọc hình ảnh.
@@ -446,21 +446,11 @@ phòng khám phần lớn vẫn bị hạn chế bởi chi phí đầu tư và n
 
 \subsection{Điểm mạnh}
 
-Các hệ thống PACS thương mại có mức độ hoàn chỉnh và tính ổn định đã được kiểm
-chứng qua nhiều năm vận hành lâm sàng. Người mua nhận được một sản phẩm hoàn chỉnh
-cùng cam kết hỗ trợ kỹ thuật, quy trình tích hợp với HIS và RIS đã được chuẩn
-hoá, và trách nhiệm khắc phục sự cố thuộc về một đầu mối duy nhất. Đối với bệnh viện
-có lưu lượng chụp lớn và ngân sách tương xứng, đây là phương án có rủi ro triển khai
-thấp nhất.
-
-Nhóm mã nguồn mở có ưu thế ở những khía cạnh khác. Chi phí cấp phép gần như bằng
-không cho phép tập trung nguồn lực vào hạ tầng và nhân sự thay vì bản quyền phần mềm.
-Mã nguồn công khai cho phép kiểm tra cách dữ liệu được lưu trữ và xử lý, đồng
-thời cho phép tùy chỉnh theo quy trình thực tế của từng khoa chẩn đoán
-hình ảnh. Việc tuân thủ các chuẩn DICOM và DICOMweb giữ dữ liệu ở định dạng mở, nhờ
-đó có thể chuyển đổi giữa các hệ thống mà không bị ràng buộc về định dạng. Riêng
-Orthanc và OHIF có yêu cầu tài nguyên thấp, đủ để vận hành trên một
-máy chủ phổ thông tại cơ sở tuyến dưới.
+Bảng~\ref{tab:solutions} tổng hợp điểm mạnh của từng nhóm giải pháp. Hai ưu thế đối lập nhau quyết định
+lựa chọn: nhóm thương mại cung cấp một sản phẩm hoàn chỉnh kèm cam kết hỗ trợ kỹ thuật và một đầu mối chịu
+trách nhiệm khắc phục sự cố, nên có rủi ro triển khai thấp nhất đối với bệnh viện có lưu lượng chụp lớn và
+ngân sách tương xứng; nhóm mã nguồn mở có chi phí cấp phép gần như bằng không, cho phép kiểm tra cách dữ
+liệu được lưu trữ và xử lý, và cho phép tùy chỉnh theo quy trình của từng khoa chẩn đoán hình ảnh.
 
 \subsection{Điểm yếu và khoảng trống}
 
@@ -671,6 +661,10 @@ trong nhật ký truy vết. Ba yếu tố này thuộc về thiết kế nền 
 dựng mà bỏ qua các ràng buộc pháp lý không thể được điều chỉnh để tuân thủ bằng cách bổ
 sung thành phần về sau.
 
+Về mức độ tin cậy của nguồn: Thông tư 13/2025/TT-BYT đã được đối chiếu toàn văn, còn nội dung của Luật Bảo
+vệ dữ liệu cá nhân và Luật An ninh mạng được tham khảo qua nguồn thứ cấp, do đó các kết luận rút ra từ hai
+luật này cần được rà soát lại với văn bản gốc trước khi triển khai thực tế.
+
 \subsection{Pháp luật chuyên ngành y tế}
 
 \textbf{Luật Khám bệnh, chữa bệnh} (số 15/2023/QH15, có hiệu lực từ ngày 01
@@ -707,8 +701,8 @@ thuộc về \textbf{Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15},
 qua ngày 26/6/2025, cùng \textbf{Nghị định 356/2025/NĐ-CP} quy định chi tiết thi
 hành, thay thế Nghị định 13 \cite{pdpl2025,decree356}. Các hồ sơ đánh giá tác động
 đã lập theo Nghị định 13 vẫn được công nhận, nhưng mọi cập nhật về sau phải tuân
-theo luật mới. Phần lớn nghĩa vụ được kế thừa từ Nghị định 13, nay được nâng lên
-tầm luật và đi kèm chế tài nặng hơn. Một số quy định tác động trực tiếp đến thiết
+theo luật mới. Phần lớn nghĩa vụ được kế thừa từ Nghị định 13, nay được quy định ở
+cấp luật và đi kèm mức xử phạt nặng hơn. Một số quy định tác động trực tiếp đến thiết
 kế hệ thống.
 
 Luật phân biệt \emph{dữ liệu cá nhân cơ bản} với \emph{dữ liệu cá nhân nhạy cảm}

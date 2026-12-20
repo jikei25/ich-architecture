@@ -146,7 +146,7 @@ huấn luyện. Một mô hình huấn luyện trên dữ liệu RSNA 2019 \cite
 và trên một nhóm ca có ma trận hình ảnh khác 512$\times$512 điểm ảnh, độ đặc hiệu của một giải pháp học
 sâu chỉ đạt 47{,}5\%, tăng lên 74{,}0\% sau khi hình ảnh được chèn viền về đúng kích thước đầu vào của
 mô hình; nhóm tác giả nhận định chênh lệch này không hoàn toàn do kích thước ma trận gây ra
-\cite{pap_takala2026}. Ngoài ra, ở tỷ lệ hiện mắc thấp, ngay cả một mô hình có độ đặc hiệu cao
+ \cite{pap_takala2026}. Ngoài ra, ở tỷ lệ hiện mắc thấp, ngay cả một mô hình có độ đặc hiệu cao
 vẫn có giá trị tiên đoán dương hạn chế \cite{aip_voter2021}. Do đó, phần mềm cần cung cấp ba chức năng:
 chạy mô hình ở chế độ song song không hiển thị (shadow mode), tức là mô hình xử lý mọi ca chụp và kết
 quả được ghi lại để đối chiếu nhưng không hiển thị cho bác sĩ,
@@ -199,6 +199,15 @@ Các phương pháp được đánh giá theo năm tiêu chí xuất phát từ 
       bản hiệu chỉnh của bác sĩ trở lại quá trình huấn luyện.
 \end{enumerate}
 
+Hai tiêu chí C1 và C2 phụ thuộc lẫn nhau: một kết quả đến đúng hạn chỉ có tác dụng khi worklist thực sự
+được sắp xếp lại theo cờ ưu tiên. Trong một nghiên cứu tiến cứu trên 9954 ca CT sọ não, hệ thống AI chỉ
+thông báo bằng cửa sổ bật lên mà không sắp xếp lại danh sách đọc, và thời gian trả kết quả trung bình của
+ca dương tính không khác biệt có ý nghĩa, 147{,}1 phút so với 149{,}9 phút \cite{savage2024ich}. Ngược
+lại, khi kết quả AI được đưa lên worklist, hiệu quả được ghi nhận ở quy mô vận hành: tại một mạng lưới
+chẩn đoán hình ảnh từ xa phục vụ cấp cứu, sau khi tích hợp AI, thời gian từ khi ca chụp có trên PACS tới
+khi được đánh giá giảm trung bình 13{,}72 phút và thời gian trả kết quả giảm 26{,}62 phút
+ \cite{banisadr2026teleradiology}.
+
 \subsection{Phương pháp được lựa chọn}
 
 Dựa trên các tiêu chí trên, nền tảng lựa chọn kết hợp các phương pháp sau.
@@ -237,6 +246,7 @@ một mặt nạ cùng lưới kèm phiên bản (Mục~\ref{sec:aicontract}); v
 hình thuộc phạm vi của giai đoạn 2.
 
 \subsection{Rủi ro và biện pháp giảm thiểu}
+\label{sec:method-risks}
 \label{sec:risks}
 
 Các phương án được lựa chọn ở Mục~\ref{sec:selection} mang theo năm rủi ro, thuộc ba nhóm. Nhóm thứ
@@ -249,6 +259,30 @@ Các biện pháp giảm thiểu tuân theo một nguyên tắc chung: kết qu�
 đoán của bác sĩ ở bất kỳ bước nào, nên mọi biện pháp đều nhằm giữ quyền quyết định cuối cùng cho bác
 sĩ và bảo đảm khả năng truy vết của từng kết quả.
 Bảng~\ref{tab:risks} trình bày từng rủi ro cùng biện pháp tương ứng.
+
+Trong số các rủi ro trên, thiên lệch tự động hoá cần được trình bày riêng vì biện pháp giảm thiểu của nó
+quyết định cách kết quả AI được hiển thị cho bác sĩ. Thiên lệch tự động hoá (automation bias) là xu hướng
+người dùng dựa quá mức vào kết quả của hệ thống tự động, kể cả khi kết quả đó
+sai~ \cite{goddard2012automationbias}. Thiên lệch này gây ra hai loại sai sót. Sai sót do chấp nhận xảy ra
+khi bác sĩ chấp nhận một vùng dương tính giả mà mô hình đánh dấu. Sai sót do bỏ qua xảy ra khi bác sĩ không
+tìm kiếm kỹ ngoài vùng mô hình đánh dấu, hoặc ở ca chụp mà mô hình kết luận âm tính, nên bỏ sót tổn thương
+mà mô hình không phát hiện. Kinh nghiệm không loại trừ được thiên lệch này: trong một thực nghiệm với 27
+bác sĩ đọc hình ảnh X-quang tuyến vú, khi hệ thống được giới thiệu là AI đề xuất sai phân loại BI-RADS, tỷ
+lệ đánh giá đúng giảm từ 82{,}3\% xuống 45{,}5\% ở nhóm giàu kinh nghiệm và từ 79{,}7\% xuống 19{,}8\% ở
+nhóm ít kinh nghiệm~ \cite{dratsch2023automationbias}. Tổng quan hệ thống của Goddard và cộng sự ghi nhận
+rằng áp lực thời gian và khối lượng công việc làm thiên lệch tăng lên, còn việc nhấn mạnh trách nhiệm của
+người dùng giúp giảm thiên lệch~ \cite{goddard2012automationbias}; cả hai yếu tố đều hiện diện khi đọc ca
+chụp cấp cứu. Sai sót do chấp nhận cũng đã được đo trong điều kiện lâm sàng thực tế: trong nghiên cứu tiến
+cứu nêu tại Mục~\ref{sec:selection}, khi bác sĩ được AI thông báo, độ đặc hiệu giảm từ 99{,}8\% xuống
+99{,}3\% ($p = 0{,}004$) trong khi độ nhạy gần như không đổi (98{,}6\% so với 98{,}9\%), tức là bác sĩ có
+xu hướng chấp nhận thêm các vùng dương tính giả mà mô hình đánh dấu~ \cite{savage2024ich}.
+
+Từ các kết quả trên, đề tài lựa chọn nguyên tắc đọc độc lập trước: bác sĩ hình thành nhận định của mình
+trước khi thấy kết quả AI, rồi sử dụng kết quả AI như ý kiến của người đọc thứ hai để đối chiếu, thay vì
+làm điểm xuất phát của việc đọc. Yêu cầu xác nhận đã đọc độc lập, đặt trước lần hiển thị kết quả AI đầu
+tiên của mỗi ca chụp, nhằm nhắc bác sĩ về trách nhiệm đối với kết luận cuối cùng, đúng theo yếu tố mà
+Goddard và cộng sự ghi nhận là làm giảm thiên lệch. Cách hiện thực nguyên tắc này trên máy trạm đọc được
+trình bày tại Mục~\ref{sec:reading-flow}.
 
 \begin{table}[H]
 \centering
