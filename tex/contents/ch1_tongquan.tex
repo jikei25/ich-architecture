@@ -1,6 +1,8 @@
 \chapter{Tổng quan đề tài}
 \label{chap:overview}
 
+Chương 1 giới thiệu tổng quan về đề tài, bao gồm bối cảnh của bài toán, mục tiêu, nội dung thực hiện, phạm vi,
+sản phẩm, cách thức tổ chức công việc của nhóm và cấu trúc của báo cáo.
 Mục~\ref{sec:problem} trình bày bối cảnh của bài toán: xuất huyết
 não là bệnh lý cấp cứu phụ thuộc chặt chẽ vào thời gian chẩn đoán, và một mô hình AI chỉ có giá trị lâm sàng khi
 được tích hợp vào hạ tầng hình ảnh của bệnh viện. Mục~\ref{sec:objectives} xác định mục tiêu tổng quát của đề tài
@@ -69,7 +71,7 @@ Giai đoạn 2 (Đồ án tốt nghiệp) bao gồm hiện thực giải pháp p
 được chọn lọc, thiết lập môi trường và kịch bản đánh giá, tiến hành đánh giá thực nghiệm, phân tích
 kết quả và đề xuất phương pháp cải tiến. Một phần nền tảng cho giai đoạn này, bao gồm môi trường staging
 và các nguyên mẫu kiểm chứng kiến trúc, đã được thực hiện trước và được trình bày tại
-Mục~\ref{sec:poc}.
+Chương~\ref{chap:results}.
 
 \section{Nội dung thực hiện}
 \label{sec:contents}
@@ -90,7 +92,8 @@ Y3 & Tiêu chí lựa chọn; định tuyến DICOM qua cổng trung gian, mặt
 Y4 & PACS thương mại và mã nguồn mở, viewer, thành phần AI (MONAI), phần mềm AI phân loại ưu tiên, dịch vụ đám mây & Chương~\ref{chap:solutions} \\
 Y5 & So sánh điểm mạnh và điểm yếu; khoảng trống mà đề tài giải quyết & Chương~\ref{chap:solutions} \\
 Y6 & Các chiều phân biệt và ba mẫu ngữ cảnh bệnh viện; khung pháp lý Việt Nam & Chương~\ref{chap:solutions} \\
-Y7 & Yêu cầu chức năng và phi chức năng, kiến trúc năm tầng, hai kịch bản triển khai và cấu hình cho bối cảnh C, lựa chọn thành phần, quản lý dữ liệu và tính sẵn sàng cao; kiểm chứng sơ bộ & Chương~\ref{chap:architecture} \\
+Y7 & Yêu cầu chức năng và phi chức năng, kiến trúc năm tầng, hai kịch bản triển khai và cấu hình cho bối cảnh C, lựa chọn thành phần, quản lý dữ liệu và tính sẵn sàng cao & Chương~\ref{chap:architecture} \\
+   & Kết quả sơ khởi: nguyên mẫu và kiểm chứng sơ bộ các thành phần cốt lõi của kiến trúc & Chương~\ref{chap:results} \\
 \bottomrule
 \end{tabularx}
 \caption{Ánh xạ các yêu cầu của giai đoạn 1 vào nội dung báo cáo.}
@@ -179,9 +182,11 @@ về mọi nội dung được trình bày trong báo cáo này.
 \section{Cấu trúc báo cáo}
 \label{sec:structure}
 
-Chương~\ref{chap:theory} trình bày cơ sở lý thuyết về xuất huyết não, chẩn đoán hình ảnh, chuẩn DICOM và
-các chuẩn tích hợp với hệ thống thông tin bệnh viện. Chương~\ref{chap:methods} khảo sát các phương pháp
-phần mềm hỗ trợ chẩn đoán dựa trên hình ảnh và lựa chọn phương pháp cho nền tảng. Chương~\ref{chap:solutions} khảo sát các giải pháp phần
-mềm hiện có, các ngữ cảnh bệnh viện và khung pháp lý. Chương~\ref{chap:architecture} đề xuất kiến trúc cho
-từng ngữ cảnh và trình bày kết quả kiểm chứng sơ bộ. Chương~\ref{chap:conclusion} tổng kết các kết quả đạt được
-và trình bày kế hoạch thực hiện giai đoạn 2.
+Phần còn lại của báo cáo được tổ chức như sau. Chương~\ref{chap:theory} trình bày cơ sở lý thuyết về xuất huyết
+não, chẩn đoán hình ảnh, chuẩn DICOM và các chuẩn tích hợp với hệ thống thông tin bệnh viện.
+Chương~\ref{chap:methods} khảo sát các phương pháp phần mềm hỗ trợ chẩn đoán dựa trên hình ảnh và lựa chọn
+phương pháp cho nền tảng. Chương~\ref{chap:solutions} trình bày tổng quan tình hình nghiên cứu, bao gồm các giải
+pháp phần mềm hiện có, cùng các ngữ cảnh bệnh viện và khung pháp lý. Chương~\ref{chap:architecture} đề xuất
+kiến trúc phần mềm cho từng ngữ cảnh bệnh viện. Chương~\ref{chap:results} trình bày các kết quả sơ khởi thu được
+từ việc hiện thực và kiểm chứng các thành phần cốt lõi của kiến trúc. Chương~\ref{chap:conclusion} tổng kết các
+kết quả đạt được, các giới hạn và hướng phát triển của đề tài.

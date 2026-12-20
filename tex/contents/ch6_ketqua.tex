@@ -1,0 +1,225 @@
+\chapter{Kết quả sơ khởi}
+\label{chap:results}
+
+Chương 6 trình bày các kết quả sơ khởi của đề tài, thu được khi hiện thực và kiểm chứng các thành phần cốt lõi
+của kiến trúc đề xuất tại Chương~\ref{chap:architecture} trên một môi trường cục bộ. Mục~\ref{sec:poc} mô tả
+môi trường và phương pháp kiểm chứng. Mục~\ref{sec:poc-routing} trình bày nguyên mẫu tiếp nhận và định tuyến
+của Kịch bản 1, Mục~\ref{sec:poc-orchestrator} trình bày module điều phối AI, và Mục~\ref{sec:poc-monai} trình bày
+MONAI Label, kho nghiên cứu và registry. Mục~\ref{sec:poc-local} tổng hợp kết quả kiểm chứng chức năng của toàn
+hệ thống, và Mục~\ref{sec:slicer-screens} trình bày giao diện của module ICH Triage trên 3D Slicer.
+
+\section{Môi trường và phương pháp kiểm chứng}
+\label{sec:poc}
+
+Kiến trúc đã được kiểm chứng ở mức nguyên mẫu, trên một môi trường cục bộ duy nhất. Toàn bộ các thành
+phần được vận hành bằng Docker Compose trên một máy Linux theo cấu hình tại Bảng~\ref{tab:poc-env}; đề
+tài chưa triển khai hệ thống trên một môi trường nhiều máy chủ, cũng chưa triển khai tại cơ sở y tế, do
+đó chưa có kiểm chứng nào trong điều kiện lâm sàng. Việc kiểm chứng được thực hiện theo hai bước: bước
+thứ nhất kiểm chứng đường tiếp nhận và định tuyến với dữ liệu tổng hợp, bước thứ hai kiểm chứng module
+điều phối AI, MONAI Label, kho nghiên cứu và registry với bộ dữ liệu công khai CT-ICH
+ \cite{pap_hssayeni2020,ctich}, sau đó kiểm chứng chức năng của viewer và worklist
+(Mục~\ref{sec:poc-local}).
+
+Phần lớn các phép kiểm chứng sử dụng một dịch vụ suy luận mô phỏng, trả về chính mặt nạ tham chiếu của
+bộ dữ liệu CT-ICH. Dịch vụ này cho phép kiểm chứng đường đi của dữ liệu, hợp đồng giao tiếp, phép biến
+đổi hình học giữa DICOM và NIfTI, cùng hành vi của các thành phần khi có và khi không có tổn thương;
+dịch vụ này không cho biết chất lượng của mô hình, thời gian suy luận của một mô hình thật trên GPU, hay
+hành vi của hệ thống khi mô hình trả về kết quả sai.
+
+Mọi phép đo thời gian được thực hiện trên một máy, không có tải đồng thời, không bật TLS và không bao
+gồm thời gian suy luận của mô hình thật. Các giá trị thời gian vì vậy chỉ cho biết bậc độ lớn và không
+được sử dụng để kết luận về mục tiêu độ trễ tại Bảng~\ref{tab:latency}. Dữ liệu thử nghiệm là bộ dữ
+liệu công khai CT-ICH; môi trường kiểm chứng không chứa dữ liệu bệnh nhân thực.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.6cm} Y@{}}
+\toprule
+\textbf{Thành phần} & \textbf{Cấu hình} \\
+\midrule
+Phần cứng & Intel Core i5-1235U (12 luồng), 16~GB bộ nhớ, không có GPU \\
+PACS & dcm4chee-arc-light 5.35.2, OpenLDAP 2.6.15, PostgreSQL 17 \\
+Cổng trung gian và kho nghiên cứu & Orthanc (image \texttt{orthancteam/orthanc} 26.9.1) \\
+Kho đối tượng & SeaweedFS 4.47 \\
+Khối AI & MONAI Label 0.8.8, MONAI 1.6.2, PyTorch 2.15 trên CPU, Python 3.12 \\
+Dữ liệu & 75 ca của CT-ICH: 72 ca làm nhãn đã duyệt ban đầu và 3 ca đi qua luồng lâm sàng \\
+\bottomrule
+\end{tabularx}
+\caption{Môi trường cục bộ sử dụng cho các phép kiểm chứng.}
+\label{tab:poc-env}
+\end{table}
+
+\section{Nguyên mẫu tiếp nhận và định tuyến}
+\label{sec:poc-routing}
+
+Một nguyên mẫu đóng gói container đã được dựng để kiểm chứng các giả định quan trọng nhất
+của Kịch bản 1 với phần mềm mã nguồn mở thật: dcm4chee-arc-light 5.35.2 cùng OpenLDAP
+và PostgreSQL sử dụng các image chính thức của dự án, Orthanc làm cổng trung gian với một
+plugin Python cho bước khử định danh, SeaweedFS làm kho đối tượng, và một bộ chuyển tiếp
+mạng đóng vai tường lửa nội bộ, chỉ mở đúng hai cổng DICOM giữa PACS và cổng trung gian.
+Dữ liệu là một ca CT tổng hợp 63 hình ảnh trong ba chuỗi (33~MB), không chứa dữ liệu bệnh nhân
+thật. Toàn bộ chạy trên một máy với khoảng 1{,}7~GB bộ nhớ; mọi phép đo không có tải và
+không bật TLS, nên chỉ cho thấy bậc độ lớn.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}Y p{5.6cm}@{}}
+\toprule
+\textbf{Kiểm chứng} & \textbf{Kết quả} \\
+\midrule
+Máy chụp gửi thẳng tới PACS bằng C-STORE & Đạt; gửi 63 hình ảnh mất 2{,}5--4{,}8~s, ca chụp truy vấn được sau 0{,}4--1{,}6~s kể từ khi bắt đầu gửi \\
+Viewer truy xuất qua DICOMweb & Đạt; QIDO-RS trung vị 10--21~ms; tải một chuỗi 60 lát (31{,}5~MB) mất 0{,}08--0{,}25~s từ đĩa cục bộ và 0{,}46~s từ SeaweedFS \\
+Quy tắc xuất chỉ gửi chuỗi CT trục & Đạt; 60/63 hình ảnh được gửi, 7--9~s sau hình ảnh cuối cùng \\
+Cổng ngừng hoạt động thì PACS xếp hàng và thử lại & Đạt; tác vụ ở trạng thái chờ thử lại, ca được giao khoảng 25~s sau khi cổng hoạt động trở lại \\
+Ca cũ không bị đẩy tự động, nhưng xuất lại được theo yêu cầu & Đạt; xuất theo yêu cầu qua REST mất khoảng 1~s \\
+Tầng AI không truy cập được PACS & Đạt; mọi truy vấn từ phía cổng đều bị từ chối, kể cả khi giả mạo AE title của máy chụp \\
+Kết quả AI trở về PACS qua cổng bằng C-STORE tới AE chỉ cho phép lưu trữ & Đạt; 80--113~ms, ca kết quả truy vấn được trên PACS \\
+Khử định danh từ chối khi không chắc chắn & Đạt; ca còn tên bệnh nhân trong một thẻ văn bản bị chặn hoàn toàn \\
+Loại bỏ hình ảnh có nguy cơ chứa chữ trên điểm ảnh & Đạt; hình ảnh định vị, Secondary Capture và hình ảnh có \texttt{BurnedInAnnotation} bị loại (57/60 hình ảnh được giữ) \\
+Bản đã khử định danh phục vụ qua DICOMweb của cổng & Đạt; không còn giá trị định danh nào trong siêu dữ liệu \\
+PACS lưu file hình ảnh trên SeaweedFS & Đạt; không còn file nào trên đĩa cục bộ của PACS \\
+Cổng chạy active-active, sẵn sàng cao, chịu tải, xác thực & Chưa kiểm chứng; viewer 3D Slicer và OHIF được kiểm chứng tại Mục~\ref{sec:poc-local} \\
+\bottomrule
+\end{tabularx}
+\caption{Kết quả nguyên mẫu Kịch bản 1.}
+\label{tab:poc}
+\end{table}
+
+Nguyên mẫu cũng làm bộc lộ ba điểm cần xử lý khi triển khai thật. Thứ nhất, cổng trung gian cần một địa
+chỉ cố định, vì PACS giữ địa chỉ cũ trong bộ nhớ đệm một khoảng sau khi cổng khởi động lại; các khoảng
+thời gian mặc định của bộ lập lịch và của chu kỳ quét cũng phải được đặt tường minh để đạt mục tiêu độ
+trễ của tầng AI. Thứ hai, AE title chỉ là định danh, nên việc chặn truy cập dựa vào phân vùng mạng chứ
+không dựa vào AE title, và cần bổ sung DICOM TLS. Thứ ba, Orthanc không cung cấp bước ``khử định danh,
+kiểm tra, rồi giữ hoặc từ chối'', nên bước này do đề tài hiện thực; vì bản đã khử định danh nằm cùng một
+instance Orthanc với bản gốc, \texttt{hemorrhage\_dev} cần một quy tắc phân quyền chỉ cho thấy các bản
+đã đánh dấu.
+
+
+\section{Module điều phối AI}
+\label{sec:poc-orchestrator}
+
+Trên cơ sở nguyên mẫu nêu trên, các nhóm dịch vụ đã được tách thành những dự án Docker Compose vận hành đồng thời trên cùng một máy. Mỗi máy chủ tương ứng với một dự án Docker Compose: PACS dcm4chee kèm OpenLDAP;
+cổng trung gian Orthanc với chỉ mục trên PostgreSQL và file hình ảnh trên SeaweedFS; cơ sở dữ liệu; kho lưu trữ đối
+tượng; và vùng nghiên cứu. Môi trường được bổ sung một tập lệnh sinh các khoá và mật khẩu sử dụng chung cho mọi
+máy chủ mà không hiển thị giá trị, cùng một công cụ nạp các ca chụp NIfTI của bộ dữ liệu công khai CT-ICH
+ \cite{ctich} vào PACS dưới dạng chuỗi hình ảnh DICOM.
+
+Trong môi trường này, module điều phối AI được hiện thực thành một dịch vụ riêng, chạy cùng máy chủ với cổng trung gian.
+Module theo dõi nhật ký thay đổi của Orthanc và ghi mỗi chuỗi CT thành một tác vụ trong PostgreSQL, với khoá là
+Series Instance UID. Tác vụ sẵn sàng khi PACS thông báo chuỗi đã được gửi đủ (Instance Availability Notification)
+hoặc khi chuỗi ở trạng thái ổn định; module nhận tác vụ kèm thời hạn giữ, dựng thể tích NIfTI theo
+Mục~\ref{sec:nifti}, gửi tới dịch vụ suy luận, kiểm tra mặt nạ trả về có cùng lưới với thể tích đầu vào, dựng đối
+tượng DICOM SEG và SR bằng thư viện highdicom \cite{highdicom} và gửi về PACS qua cổng. Dịch vụ kết quả AI đọc trạng
+thái tác vụ trực tiếp từ bảng này. Để kiểm tra độc lập phép biến đổi hình học, một dịch vụ suy luận
+mô phỏng được sử dụng, trả về chính mặt nạ tham chiếu của CT-ICH; khi đó, lớp phủ hiển thị đúng vị trí trên
+viewer cho thấy phép chuyển đổi đúng theo cả hai chiều. Đối với ca 070 (39 lát cắt), mặt nạ có thể tích
+30{,}7~mL được hiển thị đúng tại phần trước của bán cầu trái; thời gian chuyển đổi DICOM sang NIfTI là 0{,}4~s và
+thời gian dựng và lưu đối tượng SEG là 0{,}4~s. Đối với ca 054 không có xuất huyết, hệ thống không tạo đối tượng
+SEG (Mục~\ref{sec:aicontract}), mà chỉ tạo SR ghi kết luận âm tính; nhờ SR này, viewer
+phân biệt trường hợp ``AI đã phân tích và không phát hiện tổn thương'' với trường hợp ``AI chưa phân tích''.
+
+\section{MONAI Label, kho nghiên cứu và registry}
+\label{sec:poc-monai}
+
+Nguyên mẫu thứ hai thay dịch vụ mô phỏng bằng ứng dụng MONAI Label của đề tài, vận hành thành hai máy chủ
+theo Bảng~\ref{tab:two-servers}, cùng một instance Orthanc làm kho nghiên cứu và một registry lưu trên hệ thống file, có bước
+phê duyệt. Mô hình thử nghiệm là một mạng U-Net 3D kích thước nhỏ, được huấn luyện trên CPU với 72 ca CT-ICH
+được nạp sẵn làm nhãn đã duyệt; ba ca 054, 070 và 078 được giữ lại để đi qua luồng lâm sàng.
+Bảng~\ref{tab:poc-monai} tổng hợp kết quả kiểm chứng.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}Y p{6.6cm}@{}}
+\toprule
+\textbf{Nội dung kiểm chứng} & \textbf{Kết quả} \\
+\midrule
+Thể tích NIfTI ở đầu vào, mặt nạ cùng lưới ở đầu ra & Đạt. Phép kiểm thử tự động về kích thước và ma trận affine; phép kiểm thử thất bại khi loại bỏ bước đảo ngược tiền xử lý. Thời gian suy luận 11--16~s mỗi ca trên CPU \\
+Module điều phối AI gửi yêu cầu tới MONAI và gửi SEG về PACS & Đạt một phần. Đối tượng SEG ghi nhận phiên bản mô hình; SEG nhiều phân đoạn chưa được kiểm chứng do nhãn của CT-ICH là nhị phân \\
+Khử định danh CT và mặt nạ bằng hàm băm có khoá & Đạt. Mã bệnh nhân được giả danh, UID có dạng \texttt{2.25.\ldots}, thuộc tính \texttt{PatientIdentityRemoved} được thiết lập; mặt nạ khớp với hình ảnh \\
+Chức năng Next Sample mở bản nháp; Submit tạo phiên bản mới & Đạt, kiểm chứng thông qua chính API mà extension sử dụng. Hai lần lưu trữ tạo hai đối tượng SEG riêng biệt, không ghi đè. Chưa kiểm chứng trên giao diện Slicer \\
+Huấn luyện chỉ trên nhãn đã duyệt & Đạt. Bộ dữ liệu của lần huấn luyện thứ hai bao gồm 73 ca, bao gồm bản đã duyệt và loại trừ bản chưa duyệt cùng các bản nháp \\
+Chỉ phiên bản đã phê duyệt phục vụ suy luận & Đạt. Phiên bản ứng viên không được sử dụng; sau khi phê duyệt v2, máy chủ đang vận hành chuyển từ v1 sang v2 mà không cần khởi động lại \\
+Máy chủ suy luận không lưu hình ảnh & Đạt. Số file trong vùng lưu tạm, kho dữ liệu và bộ đệm không đổi trước và sau khi xử lý ba ca \\
+Bộ đệm của máy chủ nghiên cứu chỉ là bản sao & Đạt. Sau khi xoá 1{,}9~GB bộ đệm trong lúc máy chủ đang vận hành, ca chụp vẫn được truy xuất lại bình thường \\
+Máy chủ gán nhãn truy xuất trực tiếp từ cổng trung gian (thiết kế ban đầu) & Không đạt. Người gán nhãn tải được hình ảnh CT còn định danh khi biết UID \\
+\bottomrule
+\end{tabularx}
+\caption{Kết quả kiểm chứng MONAI Label, kho nghiên cứu và registry trên môi trường cục bộ.}
+\label{tab:poc-monai}
+\end{table}
+
+Phép kiểm chứng làm thay đổi thiết kế là phép cuối cùng trong Bảng~\ref{tab:poc-monai}: MONAI Label truy
+xuất được bất kỳ chuỗi hình ảnh nào trên máy chủ DICOMweb mà nó được cấu hình, chỉ với điều kiện biết UID. Khi máy chủ đó là cổng trung
+gian, nơi lưu giữ cả bản còn định danh, ranh giới giữa vùng nghiên cứu và vùng lâm sàng chỉ còn phụ thuộc vào
+việc người dùng không biết UID. Thiết kế vì vậy đã được điều chỉnh: bản khử định danh được ghi sang một
+kho nghiên cứu riêng chỉ chứa dữ liệu đã khử định danh, và máy chủ nghiên cứu chỉ được cấu hình truy xuất
+máy chủ này. Vấn đề thứ tư của nguyên mẫu đầu tiên (cần quy tắc phân quyền để \texttt{hemorrhage\_dev} chỉ truy
+cập được các bản đã đánh dấu) được giải quyết bằng cấu trúc thay vì bằng cơ chế phân quyền.
+
+Nguyên mẫu không nhằm đánh giá chất lượng mô hình: mô hình huấn luyện trên CPU chỉ đạt hệ số Dice khoảng 0{,}01
+trên tập kiểm định và ước lượng 34{,}5~mL xuất huyết ở một ca không có xuất huyết. Bố trí hai phòng máy, cân bằng
+tải và chuyển đổi dự phòng chưa được kiểm chứng thực nghiệm.
+
+\section{Kiểm chứng chức năng trên môi trường cục bộ}
+\label{sec:poc-local}
+
+Môi trường cục bộ vận hành toàn bộ hệ thống trên một máy Linux bằng cùng các dự án Docker Compose nêu trên: PACS dcm4chee, cổng trung gian Orthanc cùng module điều phối AI, dịch vụ kết quả AI và dịch vụ AI mô phỏng, kho
+nghiên cứu, 3D Slicer 5.12.4 với module ICH Triage và OHIF 3.13.13 với extension ICH Triage; các ca CT-ICH được nạp vào PACS
+thay cho máy CT.
+Bảng~\ref{tab:poc-local} tổng hợp các lần kiểm chứng thực hiện ngày 03/12/2026, trừ phần viewer web được bổ sung sau và kiểm chứng ngày 12/12/2026. Do dịch vụ AI mô phỏng trả về
+chính mặt nạ tham chiếu của CT-ICH, các kết quả này kiểm chứng đường đi của dữ liệu và hành vi của các thành phần,
+không kiểm chứng chất lượng mô hình. Tương tự, các số đo thời gian trong môi trường này chỉ mang tính minh hoạ và
+không được sử dụng để kiểm chứng mục tiêu độ trễ tại Bảng~\ref{tab:latency}, vì chưa bao gồm thời gian suy luận của mô
+hình thật trên GPU.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}Y >{\raggedright\arraybackslash}p{8.0cm}@{}}
+\toprule
+\textbf{Nội dung kiểm chứng} & \textbf{Kết quả} \\
+\midrule
+Kết quả AI trên PACS (FR4) & Đạt. Ca 070 và 081 được kết luận dương tính (30{,}7 và 40{,}9~mL), ca 054 âm tính; SR (chuỗi 901) có trên PACS cho cả ba ca, SEG (chuỗi 900) được tạo cho hai ca dương tính \\
+Chuỗi đến khi module điều phối AI ngừng hoạt động & Đạt. Ca được lưu trong lúc module dừng vẫn được phân tích sau khi module hoạt động trở lại; worklist hiển thị ``AI tạm dừng'' khi mất tín hiệu duy trì kết nối \\
+Sắp xếp worklist (FR5) & Đạt. Module liệt kê các ca dương tính chưa xác nhận trước các ca còn lại \\
+Cảnh báo ca nguy kịch (FR5) & Đạt trong phép tự kiểm thử của module (14 phép kiểm thử) với dịch vụ kết quả AI giả lập: dải cảnh báo, thông báo trên thanh trạng thái và âm báo, mỗi ca một lần \\
+Mặt nạ ẩn và xác nhận đọc độc lập (FR6) & Đạt. Ca được mở trong 1{,}6~s với mặt nạ AI ở trạng thái ẩn; trước lần hiển thị mặt nạ đầu tiên của mỗi ca, module yêu cầu bác sĩ xác nhận một lần đã đọc độc lập ca chụp hay chưa \\
+Xác nhận, bác bỏ và hiệu chỉnh (FR6) & Đạt. Bản hiệu chỉnh được lưu vào PACS thành chuỗi 950 bằng STOW-RS và quyết định xác nhận được gửi tới dịch vụ kết quả AI; nút bác bỏ đặt tên theo kết luận của AI được kiểm tra trong phép tự kiểm thử \\
+Bản sao nghiên cứu (FR7, FR8) & Đạt. Với \texttt{RESEARCH\_SELECT} lựa chọn mọi ca, ca được ghi sang kho nghiên cứu ở dạng đã khử định danh (mã bệnh nhân giả danh, UID dạng \texttt{2.25.\ldots}); bản hiệu chỉnh chuỗi 950 được chuyển sang kho nghiên cứu ở trạng thái \texttt{unreviewed} \\
+Viewer web OHIF (FR5, FR6) & Đạt (12/12/2026): cột AI, mặt nạ trên bốn khung sau câu hỏi đọc độc lập, nội dung SR; xác nhận, tự cập nhật và cảnh báo thử với dịch vụ giả lập \\
+Đăng nhập, cờ tới HIS/RIS, máy chủ MONAI Label nghiên cứu, mô hình thật & Chưa kiểm chứng trong môi trường này \\
+\bottomrule
+\end{tabularx}
+\caption{Kết quả kiểm chứng chức năng trên môi trường cục bộ với dịch vụ AI mô phỏng.}
+\label{tab:poc-local}
+\end{table}
+
+\section{Giao diện module ICH Triage trên 3D Slicer}
+\label{sec:slicer-screens}
+
+Hình~\ref{fig:slicer-panel} và Hình~\ref{fig:slicer-overlay} là ảnh chụp màn hình của module ICH Triage (Mục~\ref{sec:slicer-monai}), chạy trên
+3D Slicer 5.12.4 với một ca chụp của bộ dữ liệu CT-ICH và mặt nạ tham chiếu của ca chụp đó; dịch vụ kết quả
+AI và PACS được thay bằng hai dịch vụ mô phỏng, nên các số liệu hiển thị là dữ liệu thử nghiệm.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.52\textwidth]{figures/fig_slicer_panel.png}
+\caption[Panel của module ICH Triage]{Panel của module ICH Triage. Worklist hiển thị trạng thái AI của từng
+ca chụp ở cột đầu tiên; ca chụp được phân loại nguy kịch đứng đầu danh sách trên nền màu đỏ, kèm thể tích
+ước lượng. Ba trường cấu hình ở phía trên là địa chỉ DICOMweb của PACS, địa chỉ dịch vụ kết quả AI và tên
+người đọc.}
+\label{fig:slicer-panel}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_slicer_overlay.png}
+\caption[Lớp phủ kết quả AI trên 3D Slicer]{Lớp phủ kết quả AI trên 3D Slicer, hiển thị sau khi bác sĩ trả
+lời câu hỏi xác nhận đã đọc độc lập ca chụp. Mặt nạ xuất huyết hiển thị đồng thời trên ba mặt cắt ngang,
+đứng ngang và đứng dọc, và được dựng thành bề mặt trong khung hiển thị ba chiều ở góc trên bên phải. Hình
+ảnh được hiển thị ở cửa sổ nhu mô não (độ rộng 80~HU, mức 40~HU).}
+\label{fig:slicer-overlay}
+\end{figure}

@@ -1,7 +1,8 @@
 \chapter{Giải pháp phần mềm hiện có và ngữ cảnh bệnh viện}
 \label{chap:solutions}
 
-Mục~\ref{sec:solutions} đáp ứng yêu cầu Y4, khảo sát các hệ thống PACS thương mại và mã nguồn mở, các viewer,
+Chương 4 trình bày tổng quan tình hình nghiên cứu, tức các giải pháp hiện có có thể thay thế hoặc bổ sung cho đề
+tài, cùng các ngữ cảnh bệnh viện và khung pháp lý mà kiến trúc phải đáp ứng. Mục~\ref{sec:solutions} đáp ứng yêu cầu Y4, khảo sát các hệ thống PACS thương mại và mã nguồn mở, các viewer,
 các thành phần mã nguồn mở chuyên biệt, các nền tảng hình ảnh y khoa trên đám mây, các phần mềm AI thương mại phát hiện
 xuất huyết não cùng bằng chứng đánh giá độc lập và hạn chế khi áp dụng tại Việt Nam, và bối cảnh trong
 nước. Mục~\ref{sec:solutions-analysis} đáp ứng yêu cầu Y5, phân tích điểm mạnh, điểm yếu
@@ -10,7 +11,7 @@ cấu trúc hệ thống bệnh viện Việt Nam, các chiều phân biệt và
 triển khai ở Chương~\ref{chap:architecture}. Mục~\ref{sec:legal} phân tích khung pháp lý về bảo vệ dữ liệu bệnh
 nhân tại Việt Nam và rút ra tám yêu cầu thiết kế L1--L8.
 
-\section{Khảo sát các giải pháp phần mềm hiện có}
+\section{Tổng quan tình hình nghiên cứu}
 \label{sec:solutions}
 
 \subsection{Các hệ thống PACS/VNA thương mại}
@@ -289,8 +290,8 @@ liệu trong hồ sơ cấp phép với các nghiên cứu sau triển khai.
 \textbf{Đánh giá sau triển khai hoặc độc lập} \\
 \midrule
 BriefCase ICH & 198 ca, 3 cơ sở: 93{,}6\% / 92{,}3\% \cite{aip_k180647} &
-3.605 ca liên tiếp: 92{,}3\% / 97{,}7\%, PPV 81{,}3\% \cite{aip_voter2021}; 2.011 ca: 88{,}7\% / 94{,}2\%,
-PPV 73{,}7\% \cite{aip_ginat2020}; 101.944 ca, 17 cơ sở: 82{,}2\% / 97{,}6\% \cite{aip_chavoshi2025} \\
+3.605 ca liên tiếp: 92{,}3\% / 97{,}7\%, PPV 81{,}3\% \cite{aip_voter2021};
+101.944 ca, 17 cơ sở: 82{,}2\% / 97{,}6\% \cite{aip_chavoshi2025} \\
 Rapid ICH & 336 ca: 89{,}9\% / 94{,}3\% \cite{aip_k193087} &
 844 ca cấp cứu, một trung tâm: 87{,}3\% / 74{,}0\%, PPV 21{,}3\% \cite{aip_antulov2026} \\
 Viz ICH & 261 ca, 2 cơ sở: 93\% / 90\% \cite{aip_k193658} &
@@ -357,8 +358,8 @@ Các sản phẩm nêu trên đã được kiểm chứng lâm sàng ở mức �
 91/2025/QH15, có hiệu lực từ ngày 01/01/2026, xác định việc sử dụng nền tảng đặt ngoài lãnh thổ
 Việt Nam để xử lý dữ liệu cá nhân thu thập tại Việt Nam là một hình thức chuyển dữ liệu xuyên biên
 giới, và yêu cầu bên chuyển lập hồ sơ đánh giá tác động gửi cơ quan chuyên trách trong vòng 60 ngày
-kể từ lần chuyển đầu tiên \cite{aip_pdpl2025}. Nghị định 356/2025/NĐ-CP xếp tình trạng sức khoẻ
-vào danh mục dữ liệu cá nhân nhạy cảm \cite{aip_decree356}. Trong khi đó, kiến trúc được mô tả
+kể từ lần chuyển đầu tiên \cite{pdpl2025}. Nghị định 356/2025/NĐ-CP xếp tình trạng sức khoẻ
+vào danh mục dữ liệu cá nhân nhạy cảm \cite{decree356}. Trong khi đó, kiến trúc được mô tả
 trong hồ sơ cấp phép của BriefCase và qER (chế độ đám mây) bao gồm bước khử định danh tại bệnh
 viện rồi tải hình ảnh lên máy chủ đám mây, còn Aidoc được cung cấp theo phương thức phần mềm dịch vụ (software as a service, SaaS) vận hành
 trên hạ tầng AWS \cite{aip_k180647,aip_k200921,aip_awsaidoc}. Do đó, bệnh viện sử dụng mô hình xử lý trên đám
@@ -680,7 +681,7 @@ cung cấp thông tin phục vụ chẩn đoán nhưng không được đưa ra 
 
 \textbf{Thông tư 13/2025/TT-BYT} hướng dẫn triển khai hồ sơ bệnh án điện tử
 (ban hành ngày 06/6/2025, có hiệu lực từ ngày 21/7/2025) thay thế Thông tư
-46/2018/TT-BYT \cite{tt13_2025,mohemr}. Thông tư đặt lộ trình bắt buộc: các bệnh
+46/2018/TT-BYT \cite{tt13_2025}. Thông tư đặt lộ trình bắt buộc: các bệnh
 viện phải triển khai chậm nhất ngày 30/9/2025, các cơ sở khám bệnh, chữa bệnh khác
 chậm nhất ngày 31/12/2026. Cơ sở phải có hạ tầng bao gồm máy chủ, thiết bị lưu trữ,
 giải pháp an toàn thông tin và phần mềm quản lý hồ sơ; hệ thống phải đáp ứng tiêu
