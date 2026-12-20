@@ -151,21 +151,30 @@ Phạm Nguyễn Gia Khang -- 2311464 & Cơ sở lý thuyết (Chương~\ref{chap
 \label{tab:roles}
 \end{table}
 
-\section{Vai trò của công cụ trí tuệ nhân tạo trong quá trình thực hiện}
+\section{Sử dụng công cụ trí tuệ nhân tạo}
 \label{sec:ai-assistance}
 
-Nhóm sử dụng các công cụ trí tuệ nhân tạo hội thoại trong quá trình thực hiện giai đoạn 1, ở ba
-nhóm công việc. Thứ nhất, thảo luận và phản biện phương án kiến trúc, trong đó công cụ đóng vai
-trò đặt câu hỏi về các giả định và nêu các phương án thay thế để nhóm cân nhắc. Thứ hai, tìm kiếm
-và tóm tắt tài liệu tham khảo, bao gồm tiêu chuẩn kỹ thuật, hồ sơ cấp phép thiết bị y tế và các
-nghiên cứu đánh giá sau triển khai. Thứ ba, phác thảo mã nguồn mẫu cho các nguyên mẫu kiểm chứng
-và sinh bản nháp của một số sơ đồ trong báo cáo.
+Mục này liệt kê các công việc mà nhóm đã sử dụng trợ lý trí tuệ nhân tạo (mô hình ngôn ngữ lớn) trong
+giai đoạn 1, theo mức độ sử dụng tăng dần. Các công cụ được sử dụng là Claude Code, Gemini, NotebookLM và
+GitHub Copilot.
 
-Mọi nội dung do công cụ tạo ra đều được nhóm kiểm tra trước khi đưa vào báo cáo hoặc vào mã nguồn.
-Cụ thể, mỗi trích dẫn được đối chiếu với tài liệu gốc để xác nhận nội dung và nguồn, mỗi đoạn mã
-được đọc và chạy thử trong môi trường cục bộ trước khi sử dụng, và các số liệu được kiểm tra lại
-tại nguồn công bố. Quyết định cuối cùng về kiến trúc, về lựa chọn thành phần và về nội dung báo
-cáo thuộc về nhóm thực hiện.
+\begin{enumerate}[leftmargin=1.2cm]
+\item \textbf{Công cụ phụ trợ (Claude Code).} Trợ lý viết các công cụ phục vụ việc biên soạn nhưng không tạo
+      ra kết quả của đề tài, bao gồm tập lệnh biên dịch sơ đồ và tập lệnh kiểm tra văn phong của báo cáo.
+\item \textbf{Tìm kiếm và sàng lọc tài liệu (Gemini, NotebookLM).} Gemini gợi ý nguồn tài liệu và hướng tìm
+      hiểu; NotebookLM tóm tắt và trả lời câu hỏi dựa trên các tài liệu do nhóm cung cấp. Nhóm đối chiếu
+      thông tin với tài liệu gốc và quyết định nội dung được đưa vào báo cáo.
+\item \textbf{Thảo luận phương án kiến trúc (Gemini, Claude Code).} Trợ lý đặt câu hỏi về các giả định và nêu
+      các phương án thay thế. Nhóm đánh giá các phương án và đưa ra quyết định cuối cùng.
+\item \textbf{Mã nguồn (GitHub Copilot, Claude Code).} Nhóm thiết kế các nguyên mẫu và viết mã nguồn với sự rà
+      soát và gợi ý của trợ lý; trợ lý cũng viết một phần mã nguồn và kiểm thử theo chỉ đạo của nhóm. Mọi thay
+      đổi chỉ được chấp nhận sau khi nhóm rà soát.
+\item \textbf{Biên soạn báo cáo (Claude Code).} Nhóm xác định nội dung, lập luận và kết luận; trợ lý hỗ trợ
+      soạn bản nháp và biên tập câu chữ theo yêu cầu. Nhóm chỉnh sửa và phê duyệt bản cuối cùng.
+\end{enumerate}
+
+Nhóm rà soát nội dung do trợ lý tạo ra trước khi đưa vào báo cáo hoặc mã nguồn, và chịu hoàn toàn trách nhiệm
+về mọi nội dung được trình bày trong báo cáo này.
 
 \section{Cấu trúc báo cáo}
 \label{sec:structure}
