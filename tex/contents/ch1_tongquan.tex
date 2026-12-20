@@ -52,7 +52,7 @@ phân tích của AI tới bác sĩ kịp thời và đúng vị trí làm việ
 vệ dữ liệu bệnh nhân, và cho phép mô hình được cải tiến liên tục dựa trên chính dữ liệu đã được bác sĩ
 và người gán nhãn hiệu chỉnh.
 
-\subsection{Mục tiêu của giai đoạn 1}
+\subsection{Mục tiêu của giai đoạn khảo sát và thiết kế}
 
 Đề tài được thực hiện trong hai giai đoạn: giai đoạn 1 khảo sát và thiết kế kiến trúc, giai đoạn 2 hiện thực
 và đánh giá. Giai đoạn 1, là nội dung của báo cáo này, bao gồm các yêu cầu sau:
@@ -93,7 +93,7 @@ Y4 & PACS thương mại và mã nguồn mở, viewer, thành phần AI (MONAI),
 Y5 & So sánh điểm mạnh và điểm yếu; khoảng trống mà đề tài giải quyết & Chương~\ref{chap:solutions} \\
 Y6 & Các chiều phân biệt và ba mẫu ngữ cảnh bệnh viện; khung pháp lý Việt Nam & Chương~\ref{chap:solutions} \\
 Y7 & Yêu cầu chức năng và phi chức năng, kiến trúc năm tầng, hai kịch bản triển khai và cấu hình cho bối cảnh C, lựa chọn thành phần, quản lý dữ liệu và tính sẵn sàng cao & Chương~\ref{chap:architecture} \\
-   & Kết quả sơ khởi: nguyên mẫu và kiểm chứng sơ bộ các thành phần cốt lõi của kiến trúc & Chương~\ref{chap:results} \\
+   & Kết quả ban đầu: nguyên mẫu và kiểm chứng sơ bộ các thành phần cốt lõi của kiến trúc & Chương~\ref{chap:results} \\
 \bottomrule
 \end{tabularx}
 \caption{Ánh xạ các yêu cầu của giai đoạn 1 vào nội dung báo cáo.}
@@ -115,7 +115,7 @@ CPU; do đó, chúng chứng minh tính đúng đắn của luồng dữ liệu 
 Việc xây dựng và đánh giá mô hình AI, cũng như triển khai thử nghiệm tại bệnh viện, thuộc phạm vi của
 giai đoạn 2.
 
-\section{Sản phẩm của giai đoạn 1}
+\section{Sản phẩm của giai đoạn khảo sát và thiết kế}
 \label{sec:deliverables}
 
 \begin{itemize}
@@ -157,8 +157,8 @@ Phạm Nguyễn Gia Khang -- 2311464 & Cơ sở lý thuyết (Chương~\ref{chap
 \section{Sử dụng công cụ trí tuệ nhân tạo}
 \label{sec:ai-assistance}
 
-Mục này liệt kê các công việc mà nhóm đã sử dụng trợ lý trí tuệ nhân tạo (mô hình ngôn ngữ lớn) trong
-giai đoạn 1, theo mức độ sử dụng tăng dần. Các công cụ được sử dụng là Claude Code, Gemini, NotebookLM và
+Mục này liệt kê các công việc trong giai đoạn 1 có sử dụng trợ lý trí tuệ nhân tạo (mô hình ngôn ngữ
+lớn), theo mức độ sử dụng tăng dần. Các công cụ được sử dụng là Claude Code, Gemini, NotebookLM và
 GitHub Copilot.
 
 \begin{enumerate}[leftmargin=1.2cm]
@@ -187,6 +187,6 @@ não, chẩn đoán hình ảnh, chuẩn DICOM và các chuẩn tích hợp vớ
 Chương~\ref{chap:methods} khảo sát các phương pháp phần mềm hỗ trợ chẩn đoán dựa trên hình ảnh và lựa chọn
 phương pháp cho nền tảng. Chương~\ref{chap:solutions} trình bày tổng quan tình hình nghiên cứu, bao gồm các giải
 pháp phần mềm hiện có, cùng các ngữ cảnh bệnh viện và khung pháp lý. Chương~\ref{chap:architecture} đề xuất
-kiến trúc phần mềm cho từng ngữ cảnh bệnh viện. Chương~\ref{chap:results} trình bày các kết quả sơ khởi thu được
+kiến trúc phần mềm cho từng ngữ cảnh bệnh viện. Chương~\ref{chap:results} trình bày các kết quả ban đầu thu được
 từ việc hiện thực và kiểm chứng các thành phần cốt lõi của kiến trúc. Chương~\ref{chap:conclusion} tổng kết các
 kết quả đạt được, các giới hạn và hướng phát triển của đề tài.
