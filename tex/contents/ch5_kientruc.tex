@@ -201,11 +201,11 @@ mô tả vai trò và các tương tác của thành phần theo từng phòng.
 \textbf{Thành phần} & \textbf{Phòng} & \textbf{Tầng} & \textbf{Hiện thực} \\
 \midrule
 Máy CT & Phòng chụp CT & Lâm sàng & Thiết bị sẵn có của bệnh viện \\
-Máy trạm đọc & Phòng đọc & Lâm sàng & 3D Slicer \cite{fedorov2012slicer} và module ICH Triage của đề tài; hoặc trình duyệt web mở OHIF Viewer \cite{ziegler2020ohif} kèm extension ICH Triage của đề tài, do máy chủ PACS phục vụ \\
+Máy trạm đọc & Phòng đọc & Lâm sàng & 3D Slicer và module ICH Triage của đề tài; hoặc trình duyệt web mở OHIF Viewer kèm extension ICH Triage của đề tài, do máy chủ PACS phục vụ \\
 Máy trạm gán nhãn & Phòng nghiên cứu & Nghiên cứu AI & 3D Slicer và extension MONAILabel \\
 PACS & Phòng máy A & Lâm sàng & dcm4chee-arc-light trên máy chủ ứng dụng WildFly \\
 Dịch vụ xác thực & Phòng máy A & Lâm sàng & Keycloak \\
-Cổng trung gian AI & Phòng máy A & Suy luận AI & Orthanc \cite{jodogne2018orthanc}, module điều phối AI và dịch vụ kết quả AI (Triage API, FastAPI) \\
+Cổng trung gian AI & Phòng máy A & Suy luận AI & Orthanc, module điều phối AI và dịch vụ kết quả AI (Triage API, FastAPI) \\
 Máy chủ suy luận & Phòng máy A & Suy luận AI & MONAI Label trên GPU, mô hình \texttt{hemorrhage\_\allowbreak approved} \\
 Kho nghiên cứu & Phòng máy A & Nghiên cứu AI & Orthanc, instance độc lập với instance của cổng \\
 Máy chủ nghiên cứu & Phòng máy A & Nghiên cứu AI & MONAI Label trên GPU chuyên dụng, mô hình \texttt{hemorrhage\_dev} \\
@@ -245,7 +245,7 @@ chụp một lần. Bác sĩ ghi nhận đánh giá qua module (mũi tên 8) the
 chỉnh. Bản hiệu chỉnh được tạo bằng Segment Editor và được lưu trữ vào PACS thành một chuỗi SEG mới bằng
 STOW-RS (mũi tên 10). Mặt nạ AI được truy xuất ở trạng thái ẩn và được hiển thị theo quy trình đọc tại Mục~\ref{sec:reading-flow}.
 
-\textbf{Viewer web.} Bác sĩ cũng có thể đọc ca chụp bằng trình duyệt qua OHIF Viewer \cite{ziegler2020ohif}, do máy
+\textbf{Viewer web.} Bác sĩ cũng có thể đọc ca chụp bằng trình duyệt qua OHIF Viewer, do máy
 chủ PACS phục vụ, kèm extension ICH Triage của đề tài; máy trạm khi đó không cần cài đặt phần mềm. Extension cung cấp
 cùng worklist thay thế, cảnh báo, quy trình đọc độc lập, nội dung báo cáo SR và việc ghi nhận xác nhận hoặc bác bỏ như
 module của 3D Slicer, và hiển thị ca chụp trên bốn khung: ba mặt cắt axial, coronal, sagittal và mô hình ba chiều
@@ -1443,7 +1443,7 @@ kiểm chứng sơ bộ (Chương~\ref{chap:results}).
 
 3D Slicer phiên bản 5.12 truy xuất PACS qua DICOMweb và DIMSE, hỗ trợ sẵn trong lõi việc hiển thị DICOM SEG
 và SR theo mẫu TID 1500, và cung cấp bộ công cụ Segment Editor cho phép bác sĩ hiệu chỉnh mặt nạ rồi lưu
-thành một đối tượng SEG mới \cite{fedorov2012slicer}. Các chức năng còn thiếu, bao gồm danh sách ưu tiên, cảnh
+thành một đối tượng SEG mới. Các chức năng còn thiếu, bao gồm danh sách ưu tiên, cảnh
 báo, trạng thái AI, xác nhận hoặc bác bỏ kết quả và đăng nhập một lần, được bổ sung bằng một module Python
 mang tên ICH Triage vận hành bên trong Slicer mà không cần biên dịch lại ứng dụng
 (Hình~\ref{fig:slicer-ws}). So với OHIF (Mục~\ref{sec:viewer-choice}), Slicer có ưu thế về xử lý hình ảnh và mặt nạ nhưng hạn chế hơn về triển

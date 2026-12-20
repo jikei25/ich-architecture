@@ -130,13 +130,13 @@ hàng đợi, xử lý theo lô hay cơ chế sẵn sàng cao của một máy c
 \subsection{Các nền tảng hình ảnh y khoa trên đám mây}
 \label{sec:cloud}
 
-Các nhà cung cấp đám mây lớn đều có dịch vụ quản lý hình ảnh y khoa: AWS HealthImaging
- \cite{awshealthimaging}, kho DICOM của Google Cloud Healthcare API
- \cite{gcphealthcare}, và dịch vụ DICOM của Azure Health Data Services, vốn phát
-triển từ dự án mã nguồn mở Medical Imaging Server for DICOM của Microsoft
- \cite{msdicom}. Cả ba đều cung cấp DICOMweb, tự mở rộng quy mô và tính phí theo
-dung lượng cùng lưu lượng. Các dịch vụ này thay thế tầng lưu trữ, không thay thế
-viewer hay quy trình đọc hình ảnh.
+Các nhà cung cấp đám mây lớn đều có dịch vụ quản lý hình ảnh y khoa: AWS HealthImaging,
+kho DICOM của Google Cloud Healthcare API, và dịch vụ DICOM của Azure Health Data
+Services, vốn phát triển từ dự án mã nguồn mở Medical Imaging Server for DICOM của
+Microsoft. Cả ba đều cung cấp giao diện DICOMweb và được vận hành theo mô
+hình dịch vụ quản lý, trong đó năng lực lưu trữ được mở rộng theo nhu cầu và chi
+phí phát sinh theo dung lượng cùng lưu lượng. Các dịch vụ này thay thế tầng lưu
+trữ, không thay thế viewer hay quy trình đọc hình ảnh.
 
 Bài viết của AWS về xây dựng PACS gốc đám mây \cite{awspacs2026} đi đến cùng một
 kết luận với đề tài, xuất phát từ hướng tiếp cận ngược lại. Kiến trúc được đề
@@ -243,7 +243,7 @@ FDA K200855 (2020); CE loại IIb \\
 Brainomix 360 Triage ICH (Brainomix, Anh) \cite{aip_k231195} &
 ICH, không phân nhóm; không bao gồm xuất huyết dưới nhện đơn thuần &
 Cờ ưu tiên mức ca chụp, gửi tới bác sĩ chuyên khoa qua ứng dụng di động và giao diện web &
-Máy chủ vật lý hoặc máy chủ ảo thông dụng &
+Máy chủ vật lý hoặc máy chủ ảo phổ thông, đặt trong mạng bệnh viện và sau tường lửa của bệnh viện &
 FDA K231195 (2023); CE loại IIa \\
 Annalise Enterprise CTB (Annalise.ai, Úc) \cite{aip_k223240} &
 ICH, bốn phân nhóm xuất huyết cấp &
@@ -316,9 +316,11 @@ cáo trước, và nhận định rằng một công cụ có kiểu sai sót kh
 khả năng tổng quát hoá, từ đó nêu nhu cầu chuẩn hoá thiết kế nghiên cứu để có thể so sánh kết
 quả giữa các cơ sở \cite{aip_voter2021}. Trên 4.946 ca tại
 18 bệnh viện (một trung tâm chính và 17 bệnh viện kết nối chẩn đoán từ xa), Kundisch và cộng sự ghi nhận các ca dương tính giả chủ yếu liên quan đến vôi
-hoá, xảo ảnh do cứng hoá chùm tia (beam hardening) và u nội sọ, trong khi gần một nửa số ca âm
-tính giả có xảo ảnh, dù mối liên quan này không có ý nghĩa thống kê; đồng thời phần mềm phát hiện thêm 29 ca ICH bị bỏ sót trong báo cáo,
-phần lớn ngoài giờ hành chính \cite{aip_kundisch2021}. Nghiên cứu có quy mô lớn nhất hiện có cho thấy độ
+hoá (39{,}3\%), xảo ảnh do cứng hoá chùm tia (beam hardening, 18{,}0\%) và u nội sọ (15{,}7\%). Xảo ảnh
+hiện diện ở 48{,}5\% số ca xuất huyết bị thuật toán bỏ sót, song nhóm tác giả không tìm thấy mối liên hệ
+có ý nghĩa thống kê giữa sự hiện diện của xảo ảnh và khả năng đọc sai, dù là của thuật toán hay của báo
+cáo. Phần mềm cũng phát hiện thêm 29 ca ICH bị bỏ sót trong báo cáo, trong đó 86{,}2\% rơi vào ngoài giờ
+hành chính \cite{aip_kundisch2021}. Nghiên cứu có quy mô lớn nhất hiện có cho thấy độ
 nhạy giảm rõ rệt với xuất huyết bán cấp (45{,}5\%), mạn tính (54{,}8\%) và tổn thương nhỏ không quá
 10\,mm (74{,}8\%) \cite{aip_chavoshi2025}. Ở mức tổng hợp, phân tích gộp của Agarwal và cộng sự
 cho độ nhạy và độ đặc hiệu gộp cùng bằng 0{,}90, nhưng 15 trong số 16 nghiên cứu được đánh giá là
@@ -411,7 +413,8 @@ minh hoạ bậc độ lớn của chi phí. Đối với bệnh viện tuyến 
 chế, chi phí phát sinh theo từng ca chụp trở thành một rào cản đối với việc triển khai.
 
 \paragraph{Tích hợp với PACS và HIS.} Mọi sản phẩm đều giả định hình ảnh được định tuyến tự động bằng
-DICOM từ máy CT hoặc PACS tới phần mềm, và kết quả được đưa ngược về worklist của PACS/RIS
+DICOM từ máy CT hoặc PACS tới phần mềm, và kết quả được trả về một kênh thông báo riêng, hoặc là
+worklist của PACS và RIS, hoặc là ứng dụng riêng của nhà cung cấp
  \cite{aip_k193658,aip_k223240}. Như Mục~\ref{sec:ai-evidence} đã trình bày, lợi ích về thời gian
 phụ thuộc vào khả năng sắp xếp lại worklist. Tại các bệnh viện chưa có PACS, PACS không hỗ trợ xuất DICOM hoặc không có worklist điện tử liên thông
 với HIS (Mục~\ref{sec:contexts}), giá trị của một phần mềm phân loại ưu tiên có xu hướng suy
@@ -660,10 +663,6 @@ nơi lưu trú của dữ liệu, phạm vi quyền truy cập và nội dung b�
 trong nhật ký truy vết. Ba yếu tố này thuộc về thiết kế nền tảng, nên một hệ thống đã xây
 dựng mà bỏ qua các ràng buộc pháp lý không thể được điều chỉnh để tuân thủ bằng cách bổ
 sung thành phần về sau.
-
-Về mức độ tin cậy của nguồn: Thông tư 13/2025/TT-BYT đã được đối chiếu toàn văn, còn nội dung của Luật Bảo
-vệ dữ liệu cá nhân và Luật An ninh mạng được tham khảo qua nguồn thứ cấp, do đó các kết luận rút ra từ hai
-luật này cần được rà soát lại với văn bản gốc trước khi triển khai thực tế.
 
 \subsection{Pháp luật chuyên ngành y tế}
 

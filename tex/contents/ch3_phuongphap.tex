@@ -68,13 +68,14 @@ phương thức dưới đây được trình bày theo mức độ gắn kết 
       mô hình tương ứng với loại ca chụp, quản lý phiên bản mô hình và phân phối kết quả tới nhiều hệ
       thống đích. So với phương thức (3), điểm khác biệt nằm ở chỗ một lớp trung gian duy nhất phục vụ
       đồng thời nhiều mô hình và nhiều nguồn dữ liệu, nên chi phí tích hợp được trả một lần thay vì lặp
-      lại theo từng mô hình. Leiner và cộng sự đề xuất một bản thiết kế hạ tầng loại này cho Trung tâm Y
+      lại theo từng mô hình. Leiner và cộng sự mô tả một hạ tầng loại này tại Trung tâm Y
       khoa Đại học Utrecht, với lập luận rằng mỗi mô hình AI hiện tại chỉ giải quyết một phạm vi hạn hẹp
       nên một bệnh viện sẽ phải vận hành đồng thời nhiều mô hình, và việc duy trì một ứng dụng độc lập cho
       từng mô hình vượt quá khả năng quản lý; nhóm tác giả xem việc chưa có một hạ tầng triển khai độc
       lập với nhà cung cấp là một rào cản quan trọng đối với việc đưa AI vào sử dụng lâm sàng
-      \cite{leiner2021vnai}. Tài liệu này là một bản thiết kế đề xuất, chưa phải báo cáo kết quả vận hành
-      trên dữ liệu lâm sàng.
+      \cite{leiner2021vnai}. Hạ tầng này đã được triển khai tại Utrecht và phục vụ một số thuật toán trong
+      quy trình lâm sàng, song tài liệu mô tả kiến trúc và nguyên tắc thiết kế chứ không báo cáo số liệu
+      định lượng về thông lượng hay độ trễ vận hành.
 \end{description}
 
 Hai hồ sơ tích hợp của IHE chuẩn hoá phương thức (3) và phương thức (4). Hồ sơ AI Workflow for Imaging (AIW-I) quy
@@ -266,13 +267,16 @@ người dùng dựa quá mức vào kết quả của hệ thống tự động
 sai~ \cite{goddard2012automationbias}. Thiên lệch này gây ra hai loại sai sót. Sai sót do chấp nhận xảy ra
 khi bác sĩ chấp nhận một vùng dương tính giả mà mô hình đánh dấu. Sai sót do bỏ qua xảy ra khi bác sĩ không
 tìm kiếm kỹ ngoài vùng mô hình đánh dấu, hoặc ở ca chụp mà mô hình kết luận âm tính, nên bỏ sót tổn thương
-mà mô hình không phát hiện. Kinh nghiệm không loại trừ được thiên lệch này: trong một thực nghiệm với 27
-bác sĩ đọc hình ảnh X-quang tuyến vú, khi hệ thống được giới thiệu là AI đề xuất sai phân loại BI-RADS, tỷ
+mà mô hình không phát hiện. Kinh nghiệm không loại trừ được thiên lệch này: trong một thực nghiệm trên
+phương thức chụp khác, với 27 bác sĩ đọc hình ảnh X-quang tuyến vú và các gợi ý sai được cài đặt có chủ
+đích, khi hệ thống được giới thiệu là AI đề xuất sai phân loại BI-RADS, tỷ
 lệ đánh giá đúng giảm từ 82{,}3\% xuống 45{,}5\% ở nhóm giàu kinh nghiệm và từ 79{,}7\% xuống 19{,}8\% ở
-nhóm ít kinh nghiệm~ \cite{dratsch2023automationbias}. Tổng quan hệ thống của Goddard và cộng sự ghi nhận
-rằng áp lực thời gian và khối lượng công việc làm thiên lệch tăng lên, còn việc nhấn mạnh trách nhiệm của
-người dùng giúp giảm thiên lệch~ \cite{goddard2012automationbias}; cả hai yếu tố đều hiện diện khi đọc ca
-chụp cấp cứu. Sai sót do chấp nhận cũng đã được đo trong điều kiện lâm sàng thực tế: trong nghiên cứu tiến
+nhóm ít kinh nghiệm~ \cite{dratsch2023automationbias}. Tổng quan hệ thống của Goddard và cộng sự khảo sát
+các yếu tố làm thay đổi mức độ thiên lệch: áp lực thời gian và khối lượng công việc có xu hướng đẩy người
+dùng dựa nhiều hơn vào hệ thống hỗ trợ, trong khi trách nhiệm đối với quyết định của chính mình làm giảm
+thiên lệch, và tác dụng này rõ nhất khi người dùng tự nhận thấy mình chịu trách nhiệm chứ không phải khi
+trách nhiệm được áp đặt từ bên ngoài~ \cite{goddard2012automationbias}. Cả hai yếu tố đều hiện diện khi
+đọc ca chụp cấp cứu. Sai sót do chấp nhận cũng đã được đo trong điều kiện lâm sàng thực tế: trong nghiên cứu tiến
 cứu nêu tại Mục~\ref{sec:selection}, khi bác sĩ được AI thông báo, độ đặc hiệu giảm từ 99{,}8\% xuống
 99{,}3\% ($p = 0{,}004$) trong khi độ nhạy gần như không đổi (98{,}6\% so với 98{,}9\%), tức là bác sĩ có
 xu hướng chấp nhận thêm các vùng dương tính giả mà mô hình đánh dấu~ \cite{savage2024ich}.
