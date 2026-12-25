@@ -1,0 +1,316 @@
+% !TEX program = xelatex
+% Slide bảo vệ Đồ án chuyên ngành. Biên dịch: latexmk -xelatex slides.tex
+% Ghi chú người nói nằm trong \note; bỏ dấu % ở dòng \setbeameroption để in kèm.
+\documentclass[aspectratio=169]{beamer}
+\input{theme}
+\graphicspath{{./}{../figures/}{../figures/diagrams/}}
+%\setbeameroption{show notes}
+\hypersetup{pdftitle={Nền tảng hỗ trợ chẩn đoán xuất huyết não},
+  pdfauthor={Lê Phan Khải Vinh, Nguyễn Khắc Khánh Huy, Phạm Nguyễn Gia Khang}}
+
+\begin{document}
+
+% ---------- 1 ----------
+{\setbeamertemplate{background canvas}{\includegraphics[width=\paperwidth,height=\paperheight]{images/bg-cover}}
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay,x=1\su,y=-1\su,shift={(current page.north west)},
+      every node/.style={align=center,inner sep=0pt}]
+    \node at (437,54) {\includegraphics[height=89\su]{images/vnu-hcm}};
+    \node at (563,46) {\includegraphics[height=62\su,trim=120bp 65bp 116bp 36bp,clip]{../BK}};
+    \node[text=steel,font=\fs{16}\bfseries] at (480,128) {ĐỒ ÁN CHUYÊN NGÀNH};
+    \node[text=navy,font={\fs[1.5]{29}\bfseries}] at (480,222) {Phát triển nền tảng phần mềm\\hỗ trợ chẩn đoán xuất huyết não\\từ dữ liệu hình ảnh y khoa};
+    \node[text=navy,font={\fs[1.5]{17}\bfseries}] at (480,356) {Lê Phan Khải Vinh – 2313914\\Nguyễn Khắc Khánh Huy – 2311186\\Phạm Nguyễn Gia Khang – 2311464};
+    \node[font=\fs{14}] at (480,427) {GVHD: PGS. TS. Thoại Nam, TS. Diệp Thanh Đăng, TS. Chung Thanh Minh};
+    \node[text=steel,font={\fs[1.45]{14}}] at (480,490) {ĐẠI HỌC QUỐC GIA THÀNH PHỐ HỒ CHÍ MINH\\
+      \bfseries TRƯỜNG ĐẠI HỌC BÁCH KHOA};
+  \end{tikzpicture}
+  \note{Chào hội đồng, giới thiệu nhóm và tên đề tài.}
+\end{frame}}
+
+% ---------- 2 ----------
+\begin{frame}[t]{Nội dung}
+  \begin{points}[1.45][22\su]\bfseries
+    \item Đặt vấn đề và mục tiêu
+    \item Cơ sở lý thuyết và phương pháp tích hợp AI
+    \item Giải pháp hiện có và ngữ cảnh bệnh viện
+    \item Kiến trúc đề xuất
+    \item Kiểm chứng sơ bộ
+    \item Kết luận và kế hoạch giai đoạn 2
+  \end{points}
+  \note{Lướt nhanh sáu phần, dành thời gian chính cho kiến trúc và kiểm chứng.}
+\end{frame}
+
+% ---------- 3 ----------
+\begin{frame}[t]{Đặt vấn đề}
+  \begin{points}
+    \item Xuất huyết não là bệnh lý cấp cứu: khoảng \textbf{một phần ba} bệnh nhân có khối máu tụ lan rộng trong những giờ đầu.
+    \item Chẩn đoán chủ yếu dựa trên \textbf{CT sọ não}, cần bác sĩ có kinh nghiệm và dễ sai sót khi quá tải hoặc ngoài giờ.
+    \item Học sâu đã phát hiện và phân đoạn được vùng xuất huyết, với độ nhạy và độ đặc hiệu gộp quanh mức 0,90.
+    \item Nhưng mô hình riêng lẻ chưa vận hành được trong bệnh viện: ca chụp phải tới được mô hình, kết quả về đúng nơi bác sĩ đọc.
+  \end{points}
+  \vskip22\su
+  \takeaway{Đề tài tập trung vào nền tảng phần mềm đưa AI\\vào quy trình đọc ảnh.}
+  \note{Số liệu một phần ba lấy từ Brott và cộng sự (1997), trích trong Chương 1 của báo cáo. Nhấn mạnh trọng tâm là nền tảng, không phải mô hình.}
+\end{frame}
+
+% ---------- 4 ----------
+\begin{frame}[t]{Mục tiêu và phạm vi}
+  \card{129}{Giai đoạn 1: Đồ án chuyên ngành}{Khảo sát bệnh học, phương pháp, giải pháp hiện có và ngữ cảnh bệnh viện; đề xuất kiến trúc; kiểm chứng sơ bộ.}\hfill
+  \card{129}{Giai đoạn 2: Đồ án tốt nghiệp}{Hiện thực phần mềm và phương pháp dự đoán, dựng kịch bản đánh giá, đánh giá thực nghiệm, cải tiến.}
+  \vskip16\su
+  \lead{Phạm vi của giai đoạn 1:}
+  \begin{points}
+    \item Dữ liệu: CT sọ não không tiêm thuốc cản quang.
+    \item AI nâng mức ưu tiên của ca nghi xuất huyết và hiển thị vùng nghi ngờ; \textbf{không đưa ra kết luận chẩn đoán}.
+    \item Nguyên mẫu chạy trên bộ dữ liệu công khai CT-ICH, chưa đánh giá chất lượng mô hình.
+  \end{points}
+  \note{Bài trình bày này thuộc giai đoạn 1. Bảy yêu cầu Y1 đến Y7 nằm ở Chương 1 của báo cáo.}
+\end{frame}
+
+% ---------- 5 ----------
+\begin{frame}[t]{Các phân nhóm xuất huyết não}
+  \begin{slidetable}{X[189]X[201]X[459]}
+    Phân nhóm & Vị trí & Đặc điểm trên CT \\
+    Trong nhu mô (IPH) & Trong mô não & Khối tăng đậm độ dạng tròn, thường kèm phù nề \\
+    Não thất (IVH) & Hệ thống não thất & Máu lắng đọng theo tư thế, thường lan từ IPH \\
+    Dưới nhện (SAH) & Khoang dưới nhện & Dải mỏng dọc các rãnh vỏ não; bị bỏ sót nhiều nhất \\
+    Dưới màng cứng (SDH) & Giữa màng cứng và màng nhện & Khối hình liềm, vượt qua đường khớp sọ \\
+    Ngoài màng cứng (EDH) & Giữa xương sọ và màng cứng & Khối hình thấu kính, không vượt qua đường khớp sọ \\
+  \end{slidetable}
+  \vskip16\su
+  \takeaway{Hướng xử trí khác nhau theo phân nhóm, nên ảnh\\DICOM gốc phải được bảo toàn.}
+  \note{EDH lớn cần phẫu thuật khẩn, SDH mạn tính nhỏ có thể điều trị bảo tồn. Bác sĩ cần đổi cửa sổ hiển thị nên phải giữ dữ liệu điểm ảnh gốc.}
+\end{frame}
+
+% ---------- 6 ----------
+\begin{frame}[t]{Phương thức tích hợp AI}
+  \begin{slidetable}{X[255]X[177]X[177]X[240]}
+    Phương thức & Tác động tới quy trình đọc & Phụ thuộc nhà cung cấp & Hạn chế chính \\
+    Ứng dụng độc lập & Thấp & Thấp & Bác sĩ phải rời quy trình đọc ảnh \\
+    Tích hợp trong sản phẩm của hãng & Cao & Cao & Khó bổ sung hoặc thay mô hình \\
+    \SetRow{bg=pale,fg=navy} \textbf{Định tuyến DICOM tới máy chủ AI (được chọn)} & Cao, nếu kết quả trả về PACS & Thấp & Tự quản lý mô hình, phiên bản và giám sát \\
+    Nền tảng điều phối AI & Cao & Thấp đến trung bình & Chi phí xây dựng hoặc cấp phép \\
+  \end{slidetable}
+  \vskip18\su
+  \takeaway{Không phải thay đổi PACS hay máy chụp,\\và kết quả theo chuẩn mở.}
+  \note{Năm tiêu chí lựa chọn: nằm trong quy trình đọc, độ trễ dưới 3 phút, chuẩn mở, kiểm soát dữ liệu, khả năng cải tiến.}
+\end{frame}
+
+% ---------- 7 ----------
+\begin{frame}[t]{Phương pháp được lựa chọn}
+  \begin{slidetable}[20]{X[212]X[638]}
+    Khía cạnh & Lựa chọn của đề tài \\
+    Tích hợp & PACS gửi bản sao ca chụp qua \textbf{cổng trung gian AI} \\
+    Đầu ra & \textbf{Mặt nạ phân đoạn} lưu dạng DICOM SEG; thể tích và kết luận lưu dạng DICOM SR \\
+    Trình bày & Sắp xếp lại worklist theo cờ ưu tiên; lớp phủ bật, tắt được \\
+    Nơi suy luận & Tại bệnh viện (Kịch bản 1) hoặc GPU bên ngoài (Kịch bản 2) \\
+    Cải tiến mô hình & Bác sĩ và người gán nhãn hiệu chỉnh, huấn luyện lại với \textbf{MONAI~Label} \\
+  \end{slidetable}
+  \vskip20\su
+  \takeaway{Mục tiêu: có kết quả trong vòng 3 phút\\từ hình ảnh cuối cùng của chuỗi.}
+  \note{Mốc 3 phút là mục tiêu thiết kế, chưa được kiểm chứng với mô hình thật trên GPU.}
+\end{frame}
+
+% ---------- 8 ----------
+\begin{frame}[t]{Giải pháp hiện có và khoảng trống}
+  \card{122}{PACS và viewer thương mại}{Hoàn thiện, nhưng chi phí cao, phụ thuộc nhà cung cấp và khó tuỳ chỉnh.}\hfill
+  \card{122}{Phần mềm mã nguồn mở}{dcm4chee, Orthanc, OHIF, 3D Slicer: linh hoạt, nhưng cần nhân lực vận hành.}
+  \vskip8\su
+  \card{122}{AI thương mại}{Aidoc, RapidAI, Viz.ai, Qure.ai: đã được FDA cấp phép, phần lớn chỉ trả cờ ưu tiên mức ca chụp.}\hfill
+  \card{122}{Bằng chứng sau triển khai}{BriefCase ICH: độ nhạy 93,6\% trong hồ sơ cấp phép, 82,2\% trên 101.944 ca tại 17 cơ sở.}
+  \vskip8\su
+  {\color{navy}\lead{Khoảng trống đề tài giải quyết:}}
+  \begin{points}[1.3][3\su]
+    \item Dữ liệu định danh không rời khỏi bệnh viện.
+    \item Bác sĩ kiểm tra và hiệu chỉnh được mặt nạ của AI.
+    \item Mô hình được huấn luyện lại trên dữ liệu của chính bệnh viện.
+  \end{points}
+  \note{Số liệu BriefCase: hồ sơ FDA K180647 và nghiên cứu của Chavoshi và cộng sự (2025). Các sản phẩm thương mại có bằng chứng lâm sàng, nền tảng của đề tài thì chưa.}
+\end{frame}
+
+% ---------- 9 ----------
+\begin{frame}[t]{Ba ngữ cảnh bệnh viện}
+  \begin{slidetable}{X[207]X[255]X[195]X[193]}
+    & A: Trung ương & B: Tuyến tỉnh & C: Tuyến huyện \\
+    PACS & Hoàn thiện, DICOMweb & Có, mức độ khác nhau & Thường không có \\
+    GPU & Có & Có thể có & Không \\
+    Kết nối mạng & Ổn định, tốc độ cao & Trung bình & Không liên tục \\
+    Nhân sự CNTT & Phòng ban chuyên trách & 1–2 người đa năng & Không có tại chỗ \\
+    Bác sĩ CĐHA & Tại chỗ, 24/7 & Giờ hành chính & Không có hoặc luân phiên \\
+    CT sọ não mỗi ngày & Trên 50 & 10–50 & Dưới 10 \\
+  \end{slidetable}
+  \vskip14\su
+  \takeaway{Đối tượng áp dụng chính là tuyến tỉnh,\\nơi thiếu bác sĩ đọc ngoài giờ.}
+  \vskip6\su
+  \remark[14]{Các giá trị định lượng là giả định của đề tài, cần khảo sát tại từng bệnh viện.}
+  \note{CĐHA là chẩn đoán hình ảnh. Khung pháp lý Việt Nam bổ sung tám yêu cầu thiết kế L1 đến L8, như nơi lưu trú, tối thiểu hoá dữ liệu và truy vết.}
+\end{frame}
+
+% ---------- 10 ----------
+\begin{frame}[t]{Nguyên tắc thiết kế}
+  \card[18]{124}{P1. Luồng lâm sàng không phụ thuộc AI}{AI ngừng hoạt động thì bác sĩ vẫn đọc ảnh bình thường.}\hfill
+  \card[18]{124}{P2. Một lõi, nhiều cấu hình}{Hai kịch bản dùng chung thành phần, chỉ khác ở điểm biến thiên.}
+  \vskip10\su
+  \card[18]{124}{P3. Đẩy dữ liệu, không cho truy xuất}{Tầng AI chỉ thấy những gì PACS chủ động gửi sang.}\hfill
+  \card[18]{124}{P4. Hỗ trợ, không thay thế bác sĩ}{AI chỉ nâng ưu tiên; kết luận do bác sĩ ký.}
+  \vskip10\su
+  \card[18]{124}{P5. Không làm mất dữ liệu đã nhận}{Ca chụp PACS đã xác nhận tiếp nhận phải được giữ an toàn.}\hfill
+  \card[18]{124}{P6. Tách lâm sàng và nghiên cứu}{Vùng nghiên cứu chỉ giữ dữ liệu đã khử định danh.}\par
+  \note{Ba nguyên tắc nên nói kỹ: P1, P3 và P6.}
+\end{frame}
+
+% ---------- 11 ----------
+\begin{frame}[t]{Đường đi của một ca chụp}
+  \begin{tikzpicture}[remember picture,overlay,x=1\su,y=-1\su,shift={(current page.north west)},
+      box/.style={draw=navy,fill=white,line width=1.3\su,align=center,text=body,font=\fs{14},inner sep=4\su,minimum height=73\su},
+      ai/.style={box,fill=pale,minimum height=83\su},
+      flow/.style={draw=body,line width=1.6\su,-{Triangle[length=4.3pt,width=3.8pt]}},
+      lbl/.style={align=center,inner sep=2\su}]
+    \node[box,minimum width=148\su] (ct) at (129,151) {\boxtext{Máy CT}{Phòng chụp}};
+    \node[box,minimum width=168\su] (pacs) at (379,151) {\boxtext{PACS}{dcm4chee}};
+    \node[box,minimum width=158\su] (ws) at (824,151) {\boxtext{Máy trạm đọc}{3D Slicer}};
+    \node[ai,minimum width=168\su] (gw) at (379,326) {\boxtext{Cổng trung gian}{Orthanc và module\\\fs{14}điều phối AI}};
+    \node[ai,minimum width=168\su] (inf) at (669,326) {\boxtext{Máy chủ suy luận}{MONAI Label trên GPU}};
+    \draw[flow] (ct) -- node[lbl,above] {\fs{14}C-STORE} (pacs);
+    \draw[flow] (pacs) -- node[lbl,above] {\fs{14}Đọc ảnh, không đi qua AI} (ws);
+    \draw[flow] (345,188) -- node[lbl,left] {\fs{14}Bản sao CT} (345,284);
+    \draw[flow] (413,284) -- node[lbl,right] {\fs{14}SEG và SR} (413,188);
+    \draw[flow] (463,311) -- node[lbl,above] {\fs{14}Thể tích NIfTI} (585,311);
+    \draw[flow] (585,343) -- node[lbl,below] {\fs{14}Mặt nạ} (463,343);
+    \draw[flow] (gw.south) -- (379,410) -- node[lbl,below] {\fs{14}Thông báo kết quả và mức ưu tiên} (824,410) -- (ws.south);
+    \node[text=navy,inner sep=0pt] at (480,470) {\fs{23}\bfseries AI chỉ nhận bản sao sau khi ca chụp đã lưu an toàn trong PACS.};
+  \end{tikzpicture}
+  \note{Đi theo mũi tên từ trái sang phải. Đường phía trên là đường bác sĩ phải chờ, không có thành phần AI nào. Đường phía dưới chạy nền.}
+\end{frame}
+
+% ---------- 12 ----------
+\begin{frame}[t]{Kiến trúc tổng thể: Kịch bản 1}
+  \figonwhite{725}{fig_arch_s1}
+  \vskip8\su
+  \remark{Viền xanh: đóng góp của đề tài.}
+  \note{Sơ đồ đầy đủ từ báo cáo. Chỉ ra ba nhóm: lâm sàng (nền trắng), suy luận AI (xám nhạt), nghiên cứu AI (xám đậm).}
+\end{frame}
+
+% ---------- 13 ----------
+\begin{frame}[t]{Hai kịch bản triển khai}
+  \begin{slidetable}{X[231]X[279]X[339]}
+    Điểm khác biệt & Kịch bản 1: GPU nội bộ & Kịch bản 2: GPU bên ngoài \\
+    Phù hợp với & Ngữ cảnh A và một phần B & Bệnh viện thuê GPU hoặc có cơ sở thứ hai \\
+    Dữ liệu rời bệnh viện khi suy luận & Không & Một tensor đã khử định danh và mã hoá \\
+    Bảo vệ đường truyền & Mạng nội bộ phân vùng & Kênh chuyên dụng, TLS hai chiều \\
+    Khi mất GPU & Tác vụ chờ, ca được đọc theo thứ tự thường & Máy suy luận dự phòng (tuỳ chọn), hoặc tác vụ chờ \\
+    Máy chủ nghiên cứu & Trong bệnh viện & Cơ sở bên ngoài, chỉ nhận dữ liệu đã khử định danh \\
+  \end{slidetable}
+  \vskip12\su
+  \takeaway{Đổi kịch bản chỉ thay đổi cổng trung gian;\\PACS và viewer giữ nguyên.}
+  \vskip5\su
+  \remark[14]{Ngữ cảnh C dùng một cấu hình tối giản riêng, hiện ở mức thiết kế.}
+  \note{Nhắc lại nguyên tắc P2.}
+\end{frame}
+
+% ---------- 14 ----------
+\begin{frame}[t]{Quy trình đọc của bác sĩ}
+  \figonwhite{820}{fig_reading_flow}
+  \vskip14\su
+  \takeaway{Bác sĩ đọc độc lập trước, rồi dùng AI như ý kiến\\của người đọc thứ hai.}
+  \note{Mục đích là hạn chế thiên lệch tự động hoá. Câu trả lời không chặn việc hiển thị vì ca cấp cứu có thể cần xem ngay.}
+\end{frame}
+
+% ---------- 15 ----------
+\begin{frame}[t]{Kịch bản demo}
+  \SetTblrInner{rows={ht=30\su}}
+  \begin{slidetable}[20]{X[212]X[638]}
+    Bước & Thao tác và kết quả \\
+    1. Nạp ca chụp & Đưa ca 070 (có xuất huyết) và 054 (không có) vào PACS \\
+    2. Chờ AI & Kết quả AI được ghi về PACS sau khoảng 20–30 giây \\
+    3. Mở worklist & Ca 070 được xếp lên trước ca 054 \\
+    4. Đọc ca 070 & Mặt nạ AI ẩn; module hỏi đã đọc độc lập chưa rồi mới hiện \\
+    5. Xác nhận & Hiệu chỉnh mặt nạ, lưu về PACS rồi bấm xác nhận \\
+  \end{slidetable}
+  \vskip26\su
+  \takeaway{AI trong demo là dịch vụ mô phỏng, trả về mặt nạ\\có sẵn của CT-ICH.}
+  \note{Nói rõ AI là dịch vụ mô phỏng trước khi bắt đầu. Khởi động hệ thống và nạp sẵn một ca trước giờ bảo vệ. Nếu còn thời gian, tạm dừng AI để cho thấy bác sĩ vẫn mở ca bình thường. Nếu demo lỗi, dùng ảnh ở slide sau.}
+\end{frame}
+
+% ---------- 16 ----------
+\begin{frame}[t]{Demo: Module ICH Triage trên 3D Slicer}
+  \figonwhite{790}{fig_slicer_overlay}
+  \vskip8\su
+  \remark{\textbf{Hình:} Lớp phủ kết quả AI trên ca thử nghiệm, với worklist hiển thị mức ưu tiên và thể tích.}
+  \note{Có thể thay slide này bằng demo trực tiếp. Mặt nạ trong hình không phản ánh chất lượng mô hình.}
+\end{frame}
+
+% ---------- 17 ----------
+\begin{frame}[t]{Vòng cải tiến mô hình}
+  \figonwhite{800}{fig_lifecycle}
+  \vskip14\su
+  \takeaway{Chỉ nhãn đã duyệt được huấn luyện,\\chỉ mô hình đã phê duyệt được suy luận.}
+  \note{Mọi dữ liệu vào vùng này đã khử định danh tại cổng trung gian bằng hàm băm có khoá.}
+\end{frame}
+
+% ---------- 18 ----------
+\begin{frame}[t]{Kết quả kiểm chứng sơ bộ}
+  \begin{slidetable}{X[471]X[105]X[273]}
+    Nội dung kiểm chứng & Kết quả & Chi tiết \\
+    PACS chuyển chuỗi CT sang cổng trung gian & Đạt & 7–9 giây \\
+    Kết quả AI được ghi về PACS & Đạt & 80–113 ms \\
+    Tầng AI không truy cập được PACS & Đạt & Mọi truy vấn bị từ chối \\
+    Worklist xếp ca dương tính chưa xác nhận lên trước & Đạt & Kiểm trên ca CT-ICH \\
+    Khử định danh CT và mặt nạ & Đạt & Mặt nạ vẫn khớp hình ảnh \\
+    Đổi mô hình đã phê duyệt, không khởi động lại & Đạt & v1 sang v2 \\
+    SEG nhiều phân đoạn & Chưa & Nhãn CT-ICH là nhị phân \\
+  \end{slidetable}
+  \vskip14\su
+  \remark[18]{Đo trên một máy, không tải, không GPU: chỉ cho thấy bậc độ lớn. Phần lớn phép kiểm chứng dùng dịch vụ AI mô phỏng.}
+  \note{Các số đo lấy từ Chương 6, Kết quả ban đầu. Không dùng chúng để kết luận về mục tiêu 3 phút.}
+\end{frame}
+
+% ---------- 19 ----------
+\begin{frame}[t]{Phát hiện và giới hạn}
+  \lead{Kiểm chứng làm thay đổi thiết kế:}
+  \begin{points}[1.28][3\su]
+    \item Ban đầu, máy chủ gán nhãn đọc trực tiếp từ cổng trung gian, nên tải được CT còn định danh khi biết UID.
+    \item Thiết kế mới tách \textbf{kho nghiên cứu riêng}, chỉ chứa dữ liệu đã khử định danh.
+  \end{points}
+  \vskip8\su
+  \lead{Giới hạn hiện tại:}
+  \begin{points}[1.28][3\su]
+    \item Mô hình thử nghiệm nhỏ, huấn luyện trên CPU, hệ số Dice khoảng 0,01: chỉ chứng minh luồng dữ liệu.
+    \item Sẵn sàng cao, hai phòng máy và cấu hình cho ngữ cảnh C mới ở mức thiết kế.
+    \item Chưa có đăng nhập Keycloak, chưa gửi cờ ưu tiên tới HIS/RIS.
+    \item Chưa triển khai thử nghiệm tại bệnh viện.
+  \end{points}
+  \note{Nói thẳng về Dice 0,01 trước khi hội đồng hỏi: mô hình này chỉ để thử luồng dữ liệu, việc huấn luyện mô hình thuộc giai đoạn 2.}
+\end{frame}
+
+% ---------- 20 ----------
+\begin{frame}[t]{Kế hoạch giai đoạn 2}
+  \begin{slidetable}{X[105]X[525]X[219]}
+    Tuần & Nội dung & Sản phẩm \\
+    1–3 & Module điều phối AI; SEG nhiều phân đoạn và SR & Luồng AI chạy trên nhiều nút cổng \\
+    2–8 & Cùng nhóm AI huấn luyện mô hình theo phân nhóm & MONAI bundle \\
+    4–7 & Module ICH Triage, đăng nhập OIDC & Module Slicer, cấu hình xác thực \\
+    8–10 & Mở rộng staging nhiều nút, kịch bản sự cố & Môi trường đánh giá \\
+    11–12 & Đánh giá thực nghiệm: Dice, độ trễ, RPO, RTO & Số liệu đánh giá \\
+    13–14 & Phân tích kết quả, đề xuất cải tiến & Chương phân tích \\
+    15 & Hoàn thiện báo cáo, chuẩn bị bảo vệ & Báo cáo tốt nghiệp \\
+  \end{slidetable}
+  \vskip18\su
+  \takeaway{Rủi ro lớn nhất: tiếp cận một cơ sở y tế để thử nghiệm.}
+  \note{Nếu không thu xếp được bệnh viện, kế hoạch đánh giá vẫn thực hiện được trên dữ liệu công khai.}
+\end{frame}
+
+% ---------- 21 ----------
+\begin{frame}[t]{Kết luận}
+  \begin{points}[1.5][6\su]
+    \item Khảo sát bệnh học, phương pháp tích hợp AI, giải pháp hiện có, ba ngữ cảnh bệnh viện và khung pháp lý Việt Nam.
+    \item Đề xuất kiến trúc năm tầng dùng chung, với \textbf{hai kịch bản} theo vị trí GPU và một cấu hình tối giản.
+    \item Kiểm chứng trên CT-ICH: ca chụp đi trọn vòng từ PACS tới AI và trở về PACS, mặt nạ hiển thị \textbf{đúng vị trí}.
+    \item Giai đoạn 2: hoàn thiện phần mềm, tích hợp mô hình thật và đánh giá thực nghiệm.
+  \end{points}
+  \vskip26\su
+  {\centering\fs{28}\bfseries\color{navy}Cảm ơn quý thầy cô đã lắng nghe!\par}
+  \note{Kết thúc và mời hội đồng đặt câu hỏi.}
+\end{frame}
+
+\end{document}
