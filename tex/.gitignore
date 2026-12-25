@@ -10,3 +10,6 @@
 *.synctex.gz
 *.toc
 *.xdv
+*.nav
+*.snm
+*.vrb

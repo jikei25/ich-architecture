@@ -1,0 +1,60 @@
+% Giao diện của bộ slide. Kích thước tính theo \su: khung 960 x 540 \su, cỡ chữ \fs{24} là 24 pt trên khung đó.
+\usepackage{fontspec}
+\setsansfont{Montserrat}[Extension=.otf,UprightFont=*-Regular,BoldFont=*-Bold,
+  ItalicFont=*-Italic,BoldItalicFont=*-BoldItalic]
+\usepackage{tabularray}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage{etoolbox}
+
+\AtBeginDocument{\frenchspacing}
+\newlength{\su}\setlength{\su}{\dimexpr\paperwidth/960\relax}
+\NewDocumentCommand{\fs}{O{1.25}m}{\fontsize{#2\su}{\dimexpr#1\dimexpr#2\su\relax\relax}\selectfont}
+
+\definecolor{navy}{HTML}{1F4E79}
+\definecolor{steel}{HTML}{2E75B6}
+\definecolor{body}{HTML}{595959}
+\definecolor{grid}{HTML}{B8CCDF}
+\definecolor{pale}{HTML}{DCE9F6}
+
+\setbeamertemplate{navigation symbols}{}
+\setbeamersize{text margin left=55\su,text margin right=55\su}
+\setbeamercolor{normal text}{fg=body}
+\setbeamercolor{structure}{fg=navy}
+\setbeamertemplate{background canvas}{\includegraphics[width=\paperwidth,height=\paperheight]{images/bg-content}}
+\setbeamertemplate{frametitle}{%
+  \vskip24\su\centering{\fs{32}\bfseries\color{navy}\insertframetitle\par}\vskip-2\su}
+\setbeamertemplate{footline}{\hfill{\fs{14}\color{body}\insertframenumber}\hspace*{16\su}\vskip12\su}
+
+% ---------- Gạch đầu dòng ----------
+\setlength{\leftmargini}{31\su}
+\setbeamertemplate{itemize item}{\raisebox{3\su}{\tikz\fill[body] circle[radius=5\su];}}
+% \begin{points}[giãn dòng][khoảng cách giữa các ý]
+\NewDocumentEnvironment{points}{O{1.45}O{4\su}}
+  {\begin{itemize}\fs[#1]{24}\setlength{\itemsep}{#2}\setlength{\parskip}{0pt}}
+  {\end{itemize}}
+
+% ---------- Các khối lặp lại ----------
+\newcommand{\lead}[1]{{\fs{24}\bfseries #1\par}}
+\newcommand{\takeaway}[1]{{\centering\fs[1.3]{24}\bfseries\color{navy}#1\par}}
+\newcommand{\remark}[2][15]{{\centering\fs[1.35]{#1}#2\par}}
+% \card[cỡ tiêu đề]{chiều cao}{tiêu đề}{nội dung}
+\newcommand{\card}[4][20]{%
+  \begin{tikzpicture}
+    \node[draw=grid,fill=white,text=body,line width=.8\su,inner sep=11\su,text width=394\su,minimum height=#2\su]
+      {\begin{minipage}[t][\dimexpr#2\su-22\su][t]{\linewidth}\raggedright\spaceskip=0pt\relax
+        {\fs{#1}\bfseries\color{navy}#3\par}\vskip5\su{\fs[1.35]{18}#4\par}\end{minipage}};
+  \end{tikzpicture}}
+% Hình đặt trên nền trắng để không lẫn với hoạ tiết nền
+\newcommand{\figonwhite}[2]{{\centering\setlength{\fboxsep}{0pt}\colorbox{white}{\includegraphics[width=#1\su]{#2}}\par}}
+
+% Bảng rộng 850 \su; đối số bắt buộc là các cột X[tỉ lệ]
+\NewDocumentEnvironment{slidetable}{O{18}+m+b}
+  {\centering\fs{#1}\SetTblrInner{rowsep=8.5\su,colsep=10\su,stretch=0}%
+   \begin{tblr}{width=850\su,colspec={#2},cells={l,m,bg=white},hlines={grid,.8\su},vlines={grid,.8\su},
+       row{1}={bg=navy,fg=white,font=\bfseries}}
+     #3
+   \end{tblr}\par}{}
+
+% Chữ trong khối của sơ đồ slide 11: tên in đậm, dòng mô tả bên dưới
+\newcommand{\boxtext}[2]{{\fs{17}\bfseries\color{navy}#1}\\\fs{14}#2}
