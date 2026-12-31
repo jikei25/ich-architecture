@@ -1054,7 +1054,7 @@ và nút dự phòng đồng bộ tại phòng còn lại, nhờ đó không m�
 một bản tại mỗi phòng (cấu hình nhân bản \texttt{100}, tức là một bản sao tại trung tâm dữ liệu khác). Một máy chủ
 nhỏ tại địa điểm thứ ba nắm giữ phiếu bầu thứ ba cho etcd và SeaweedFS, nhằm ngăn hai phòng máy đồng thời tự
 xác lập vai trò nút chính khi mất kết nối với nhau. Kho nghiên cứu và máy chủ nghiên cứu không nằm trên đường chẩn
-đoán, do đó chỉ được vận hành tại một phòng và được khởi động tại phòng còn lại trên cùng dữ liệu khi cần thiết
+đoán, do đó chỉ được vận hành tại một phòng và được khởi động tại phòng còn lại trên cùng dữ liệu khi cần
 thiết. Đề xuất này chưa được kiểm chứng thực nghiệm, và nó chỉ có tác dụng khi mạng của khoa chẩn đoán hình ảnh
 cũng có đường tới cả hai phòng máy; nếu phòng đọc chỉ nối tới phòng máy thứ nhất, phòng máy đó vẫn là điểm
 lỗi duy nhất trên đường chẩn đoán. Vì hai phòng máy cùng nằm trong một khuôn viên,
@@ -1364,7 +1364,7 @@ chỉnh kết quả AI.
 
 Lựa chọn này đi kèm các đánh đổi được chấp nhận: 3D Slicer phải được cài đặt và cập nhật trên từng máy trạm, chỉ hiển
 thị một chuỗi hình ảnh sau khi đã tải xong chuỗi đó, và chức năng đăng nhập một lần phải được tự phát triển. OHIF được triển khai
-bổ sung làm viewer web, đồng thời là phương án thay thế khi bệnh viện không cho phép cài đặt phần mềm trên máy trạm đọc hình ảnh, hoặc khi thời gian mở ca chụp
+bổ sung làm viewer web, đồng thời là phương án thay thế khi bệnh viện không cho phép cài đặt phần mềm trên máy trạm đọc hình ảnh, hoặc khi thời gian mở ca
 chụp trên 3D Slicer không đáp ứng mục tiêu tại Bảng~\ref{tab:latency}; tiêu chí này sẽ được đo trong giai đoạn 2. Vì
 cả 3D Slicer lẫn OHIF đều chưa được chứng nhận cho chẩn đoán lâm sàng, bệnh viện có thể tiếp tục sử dụng viewer đã
 được chứng nhận cho việc đọc chính thức; kiến trúc không phụ thuộc vào lựa chọn này, vì kết quả AI được lưu trong
