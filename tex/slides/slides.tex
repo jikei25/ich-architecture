@@ -325,7 +325,7 @@
     \node[inner sep=0pt,anchor=west] at (55,402) {\fs{15}Nền xanh nhạt: vùng nghiên cứu, chỉ chứa dữ liệu đã khử định danh. Bước chạy song song hiện tại ở mức thiết kế.};
     \node[text=navy,align=left,inner sep=0pt,anchor=west,font={\fs[1.35]{20}}] at (55,453) {Huấn luyện chỉ sử dụng nhãn đã duyệt; suy luận chỉ sử dụng mô hình đã duyệt.};
   \end{tikzpicture}
-  \note{Mặt nạ của AI cũng được chuyển sang vùng nghiên cứu làm bản nháp cho người gán nhãn. Mặt nạ được bác sĩ xác nhận không tự động trở thành nhãn huấn luyện, vì khi đó mô hình học lại chính đầu ra của mình. Mỗi mặt nạ ghi nhận phiên bản mô hình đã tạo ra mặt nạ đó. Mô hình không đạt kiểm tra hoặc không được duyệt sẽ bị loại. Nguyên mẫu đã kiểm chứng việc lưu phiên bản nhãn, huấn luyện chỉ trên nhãn đã duyệt và suy luận chỉ bằng mô hình đã duyệt; việc gán nhãn trên giao diện 3D Slicer và bước chạy song song không hiển thị kết quả chưa được kiểm chứng.}
+  \note{Mặt nạ của AI cũng được chuyển sang vùng nghiên cứu làm bản nháp cho người gán nhãn. Mặt nạ được bác sĩ xác nhận không tự động trở thành nhãn huấn luyện, vì khi đó mô hình học lại chính đầu ra của mình. Mỗi mặt nạ ghi nhận phiên bản mô hình đã tạo ra mặt nạ đó. Mô hình không đạt kiểm tra hoặc không được duyệt sẽ bị loại. Nguyên mẫu đã kiểm chứng việc lưu phiên bản nhãn, huấn luyện chỉ trên nhãn đã duyệt và suy luận chỉ bằng mô hình đã duyệt; việc gán nhãn trên giao diện 3D Slicer và bước chạy song song không hiển thị kết quả chưa được kiểm chứng. Khi một phiên bản được duyệt, máy chủ suy luận nạp phiên bản đó ở ca chụp kế tiếp mà không cần khởi động lại. Cơ chế này hiện áp dụng cho mô hình có cùng kiến trúc; mô hình có kiến trúc khác cần cập nhật ứng dụng suy luận.}
 \end{frame}
 
 % ---------- 23 ----------
@@ -359,6 +359,7 @@
     Sắp xếp worklist, hiển thị và hiệu chỉnh mặt nạ & Đạt & Thực hiện trên viewer \\
     Lưu trữ mặt nạ do bác sĩ hiệu chỉnh & Đạt & Không ghi đè mặt nạ của AI \\
     Tiếp tục phân tích sau khi tầng AI phục hồi & Đạt & Không bỏ sót ca chụp \\
+    Chuyển sang mô hình mới được duyệt & Đạt & Không cần khởi động lại \\
     Khử định danh hình ảnh CT và mặt nạ & Đạt & Mặt nạ tương ứng với hình ảnh \\
     Hỗ trợ mặt nạ theo phân nhóm xuất huyết & Một phần & Chưa có mô hình phân nhóm \\
   \end{slidetable}
